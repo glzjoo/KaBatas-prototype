@@ -1,0 +1,814 @@
+/**
+ * Deterministic rules: the same answers always produce the same result.
+ * Penalty ranges come only from the bracket tables in offenses.ts. Nothing here is AI-generated,
+ * and when a case isn't covered by the tables we say so instead of estimating.
+ */
+import { formatRange } from "./format";
+import {
+  assistance,
+  cases,
+  estafaBrackets,
+  offenses,
+  sources,
+  theftBrackets,
+  theftEndsAtConsent,
+  theftHeldForOwner,
+  theftIsExempt,
+  theftIsRobbery,
+  theftIsSpecialLaw,
+  visibleQuestions,
+} from "./offenses";
+import type { AssessmentInput } from "./params";
+import type { Answers, Bracket, LocalizedText, NextStep, Result, Source, Uncertainty } from "./types";
+
+type AssessOutcome = { ok: true; result: Result } | { ok: false; missing: number };
+
+// Fields every rule fills in; offense, via and the answer list are added by assess().
+// Rules that have nothing uncertain may leave out `uncertainty`.
+type RuleResult = Omit<Result, "offenseId" | "offenseName" | "via" | "answersUsed" | "uncertainty"> & {
+  uncertainty?: Uncertainty;
+};
+
+const tidy = (s: string) => s.replace(/\s{2,}/g, " ").trim();
+
+const notGuaranteed: LocalizedText = {
+  fil: "Hindi ito ang tiyak na hatol — ang korte pa rin ang magpapasya batay sa ebidensya at sa mga pangyayari.",
+  en: "This is not a guaranteed sentence — the court decides based on the evidence and the circumstances.",
+  hil: "Indi ini ang sigurado nga sentensya — ang korte gihapon ang magadesisyon pasad sa ebidensya kag sa mga kahimtangan.",
+};
+
+const legalAid: NextStep[] = [assistance.pao, assistance.ibp];
+
+// RA 7160, Sec. 408: offenses punishable by up to 1 year (or a ₱5,000 fine) between residents
+// of the same city or municipality must go through the Lupong Tagapamayapa first.
+const barangayStep: NextStep = {
+  title: "Dumulog muna sa barangay",
+  detail:
+    "Dahil magaan ang posibleng parusa at pareho kayong nakatira sa iisang lungsod o bayan, karaniwang kailangan munang dumaan sa Lupong Tagapamayapa bago magsampa sa korte (RA 7160, Sec. 408).",
+};
+const barangayCondition =
+  "Hanggang 1 taon ang parusa at iisang lungsod → dadaan muna sa barangay (RA 7160, Sec. 408).";
+
+function penaltyExplanation(name: LocalizedText, b: Bracket, article: string): LocalizedText {
+  return {
+    fil: `Batay sa mga sagot mo, ang nangyari ay maaaring ituring na ${name.fil.toLowerCase()} (${article}). Dahil ang halaga ay ${b.label}, ang parusang itinakda ng batas ay ${formatRange(b.min, b.max, "fil")} na pagkakakulong. ${notGuaranteed.fil}`,
+    en: `Based on your answers, this may be considered ${name.en.toLowerCase()} (${article}). Because the amount is ${b.label}, the penalty set by law is ${formatRange(b.min, b.max, "en")} of imprisonment. ${notGuaranteed.en}`,
+    hil: `Pasad sa imo mga sabat, ang natabo mahimo nga isipon nga ${name.hil.toLowerCase()} (${article}). Tungod kay ang balor ${b.label}, ang silot nga ginatakda sang layi amo ang ${formatRange(b.min, b.max, "hil")} nga pagkapriso. ${notGuaranteed.hil}`,
+  };
+}
+
+function outOfScopeExplanation(offense: LocalizedText, article: string): LocalizedText {
+  return {
+    fil: `Maaaring ${offense.fil} ito (${article}). Iba at mas mabigat ang parusa nito, at wala pa ito sa aming datos. Hindi kami magbibigay ng hula — kumonsulta sa PAO o sa abogado.`,
+    en: `This may be ${offense.en} (${article}). Its penalty is different and heavier, and it is not yet in our dataset. We won't guess — please consult PAO or a lawyer.`,
+    hil: `Mahimo nga ${offense.hil} ini (${article}). Iban kag mas mabug-at ang silot sini, kag wala pa ini sa amon datos. Indi kami magtsamba — magpakonsulta sa PAO ukon sa abogado.`,
+  };
+}
+
+export function assess(input: AssessmentInput): AssessOutcome {
+  const offense = offenses[input.offense];
+  const answers = input.answers;
+  const questions = visibleQuestions(offense, answers);
+  const missing = questions.filter((q) => !answers[q.id]).length;
+  if (missing > 0) return { ok: false, missing };
+
+  const ruleResult =
+    offense.id === "theft"
+      ? assessTheft(answers)
+      : offense.id === "estafa"
+        ? assessEstafa(answers)
+        : assessNoise(answers);
+
+  return {
+    ok: true,
+    result: {
+      ...ruleResult,
+      explain: { fil: tidy(ruleResult.explain.fil), en: tidy(ruleResult.explain.en), hil: tidy(ruleResult.explain.hil) },
+      uncertainty: ruleResult.uncertainty ?? { missing: [], unsupported: [], review: [] },
+      offenseId: offense.id,
+      offenseName: offense.name,
+      via: input.via,
+      answersUsed: questions.map((q) => ({
+        question: q.summaryLabel,
+        answer: q.choices.find((c) => c.value === answers[q.id])!.label,
+      })),
+    },
+  };
+}
+
+// Theft (Arts. 308–310, 332 RPC).
+//
+// Order: (1) facts that make it a different offense (estafa, robbery, carnapping, cattle
+// rustling), (2) the Art. 332 family exemption, (3) Art. 310 qualifying circumstances,
+// (4) the Art. 309 value bracket. Answers of "Hindi sigurado" / "Hindi ko alam" never stand in
+// for a fact: they are listed as missing and make the result conditional. Penalty numbers come
+// only from theftBrackets; the Art. 310 increase and the >₱2.2M increment are not computed.
+
+type Missing = Uncertainty["missing"][number];
+
+const join = (parts: string[], and: string) =>
+  parts.length <= 1 ? parts.join("") : `${parts.slice(0, -1).join(", ")} ${and} ${parts[parts.length - 1]}`;
+
+const joinLocalized = (parts: LocalizedText[]): LocalizedText => ({
+  fil: join(parts.map((p) => p.fil), "at"),
+  en: join(parts.map((p) => p.en), "and"),
+  hil: join(parts.map((p) => p.hil), "kag"),
+});
+
+const conditionalNote: LocalizedText = {
+  fil: "Kondisyonal ito: may mga detalyeng hindi mo pa alam na maaaring magbago sa resulta, nakalista sa itaas.",
+  en: "This is conditional: some facts you don't know yet could change the result; they are listed above.",
+  hil: "Kondisyonal ini: may mga detalye nga wala mo pa nahibaluan nga mahimo magbag-o sang resulta; nakalista ini sa ibabaw.",
+};
+
+// Art. 310 circumstances, worded to finish the sentence "…because …".
+const qualifierReason = {
+  servant: {
+    fil: "kasambahay ang kumuha",
+    en: "the person who took it is a domestic worker",
+    hil: "kasambahay ang nagkuha",
+  },
+  heldForOwner: {
+    fil: "ipinagkatiwala mo sa kanila ang gamit para hawakan para sa iyo",
+    en: "you entrusted the property to them to hold for you",
+    hil: "ginsalig mo sa ila ang butang agod kuptan para sa imo",
+  },
+  trustAccess: {
+    fil: "nahawakan nila ang gamit dahil sa tiwala o trabaho nila",
+    en: "they had access to it because of the trust placed in them or their job",
+    hil: "nakuptan nila ang butang tungod sa pagsalig sa ila ukon sa ila obra",
+  },
+  mail: { fil: "sulat o padala sa koreo ang nakuha", en: "the property is mail matter", hil: "sulat ukon padala sa koreo ang ginkuha" },
+  coconut: {
+    fil: "niyog ito na kinuha sa loob ng taniman",
+    en: "coconuts were taken from the premises of a plantation",
+    hil: "lubi ini nga ginkuha sa sulod sang talamnan",
+  },
+  fish: { fil: "isda ito mula sa palaisdaan", en: "fish were taken from a fishpond or fishery", hil: "isda ini halin sa fishpond ukon pangisdaan" },
+  occasion: {
+    fil: "nangyari ito sa gitna ng sakuna, aksidente sa sasakyan, o kaguluhan",
+    en: "it happened during a calamity, a vehicular accident, or a civil disturbance",
+    hil: "natabo ini sa tunga sang kalamidad, aksidente sa salakyan, ukon kagamo",
+  },
+} satisfies Record<string, LocalizedText>;
+
+const art310Unsupported =
+  "Hindi pa kinakalkula ang parusang “dalawang antas na mas mataas” ng Art. 310. Kailangan dito ang mga patakaran sa pagtaas ng parusa (Art. 61 at 65 ng RPC), na hindi pa naisasama sa aming mga patakaran at hindi pa nasusuri ng abogado.";
+
+const theftBasis = (article: string, extra: Source[] = [], qualified = false) => ({
+  // RA 10951 amended Art. 309; Art. 310's current text is from BP 71 (named with the law, since
+  // the results page explains `amendment` with the RA 10951 glossary entry).
+  law: qualified ? "Revised Penal Code (Art. 310 ayon sa BP 71, 1980)" : "Revised Penal Code",
+  article,
+  amendment: "RA 10951 (2017), Sec. 81",
+  // Statutes first, then the decisions relied on; each source listed once.
+  sources: [sources.ra10951, ...(qualified ? [sources.bp71] : []), sources.rpc, ...extra].filter(
+    (src, i, all) => all.findIndex((x) => x.url === src.url) === i,
+  ),
+});
+
+/** A theft question answered "unsure", with what the missing fact could change. */
+function theftMissing(a: Answers): Missing[] {
+  const m: Missing[] = [];
+  if (a.owner === "unsure")
+    m.push({
+      fact: "Kung kanino ang gamit",
+      effect: "Pagnanakaw lang ito kung pag-aari ng iba ang gamit (Art. 308). Kung sa kumuha pala ito, walang pagnanakaw.",
+    });
+  if (a.owner === "shared")
+    m.push({
+      fact: "Kung naniniwala ang kumuha na kanya ang gamit",
+      effect:
+        "Kung kinuha nila ito sa tapat na paniniwalang kanila ito o may karapatan sila, maaaring walang layuning magnakaw at sibil na usapin ito (Pit-og v. People, 1990).",
+    });
+  if (a.consent === "unsure")
+    m.push({
+      fact: "Kung may pahintulot",
+      effect: "Walang pagnanakaw kung pumayag ang may-ari. Kung ipinagkatiwala ang gamit sa kanila, maaaring estafa ito sa halip.",
+    });
+  if (a.consent === "entrusted" && a.possession === "unsure")
+    m.push({
+      fact: "Para saan ipinagkatiwala ang gamit",
+      effect:
+        "Kung para hawakan lang para sa iyo, pagnanakaw o qualified theft ito. Kung binigyan sila ng karapatang pangasiwaan ito, maaaring estafa (Chua-Burce v. CA, 2000).",
+    });
+  if (a.manner === "unsure" && !theftHeldForOwner(a))
+    m.push({
+      fact: "Paano nakuha ang gamit",
+      effect:
+        "Kung may dahas o pananakot, o kung pumasok sila sa bahay o gusali sa pamamagitan ng pagsira, Robbery ito (Art. 293, 299, 302) at iba ang parusa.",
+    });
+  if (a.manner === "force" && a.forcePlace === "unsure")
+    m.push({
+      fact: "Kung pumasok sila sa bahay o gusali",
+      effect:
+        "Kung ginamit ang pagsira para makapasok, o para buksan ang nakakandadong lalagyan sa loob, Robbery ito (Art. 299, 302), hindi pagnanakaw.",
+    });
+  if (a.offender === "sibling" && a.livingTogether === "unsure")
+    m.push({
+      fact: "Kung magkasama kayong nakatira",
+      effect: "Kung oo, walang kriminal na pananagutan, sibil lang (Art. 332, blg. 3).",
+    });
+  if (a.trustAccess === "unsure")
+    m.push({
+      fact: "Kung dahil sa tiwala nila nahawakan ang gamit",
+      effect:
+        "Kung oo, at mapatunayang mataas ang tiwalang inabuso, maaaring Qualified Theft (Art. 310) na dalawang antas na mas mabigat. Hindi sapat na empleyado o pinagkatiwalaan lang sila (Viray v. People, 2013).",
+    });
+  if (a.occasion === "unsure")
+    m.push({
+      fact: "Kung nangyari ito sa gitna ng sakuna o kaguluhan",
+      effect: "Kung oo, Qualified Theft ito (Art. 310) at dalawang antas na mas mabigat ang parusa.",
+    });
+  if (a.value === "unknown")
+    m.push({
+      fact: "Halaga ng nakuha",
+      effect:
+        "Ang halaga ang nagtatakda ng saklaw ng parusa (Art. 309). Kung hindi ito mapatunayan sa korte, maaaring ang pinakamababang saklaw (Art. 309, par. 6) ang ipataw (Merida v. People, 2008).",
+    });
+  return m;
+}
+
+function assessTheft(a: Answers): RuleResult {
+  const missing = theftMissing(a);
+  const review: string[] = [];
+  const unsupported: string[] = [];
+  const conditions: string[] = [];
+  const caseRefs: Source[] = [cases.valenzuela];
+  if (a.owner === "shared") {
+    caseRefs.push(cases.pitog);
+    review.push(
+      "Pinagsasaluhan o pinagtatalunang pag-aari: ang Pit-og v. People (1990) ay tungkol sa akusadong naniwalang kanya ang gamit, hindi mismo sa co-ownership.",
+    );
+  }
+
+  // (1) Facts that make it a different offense.
+  if (theftEndsAtConsent(a)) {
+    const juridical = a.possession === "juridical";
+    return {
+      ruleId: juridical ? "theft.redirect.estafa" : "theft.redirect.loan",
+      status: "out-of-scope",
+      barangay: false,
+      headline: juridical ? "Maaaring Estafa, hindi pagnanakaw" : "Maaaring sibil na usapin o Estafa",
+      provision: juridical ? "Art. 315, par. 1(b), Revised Penal Code" : "Art. 315, Revised Penal Code; Art. III, Sec. 20, 1987 Constitution",
+      statusNote: "Ipinagkatiwala o ipinahiram mo ang gamit, kaya hindi ito karaniwang pagnanakaw.",
+      explain: juridical
+        ? {
+            fil: "Dahil ipinagkatiwala mo ang gamit o pera para ibenta, ipambayad, o pangasiwaan nila, at hindi nila ito ibinigay o ibinalik, maaaring estafa ito (Art. 315, par. 1(b)) at hindi pagnanakaw. Sa assessment, piliin ang “Palitan” at ang Estafa para makita ang posibleng parusa.",
+            en: "Because you entrusted the property or money to them to sell, pay with, or manage, and they did not hand it over or return it, this may be estafa (Art. 315, par. 1(b)) rather than theft. In the assessment, choose “Palitan” and then Estafa to see the possible penalty.",
+            hil: "Tungod kay ginsalig mo sa ila ang butang ukon kuwarta agod ibaligya, ibayad, ukon dumalahan, kag wala nila ini ginhatag ukon ginbalik, mahimo nga estafa ini (Art. 315, par. 1(b)) kag indi pagpanakaw. Sa assessment, pilia ang “Palitan” kag ang Estafa agod makita ang posible nga silot.",
+          }
+        : {
+            fil: "Kung hiniram o inutang ang gamit o pera, karaniwang sibil na usapin ang hindi pagbabalik nito, at walang makukulong dahil lang sa utang. Maaari itong maging estafa kung may panlilinlang. Sa assessment, piliin ang “Palitan” at ang Estafa para masuri ito.",
+            en: "If the property or money was borrowed, failing to return it is usually a civil matter, and no one is imprisoned for debt alone. It may be estafa if there was deceit. In the assessment, choose “Palitan” and then Estafa to check.",
+            hil: "Kon ginhulam ukon gin-utang ang butang ukon kuwarta, kasagaran sibil nga kaso ang indi pagbalik sini, kag wala sing may mapriso tungod lang sa utang. Mahimo ini nga estafa kon may pagpanglimbong. Sa assessment, pilia ang “Palitan” kag ang Estafa agod masusi ini.",
+          },
+      conditions: [
+        juridical
+          ? "Ibinigay para pangasiwaan nila → may juridical possession sila → maaaring estafa, hindi pagnanakaw (Chua-Burce v. CA)."
+          : "Hiniram o inutang → hindi pagkuha nang walang pahintulot → hindi pagnanakaw.",
+      ],
+      legalBasis: {
+        law: "Revised Penal Code",
+        article: "Art. 315",
+        sources: [sources.rpc, ...(juridical ? [cases.chuaBurce] : [sources.constitution])],
+      },
+      nextSteps: [
+        { title: "Gamitin ang pagsusuri para sa Estafa", detail: "Sa pahina ng pagsusuri, piliin ang “Palitan” at ang Estafa." },
+        { title: "Itabi ang patunay ng pagkakatiwala", detail: "Kasunduan, resibo, o chat na nagpapakita kung para saan ibinigay ang gamit o pera." },
+        ...legalAid,
+      ],
+      uncertainty: { missing, unsupported, review },
+    };
+  }
+
+  if (theftIsRobbery(a)) {
+    const violence = a.manner === "violence";
+    return {
+      ruleId: violence ? "theft.redirect.robbery.violence" : "theft.redirect.robbery.force",
+      status: "out-of-scope",
+      barangay: false,
+      headline: "Maaaring Robbery, hindi pagnanakaw",
+      provision: violence ? "Art. 293–294, Revised Penal Code" : "Art. 299 o 302, Revised Penal Code, ayon sa RA 10951",
+      statusNote: "Wala pa sa aming datos ang parusa para sa Robbery.",
+      explain: violence
+        ? {
+            fil: "Kapag may dahas o pananakot sa tao, Robbery ito (Art. 293) at hindi pagnanakaw. Iba at mas mabigat ang parusa nito, at wala pa ito sa aming datos. Hindi kami manghuhula; kumonsulta sa PAO o sa abogado.",
+            en: "When there is violence against or intimidation of a person, this is robbery (Art. 293), not theft. Its penalty is different and heavier, and it is not in our dataset yet. We won't guess; please consult PAO or a lawyer.",
+            hil: "Kon may kusog ukon pagpahadlok sa tawo, Robbery ini (Art. 293) kag indi pagpanakaw. Iban kag mas mabug-at ang silot sini, kag wala pa ini sa amon datos. Indi kami magtsamba; magpakonsulta sa PAO ukon sa abogado.",
+          }
+        : {
+            fil: "Dahil pumasok sila sa bahay o gusali sa pamamagitan ng pagsira, o binuksan ang nakakandadong lalagyan sa loob nito, maaaring Robbery with force upon things ito (Art. 299 o 302) at hindi pagnanakaw. Wala pa sa aming datos ang parusa nito; kumonsulta sa PAO o sa abogado.",
+            en: "Because they broke in to enter a house or building, or forced open a locked receptacle inside it, this may be robbery with force upon things (Art. 299 or 302) rather than theft. Its penalty is not in our dataset yet; please consult PAO or a lawyer.",
+            hil: "Tungod kay nagsulod sila sa balay ukon building paagi sa pagguba, ukon ginbuksan nila ang nakandaduhan nga sudlanan sa sulod sini, mahimo nga Robbery with force upon things ini (Art. 299 ukon 302) kag indi pagpanakaw. Wala pa sa amon datos ang silot sini; magpakonsulta sa PAO ukon sa abogado.",
+          },
+      conditions: [
+        violence
+          ? "May dahas o pananakot sa tao → Robbery (Art. 293), hindi pagnanakaw (Art. 308)."
+          : a.forcePlace === "entry"
+            ? "Sinira o pinuwersa para makapasok sa gusali → Robbery with force upon things (Art. 299(a) o 302)."
+            : "Binuksan o tinangay ang nakakandadong lalagyan sa loob ng gusali → Robbery (Art. 299(b) o 302, blg. 4–5).",
+      ],
+      legalBasis: {
+        law: "Revised Penal Code",
+        article: violence ? "Art. 293" : "Art. 299 / Art. 302",
+        amendment: violence ? undefined : "RA 10951 (2017), Secs. 79–80",
+        sources: violence ? [sources.rpc] : [sources.ra10951, sources.rpc, cases.jaranilla],
+      },
+      nextSteps: [
+        { title: "Magpa-blotter agad", detail: "Iulat sa pinakamalapit na himpilan ng pulis, lalo na kung may nasaktan." },
+        { title: "Huwag galawin ang pinangyarihan", detail: "Kunan ng larawan ang sirang pinto, bintana, o kandado bago ayusin." },
+        ...legalAid,
+      ],
+      uncertainty: { missing, unsupported: ["Hindi pa kinakalkula ang parusa para sa Robbery."], review },
+    };
+  }
+
+  if (theftIsSpecialLaw(a)) {
+    const vehicle = a.kind === "vehicle";
+    return {
+      ruleId: vehicle ? "theft.redirect.carnapping" : "theft.redirect.cattle",
+      status: "out-of-scope",
+      barangay: false,
+      headline: vehicle ? "Maaaring Carnapping, hindi pagnanakaw" : "Maaaring Cattle Rustling",
+      provision: vehicle ? "RA 10883 (New Anti-Carnapping Act of 2016)" : "PD 533 (Anti-Cattle Rustling Law of 1974)",
+      statusNote: vehicle
+        ? "Ang pagkuha ng sasakyang de-motor ay sakop ng hiwalay na batas, at wala pa ito sa aming datos."
+        : "Ang pagkuha ng malalaking hayop ay sakop ng hiwalay na batas, at wala pa ito sa aming datos.",
+      explain: vehicle
+        ? {
+            fil: "Ang pagkuha ng sasakyang de-motor ay carnapping sa ilalim ng RA 10883, hindi pagnanakaw o qualified theft (People v. Bustinera, 2004). Mas mabigat ang parusa nito at hindi nakadepende sa halaga. Wala pa ito sa aming datos; kumonsulta sa PAO o sa abogado.",
+            en: "Taking a motor vehicle is carnapping under RA 10883, not theft or qualified theft (People v. Bustinera, 2004). Its penalty is heavier and does not depend on value. It is not in our dataset yet; please consult PAO or a lawyer.",
+            hil: "Ang pagkuha sang salakyan nga may motor amo ang carnapping sa idalom sang RA 10883, indi pagpanakaw ukon qualified theft (People v. Bustinera, 2004). Mas mabug-at ang silot sini kag indi ini nagadepende sa balor. Wala pa ini sa amon datos; magpakonsulta sa PAO ukon sa abogado.",
+          }
+        : {
+            fil: "Ang pagkuha ng malalaking hayop gaya ng kalabaw, baka, o kabayo ay sakop ng Anti-Cattle Rustling Law (PD 533), na may sariling parusa anuman ang halaga. Wala pa ito sa aming datos; kumonsulta sa PAO o sa abogado.",
+            en: "Taking large cattle such as a carabao, cow, or horse is covered by the Anti-Cattle Rustling Law (PD 533), which sets its own penalty regardless of value. It is not in our dataset yet; please consult PAO or a lawyer.",
+            hil: "Ang pagkuha sang dalagku nga sapat pareho sang karabaw, baka, ukon kabayo sakop sang Anti-Cattle Rustling Law (PD 533), nga may kaugalingon nga silot bisan ano pa ang balor. Wala pa ini sa amon datos; magpakonsulta sa PAO ukon sa abogado.",
+          },
+      conditions: [
+        vehicle
+          ? "Sasakyang de-motor → carnapping (RA 10883, Sec. 3), hindi Art. 308–310."
+          : "Malaking hayop → cattle rustling (PD 533, Sec. 2).",
+      ],
+      legalBasis: {
+        law: vehicle ? "RA 10883" : "PD 533",
+        article: vehicle ? "Sec. 3" : "Sec. 2 at 8",
+        sources: vehicle ? [sources.ra10883, cases.bustinera] : [sources.pd533],
+      },
+      nextSteps: [
+        { title: "Magpa-blotter agad", detail: "Iulat sa pulis kasama ang mga detalye ng sasakyan o hayop (plaka, rehistro, o marka)." },
+        ...legalAid,
+      ],
+      uncertainty: {
+        missing,
+        unsupported: [vehicle ? "Hindi pa kinakalkula ang parusa sa RA 10883." : "Hindi pa kinakalkula ang parusa sa PD 533."],
+        review: [
+          ...review,
+          vehicle
+            ? "May mga sasakyang hindi sakop ng RA 10883 (hal. traktora para sa sakahan lang); hindi pa ito tinatanong dito."
+            : "Ang ugnayan ng PD 533 at ng Art. 310 (na binabanggit din ang malalaking hayop) ay hindi pa nasusuri ng abogado.",
+        ],
+      },
+    };
+  }
+
+  // Conditions shared by the theft outcomes below.
+  conditions.push(
+    a.consent === "entrusted"
+      ? "Ipinahawak lang para sa iyo at hindi ibinalik → pagnanakaw, hindi estafa (Chua-Burce v. CA; Reside v. People)."
+      : "Walang dahas, pananakot, o pagsira para makapasok → pagnanakaw (Art. 308), hindi Robbery.",
+  );
+  if (a.manner === "found") conditions.push("Napulot at hindi isinauli → pagnanakaw (Art. 308, ikalawang talata, blg. 1).");
+  if (a.manner === "force" && a.forcePlace === "outside") {
+    conditions.push("Pinuwersa sa labas nang hindi pumapasok sa gusali → pagnanakaw pa rin, hindi Robbery (People v. Jaranilla).");
+    caseRefs.push(cases.jaranilla);
+  }
+  if (theftHeldForOwner(a)) caseRefs.push(cases.chuaBurce, cases.reside);
+
+  // (2) Art. 332.
+  if (theftIsExempt(a)) {
+    return {
+      ruleId: "theft.art332.exempt",
+      status: "exempt",
+      barangay: false,
+      headline: "Walang kriminal na pananagutan, sibil lang",
+      provision: "Art. 332, Revised Penal Code",
+      statusNote: "Ayon sa Art. 332, sibil na pananagutan lang ang maaaring habulin sa ganitong relasyon.",
+      explain: {
+        fil: "Kapag ang kumuha ay asawa, magulang o lolo/lola, anak o apo, biyenan o manugang, o kapatid, bayaw, o hipag na kasama mo sa bahay, sinasabi ng Art. 332 na walang kriminal na pananagutan, sibil lang. Maaari mo pa ring bawiin ang gamit o ang halaga nito. Hindi sakop nito ang ibang taong tumulong sa pagkuha.",
+        en: "When the person who took it is your spouse, parent or grandparent, child or grandchild, parent- or child-in-law, or a sibling or sibling-in-law living with you, Art. 332 provides no criminal liability, only civil liability. You can still recover the property or its value. This does not cover outsiders who took part.",
+        hil: "Kon ang nagkuha imo asawa, ginikanan ukon lolo/lola, anak ukon apo, ugangan ukon umagad, ukon utod, bayaw, ukon hipag nga kaupod mo sa balay, suno sa Art. 332 wala sing kriminal nga responsibilidad, sibil lang. Mahimo mo gihapon bawion ang butang ukon ang bili sini. Indi sakop sini ang iban nga tawo nga nagbulig sa pagkuha.",
+      },
+      conditions: [
+        ...conditions,
+        a.offender === "sibling"
+          ? "Kapatid, bayaw, o hipag na kasama sa bahay → Art. 332, blg. 3: walang kriminal, sibil lang."
+          : "Asawa, magulang, anak, o kamag-anak sa parehong linya → Art. 332, blg. 1: walang kriminal, sibil lang.",
+      ],
+      legalBasis: { law: "Revised Penal Code", article: "Art. 332", sources: [sources.rpc] },
+      nextSteps: [
+        { title: "Subukang ayusin sa pamilya o barangay", detail: "Maaaring humingi ng tulong sa barangay para mamagitan." },
+        ...legalAid,
+      ],
+      uncertainty: { missing, unsupported, review },
+    };
+  }
+  if (a.offender === "relative") conditions.push("Ibang kamag-anak (hal. pinsan, tito) → hindi sakop ng Art. 332.");
+  if (a.offender === "sibling" && a.livingTogether === "no")
+    conditions.push("Kapatid, bayaw, o hipag na hindi kasama sa bahay → hindi sakop ng Art. 332.");
+
+  // (3) Art. 310 circumstances. "Definite" ones follow from the answer alone; "possible" ones
+  // need a court to find the confidence grave (Viray; Balicbalic).
+  const definite: LocalizedText[] = [];
+  const possible: LocalizedText[] = [];
+  if (a.offender === "servant") {
+    definite.push(qualifierReason.servant);
+    conditions.push("Kasambahay ang kumuha → Qualified Theft (Art. 310), kahit walang hiwalay na patunay ng pang-aabuso ng tiwala (People v. Mejares).");
+    caseRefs.push(cases.mejares);
+    review.push("Kung “kasambahay” (domestic servant) ang tao sa kahulugan ng Art. 310 ay nakadepende sa uri ng kanyang trabaho; ang korte ang magpapasya.");
+  }
+  if (a.consent === "entrusted" && a.possession === "material") {
+    possible.push(qualifierReason.heldForOwner);
+    review.push(
+      "Pagtrato sa gamit na ipinahawak lang (material possession) bilang posibleng Qualified Theft: batay sa Chua-Burce v. CA at Reside v. People; ang korte ang magpapasya kung mataas ang tiwalang inabuso.",
+    );
+  }
+  if ((a.offender === "employee" || a.offender === "entrusted") && a.trustAccess === "yes") {
+    possible.push(qualifierReason.trustAccess);
+    caseRefs.push(cases.viray, cases.balicbalic);
+    review.push(
+      "Ang tanong tungkol sa tiwala at access ay batay sa Viray v. People at Balicbalic v. People; ang korte ang magpapasya kung “malubha” (grave) ang inabusong tiwala.",
+    );
+  }
+  if ((a.offender === "employee" || a.offender === "entrusted") && a.trustAccess === "no") {
+    conditions.push("Hindi nila hawak ang gamit dahil sa tiwala → hindi grave abuse of confidence; hindi sapat na empleyado lang (Viray v. People).");
+    caseRefs.push(cases.viray);
+  }
+  if (a.kind === "mail" || a.kind === "coconut" || a.kind === "fish") definite.push(qualifierReason[a.kind]);
+  if (a.occasion === "yes") definite.push(qualifierReason.occasion);
+
+  const bracket = theftBrackets.find((b) => b.value === a.value);
+
+  if (definite.length + possible.length > 0) {
+    const onlyPossible = definite.length === 0;
+    const reasons = joinLocalized([...definite, ...possible]);
+    const base = bracket
+      ? `${bracket.clause}: ${bracket.penaltyName}`
+      : a.value === "gt2.2m"
+        ? "Art. 309, par. 1 (higit ₱2,200,000)"
+        : "hindi pa matukoy dahil hindi alam ang halaga";
+    const fallback: LocalizedText = bracket
+      ? {
+          fil: `ang parusa ay ${formatRange(bracket.min, bracket.max, "fil")} na pagkakakulong (${bracket.clause})`,
+          en: `the penalty is ${formatRange(bracket.min, bracket.max, "en")} of imprisonment (${bracket.clause})`,
+          hil: `ang silot amo ang ${formatRange(bracket.min, bracket.max, "hil")} nga pagkapriso (${bracket.clause})`,
+        }
+      : a.value === "gt2.2m"
+        ? {
+            fil: "hindi pa rin namin ito kinakalkula dahil higit ₱2,200,000 ang halaga",
+            en: "we don't calculate it yet either, because the value exceeds ₱2,200,000",
+            hil: "wala man namon ini ginakwenta tungod kay sobra ₱2,200,000 ang balor",
+          }
+        : {
+            fil: "nakadepende ang parusa sa halaga, na hindi mo pa alam",
+            en: "the penalty depends on the value, which you don't know yet",
+            hil: "nagadepende ang silot sa balor, nga wala mo pa nahibaluan",
+          };
+    const tail = missing.length > 0 ? conditionalNote : { fil: "", en: "", hil: "" };
+    return {
+      ruleId: onlyPossible ? "theft.art310.possible" : "theft.art310.qualified",
+      status: "unsupported",
+      barangay: false,
+      headline: onlyPossible ? "Maaaring Qualified Theft" : missing.length > 0 ? "Posibleng Qualified Theft" : "Qualified Theft",
+      provision: `Art. 310 (ayon sa BP 71) at ${bracket ? bracket.clause : "Art. 309"} (ayon sa RA 10951), Revised Penal Code`,
+      statusNote: "Dalawang antas na mas mataas ang parusa kaysa sa Art. 309; hindi pa ito kinakalkula ng aming mga patakaran.",
+      explain: onlyPossible
+        ? {
+            fil: `Maaaring qualified theft ito (Art. 310) dahil ${reasons.fil}, kung mapatunayang mataas ang tiwalang inabuso. Ang korte ang magpapasya nito; hindi sapat na empleyado o pinagkatiwalaan lang ang tao. Kung qualified theft, dalawang antas na mas mataas ang parusa, na hindi pa namin kinakalkula. Kung simpleng pagnanakaw lang, ${fallback.fil}. ${tail.fil} ${notGuaranteed.fil}`,
+            en: `This may be qualified theft (Art. 310) because ${reasons.en}, if the trust abused is proven to be of a high degree. The court decides this; being an employee or a trusted person is not enough on its own. If it is qualified theft, the penalty is two degrees higher, which we don't calculate yet. If it is simple theft, ${fallback.en}. ${tail.en} ${notGuaranteed.en}`,
+            hil: `Mahimo nga qualified theft ini (Art. 310) tungod kay ${reasons.hil}, kon mapamatud-an nga mataas ang pagsalig nga ginabusohan. Ang korte ang magadesisyon sini; indi bastante nga empleyado ukon ginsaligan lang ang tawo. Kon qualified theft, duha ka ang-ang nga mas mataas ang silot, nga wala pa namon ginakwenta. Kon simple nga pagpanakaw lang, ${fallback.hil}. ${tail.hil} ${notGuaranteed.hil}`,
+          }
+        : {
+            fil: `Qualified theft ito (Art. 310) dahil ${reasons.fil}. Sa qualified theft, dalawang antas na mas mataas ang parusa kaysa sa itinakda ng Art. 309 para sa parehong halaga. Hindi pa kinakalkula ng aming mga patakaran ang eksaktong saklaw nito, kaya wala kaming ipinapakitang bilang. ${tail.fil} ${notGuaranteed.fil}`,
+            en: `This would be qualified theft (Art. 310) because ${reasons.en}. For qualified theft, the penalty is two degrees higher than what Art. 309 sets for the same value. Our rules don't calculate that exact range yet, so we show no numbers. ${tail.en} ${notGuaranteed.en}`,
+            hil: `Qualified theft ini (Art. 310) tungod kay ${reasons.hil}. Sa qualified theft, duha ka ang-ang nga mas mataas ang silot sang sa ginatakda sang Art. 309 para sa amo man nga balor. Wala pa ginakwenta sang amon mga pagsulundan ang eksakto nga saklaw sini, gani wala kami sing ginapakita nga numero. ${tail.hil} ${notGuaranteed.hil}`,
+          },
+      conditions: [
+        ...conditions,
+        `Batayang parusa sa Art. 309 (bago itaas): ${base}.`,
+        "Art. 310 → itataas nang dalawang antas ang batayang parusa.",
+        ...(onlyPossible && bracket
+          ? [`Kung hindi mapatunayang mataas ang tiwalang inabuso: simpleng pagnanakaw, ${formatRange(bracket.min, bracket.max)} (${bracket.clause}).`]
+          : []),
+      ],
+      legalBasis: theftBasis(
+        `Art. 308 (kahulugan), ${bracket ? bracket.clause : "Art. 309"} (batayang parusa), Art. 310 (qualified theft)`,
+        caseRefs,
+        true,
+      ),
+      nextSteps: [
+        { title: "Itabi ang patunay ng tiwala o trabaho", detail: "Kontrata, ID, susi, o listahan ng hawak nilang pera o gamit." },
+        { title: "Itabi ang patunay ng halaga", detail: "Resibo o dokumento. Hindi sapat sa korte ang tantiya lang." },
+        { title: "Magpa-blotter", detail: "Iulat sa pinakamalapit na himpilan ng pulis at humingi ng kopya ng blotter." },
+        ...legalAid,
+      ],
+      uncertainty: {
+        missing,
+        unsupported: [art310Unsupported, ...(a.value === "gt2.2m" ? ["Hindi pa kinakalkula ang dagdag na parusa para sa halagang higit ₱2,200,000 (Art. 309, par. 1)."] : [])],
+        review,
+      },
+    };
+  }
+
+  // (4) Simple theft: the Art. 309 bracket.
+  const conditional = missing.length > 0;
+  const headline = conditional ? "Posibleng pagnanakaw" : "Pagnanakaw";
+  if (a.trustAccess !== "unsure" && a.occasion !== "unsure" && a.possession !== "unsure")
+    conditions.push("Walang qualifying circumstance ng Art. 310 sa mga sagot mo → hindi Qualified Theft.");
+
+  if (a.value === "gt2.2m") {
+    return {
+      ruleId: "theft.art309.p1.excess",
+      status: "unsupported",
+      barangay: false,
+      headline: conditional ? "Posibleng pagnanakaw na higit ₱2,200,000" : "Pagnanakaw na higit ₱2,200,000",
+      provision: "Art. 309, par. 1, Revised Penal Code, ayon sa RA 10951",
+      statusNote: "May dagdag na isang taon kada ₱1,000,000 na lampas, hanggang 20 taon. Hindi pa ito kinakalkula ng aming mga patakaran.",
+      explain: {
+        fil: `Maaaring pagnanakaw ito (Art. 308). Dahil higit ₱2,200,000 ang halaga, ang parusa ay ang maximum period ng parusang itinakda sa Art. 309, par. 1, dagdag ang isang taon kada ₱1,000,000 na lampas, pero hindi lalampas sa 20 taon. Hindi pa namin kinakalkula ang dagdag na ito, kaya wala kaming ipinapakitang bilang. ${conditional ? conditionalNote.fil : ""} ${notGuaranteed.fil}`,
+        en: `This may be theft (Art. 308). Because the value exceeds ₱2,200,000, the penalty is the maximum period of the penalty in Art. 309, par. 1, plus one year for each additional ₱1,000,000, up to 20 years in total. We don't calculate that increment yet, so we show no numbers. ${conditional ? conditionalNote.en : ""} ${notGuaranteed.en}`,
+        hil: `Mahimo nga pagpanakaw ini (Art. 308). Tungod kay sobra ₱2,200,000 ang balor, ang silot amo ang maximum period sang silot sa Art. 309, par. 1, dugang ang isa ka tuig kada ₱1,000,000 nga sobra, pero indi maglampas sa 20 ka tuig. Wala pa namon ginakwenta ini nga dugang, gani wala kami sing ginapakita nga numero. ${conditional ? conditionalNote.hil : ""} ${notGuaranteed.hil}`,
+      },
+      conditions: [...conditions, "Halagang higit ₱2,200,000 → Art. 309, par. 1, may dagdag kada ₱1,000,000."],
+      legalBasis: theftBasis("Art. 308 (kahulugan), Art. 309, par. 1 (parusa)", caseRefs),
+      nextSteps: [{ title: "Itabi ang patunay ng halaga", detail: "Resibo, appraisal, o dokumento. Hindi sapat sa korte ang tantiya lang." }, ...legalAid],
+      uncertainty: {
+        missing,
+        unsupported: ["Hindi pa kinakalkula ang dagdag na isang taon kada ₱1,000,000 na lampas sa ₱2,200,000 (Art. 309, par. 1)."],
+        review,
+      },
+    };
+  }
+
+  if (!bracket) {
+    caseRefs.push(cases.merida);
+    return {
+      ruleId: "theft.art309.table",
+      status: "table",
+      barangay: false,
+      headline,
+      provision: "Art. 308–309, Revised Penal Code, ayon sa RA 10951",
+      table: theftBrackets.map(({ label, penaltyName, min, max }) => ({ label, penaltyName, min, max })),
+      statusNote: "Nakadepende ang parusa sa halaga. Narito ang lahat ng saklaw.",
+      explain: {
+        fil: `Maaaring pagnanakaw ito (Art. 308), pero nakadepende ang parusa sa halaga ng nakuha. Narito ang lahat ng saklaw ng Art. 309. Kapag nalaman mo ang halaga, balikan ang tanong at piliin ito para makita ang iisang saklaw. Kung hindi mapatunayan ang halaga sa korte, maaaring ang pinakamababang saklaw (Art. 309, par. 6) ang ipataw. ${notGuaranteed.fil}`,
+        en: `This may be theft (Art. 308), but the penalty depends on the value taken. Here are all the ranges under Art. 309. Once you know the value, go back to that question and select it to see a single range. If the value is not proven in court, the lowest range (Art. 309, par. 6) may be imposed. ${notGuaranteed.en}`,
+        hil: `Mahimo nga pagpanakaw ini (Art. 308), pero ang silot nagadepende sa balor sang ginkuha. Ari ang tanan nga saklaw sang Art. 309. Kon mahibaluan mo na ang balor, balikan ang pamangkot kag pilion ini agod makita ang isa lang ka saklaw. Kon indi mapamatud-an ang balor sa korte, mahimo nga ang pinakamanubo nga saklaw (Art. 309, par. 6) ang ipatuman. ${notGuaranteed.hil}`,
+      },
+      conditions: [...conditions, "Hindi alam ang halaga → ipinapakita ang lahat ng saklaw ng Art. 309."],
+      legalBasis: theftBasis("Art. 308 (kahulugan), Art. 309 (parusa)", caseRefs),
+      nextSteps: [
+        { title: "Alamin ang halaga", detail: "Hanapin ang resibo, presyo sa tindahan, o patunay ng halaga noong nawala ito. Hindi sapat sa korte ang tantiya lang." },
+        { title: "Magpa-blotter", detail: "Iulat sa pinakamalapit na himpilan ng pulis." },
+        ...legalAid,
+      ],
+      uncertainty: { missing, unsupported, review },
+    };
+  }
+
+  const barangay = bracket.barangayEligible && a.sameCity === "yes";
+  const range = (lang: "fil" | "en" | "hil") => formatRange(bracket.min, bracket.max, lang);
+  return {
+    ruleId: bracket.ruleId,
+    status: "penalty",
+    barangay,
+    headline,
+    provision: `${bracket.clause}, Revised Penal Code, ayon sa RA 10951`,
+    penalty: { name: bracket.penaltyName, min: bracket.min, max: bracket.max, condition: `Halagang ${bracket.label}` },
+    explain: {
+      fil: `Batay sa mga sagot mo, maaaring pagnanakaw ito (Art. 308): kinuha ang gamit ng iba nang walang pahintulot, at walang dahas, pananakot, o pagsira para makapasok. Dahil ang halaga ay ${bracket.label}, ang parusang itinakda ng ${bracket.clause} (ayon sa RA 10951) ay ${range("fil")} na pagkakakulong. ${conditional ? conditionalNote.fil : ""} ${notGuaranteed.fil}`,
+      en: `Based on your answers, this may be theft (Art. 308): someone else's property was taken without consent, and without violence, intimidation, or force to get in. Because the value is ${bracket.label}, the penalty set by ${bracket.clause} (as amended by RA 10951) is ${range("en")} of imprisonment. ${conditional ? conditionalNote.en : ""} ${notGuaranteed.en}`,
+      hil: `Pasad sa imo mga sabat, mahimo nga pagpanakaw ini (Art. 308): ginkuha ang butang sang iban nga wala sing pahanugot, kag wala sing kusog, pagpahadlok, ukon pagguba agod makasulod. Tungod kay ang balor ${bracket.label}, ang silot nga ginatakda sang ${bracket.clause} (suno sa RA 10951) amo ang ${range("hil")} nga pagkapriso. ${conditional ? conditionalNote.hil : ""} ${notGuaranteed.hil}`,
+    },
+    conditions: [...conditions, `Halagang ${bracket.label} → ${bracket.clause}.`, ...(barangay ? [barangayCondition] : [])],
+    legalBasis: theftBasis(`Art. 308 (kahulugan), ${bracket.clause} (parusa)`, [...caseRefs, ...(barangay ? [sources.lgc] : [])]),
+    nextSteps: [
+      barangay
+        ? barangayStep
+        : { title: "Magpa-blotter", detail: "Iulat sa pinakamalapit na himpilan ng pulis at humingi ng kopya ng blotter." },
+      { title: "Itabi ang patunay ng halaga", detail: "Resibo, larawan ng gamit, o anumang patunay ng pagmamay-ari. Hindi sapat sa korte ang tantiya lang." },
+      { title: "Ilista ang mga saksi", detail: "Pangalan at contact ng mga nakakita, kung mayroon." },
+      ...legalAid,
+    ],
+    uncertainty: {
+      missing,
+      unsupported:
+        bracket.value === "le500"
+          ? ["Hindi pa isinasaalang-alang ang mas magaang parusa ng Art. 309, par. 7–8 (hal. kung dahil sa gutom o kahirapan, o pagkuha ng ani sa bakuran ng iba)."]
+          : [],
+      review,
+    },
+  };
+}
+
+// Estafa (Art. 315 RPC). A plain unpaid loan is not estafa; it needs deceit or abuse of
+// confidence. Bounced checks fall under BP 22 / Art. 315 par. 2(d), which we don't cover yet.
+function assessEstafa(a: Answers): RuleResult {
+  if (a.mode === "check") {
+    return {
+      ruleId: "estafa.redirect.check",
+      status: "out-of-scope",
+      barangay: false,
+      headline: "Tsekeng tumalbog",
+      provision: "BP 22 at/o Art. 315, par. 2(d), Revised Penal Code",
+      statusNote: "Wala pa sa aming datos ang mga kaso ng tsekeng tumalbog.",
+      explain: outOfScopeExplanation(
+        {
+          fil: "kaso sa ilalim ng BP 22 o estafa sa tseke",
+          en: "a case under BP 22 or estafa by check",
+          hil: "kaso sa idalom sang BP 22 ukon estafa sa tseke",
+        },
+        "BP 22; Art. 315, par. 2(d)",
+      ),
+      conditions: ["Tsekeng tumalbog → may hiwalay na batas (BP 22) at probisyon (Art. 315, par. 2(d))."],
+      legalBasis: { law: "Revised Penal Code; Batas Pambansa Blg. 22", article: "Art. 315, par. 2(d)", sources: [sources.rpc] },
+      nextSteps: [
+        { title: "Itabi ang tseke at bank notice", detail: "Ang orihinal na tseke at ang abiso ng bangko kung bakit tumalbog." },
+        ...legalAid,
+      ],
+    };
+  }
+
+  if (a.mode === "loan") {
+    const barangay = a.sameCity === "yes";
+    return {
+      ruleId: "estafa.civil.loan",
+      status: "civil",
+      barangay,
+      headline: "Malamang sibil na usapin, hindi krimen",
+      provision: "Art. III, Sec. 20, 1987 Constitution",
+      statusNote: "Walang makukulong dahil lang sa utang. Maaari pa ring singilin ang pera.",
+      explain: {
+        fil: "Kung pautang lang ito at walang panlilinlang noong ibinigay ang pera, karaniwang sibil na usapin ito at hindi estafa. Ayon sa Konstitusyon, walang makukulong dahil lang sa utang. Maaari mo pa ring singilin ang pera sa barangay o sa korte (hal. small claims).",
+        en: "If this was only a loan and there was no deceit when the money was handed over, it is usually a civil matter, not estafa. Under the Constitution, no one is imprisoned for debt. You can still collect the money through the barangay or the courts (e.g., small claims).",
+        hil: "Kon pautang lang ini kag wala sing pagpanglimbong sang ginhatag ang kuwarta, kasagaran sibil nga kaso ini kag indi estafa. Suno sa Konstitusyon, wala sing may mapriso tungod lang sa utang. Mahimo mo gihapon singgilon ang kuwarta paagi sa barangay ukon sa korte (pananglitan, small claims).",
+      },
+      conditions: [
+        "Pautang na walang panlilinlang → hindi estafa ang simpleng hindi pagbabayad.",
+        "Walang pagkakakulong dahil sa utang (Konstitusyon, Art. III, Sec. 20).",
+        ...(barangay ? ["Iisang lungsod o bayan → dadaan muna sa barangay (RA 7160, Sec. 408)."] : []),
+      ],
+      legalBasis: {
+        law: "1987 Constitution",
+        article: "Art. III, Sec. 20",
+        sources: [sources.constitution, ...(barangay ? [sources.lgc] : [])],
+      },
+      nextSteps: [
+        {
+          title: "Magpadala ng nakasulat na paniningil",
+          detail: a.demand === "written" ? "Naisagawa mo na ito — itabi ang kopya." : "Text, chat, o sulat na may halaga at petsa ng pagbabayad.",
+        },
+        ...(barangay
+          ? [{ title: "Dumulog sa barangay", detail: "Para sa pagkakasundo bago dumulog sa korte (RA 7160, Sec. 408)." }]
+          : []),
+        { title: "Small claims sa korte", detail: "Para sa paniningil ng pera, kung hindi naayos sa usapan o barangay." },
+        ...legalAid,
+      ],
+    };
+  }
+
+  // Above ₱4.4M the law adds a year per extra ₱2M (capped at 20 years); not modelled yet.
+  if (a.amount === "gt4.4m") {
+    return {
+      ruleId: "estafa.art315.1st.excess",
+      status: "unsupported",
+      barangay: false,
+      headline: "Estafa na higit ₱4,400,000",
+      provision: "Art. 315, 1st, Revised Penal Code, ayon sa RA 10951",
+      statusNote: "May dagdag na isang taon kada ₱2,000,000 na lampas, hanggang 20 taon. Hindi pa ito kinakalkula ng sistema.",
+      explain: outOfScopeExplanation(
+        {
+          fil: "estafa na may napakalaking halaga",
+          en: "high-value estafa",
+          hil: "estafa nga daku gid ang balor",
+        },
+        "Art. 315, 1st",
+      ),
+      conditions: ["Halagang higit ₱4,400,000 → Art. 315, 1st, may dagdag kada ₱2,000,000."],
+      legalBasis: { law: "Revised Penal Code", article: "Art. 315, 1st", amendment: "RA 10951 (2017), Sec. 85", sources: [sources.ra10951, sources.rpc] },
+      nextSteps: [...legalAid],
+      uncertainty: {
+        missing: [],
+        unsupported: ["Hindi pa kinakalkula ang dagdag na isang taon kada ₱2,000,000 na lampas sa ₱4,400,000 (Art. 315, 1st)."],
+        review: [],
+      },
+    };
+  }
+
+  const modeClause = a.mode === "trust" ? "Art. 315, par. 1(b)" : "Art. 315, par. 2(a)";
+  const modeCondition =
+    a.mode === "trust"
+      ? "Ipinagkatiwala para sa tiyak na layunin → maaaring estafa sa pang-aabuso ng tiwala (Art. 315, par. 1(b))."
+      : "Nagbigay dahil sa kasinungalingan → maaaring estafa sa panlilinlang (Art. 315, par. 2(a)).";
+
+  if (a.amount === "unknown") {
+    return {
+      ruleId: "estafa.art315.table",
+      status: "table",
+      barangay: false,
+      headline: "Estafa",
+      provision: `${modeClause}, Revised Penal Code, ayon sa RA 10951`,
+      table: estafaBrackets.map(({ label, penaltyName, min, max }) => ({ label, penaltyName, min, max })),
+      statusNote: "Nakadepende ang parusa sa halaga. Narito ang lahat ng saklaw.",
+      explain: {
+        fil: "Nakadepende ang parusa sa halagang sangkot. Narito ang mga saklaw ayon sa Art. 315. Kapag nalaman mo ang halaga, balikan at piliin ito para makita ang iisang saklaw.",
+        en: "The penalty depends on the amount involved. Here are the ranges under Art. 315. Once you know the amount, go back and select it to see a single range.",
+        hil: "Ang silot nagadepende sa kantidad. Ari ang mga saklaw suno sa Art. 315. Kon mahibaluan mo na ang kantidad, balikan kag pilion ini agod makita ang isa lang ka saklaw.",
+      },
+      conditions: [modeCondition, "Hindi alam ang halaga → ipinapakita ang lahat ng saklaw ng Art. 315."],
+      legalBasis: { law: "Revised Penal Code", article: modeClause, amendment: "RA 10951 (2017), Sec. 85", sources: [sources.ra10951, sources.rpc] },
+      nextSteps: [
+        { title: "Tipunin ang patunay ng halaga", detail: "Resibo, bank transfer, o chat na nagpapakita ng halaga." },
+        ...legalAid,
+      ],
+      uncertainty: {
+        missing: [{ fact: "Halagang sangkot", effect: "Ang halaga ang nagtatakda ng saklaw ng parusa sa Art. 315." }],
+        unsupported: [],
+        review: [],
+      },
+    };
+  }
+
+  const bracket = estafaBrackets.find((b) => b.value === a.amount)!;
+  const barangay = bracket.barangayEligible && a.sameCity === "yes";
+  return {
+    ruleId: bracket.ruleId,
+    status: "penalty",
+    barangay,
+    headline: "Estafa",
+    provision: `${modeClause} at ${bracket.clause}, Revised Penal Code, ayon sa RA 10951`,
+    penalty: { name: bracket.penaltyName, min: bracket.min, max: bracket.max, condition: `Halagang ${bracket.label}` },
+    explain: penaltyExplanation(offenses.estafa.name, bracket, modeClause),
+    conditions: [
+      modeCondition,
+      `Halagang ${bracket.label} → ${bracket.clause}.`,
+      a.demand === "none"
+        ? "Wala pang paniningil → hindi nito binabago ang saklaw, pero mahalagang ebidensya ang paniningil."
+        : "May paniningil na → mahalagang ebidensya; hindi nito binabago ang saklaw.",
+      ...(barangay ? [barangayCondition] : []),
+    ],
+    legalBasis: {
+      law: "Revised Penal Code",
+      article: `${modeClause} (paraan), ${bracket.clause} (parusa)`,
+      amendment: "RA 10951 (2017), Sec. 85",
+      sources: [sources.ra10951, sources.rpc, ...(barangay ? [sources.lgc] : [])],
+    },
+    nextSteps: [
+      ...(barangay ? [barangayStep] : []),
+      {
+        title: a.demand === "written" ? "Itabi ang nakasulat na paniningil" : "Magpadala ng nakasulat na paniningil",
+        detail: "Text, chat, email, o sulat na may halaga at petsa — mahalagang ebidensya ito.",
+      },
+      { title: "Tipunin ang patunay", detail: "Resibo, bank transfer, kasunduan, o chat na nagpapakita ng usapan." },
+      ...legalAid,
+    ],
+  };
+}
+
+// We don't have the verified Iloilo City ordinance text yet, so this never shows a fine or penalty.
+function assessNoise(a: Answers): RuleResult {
+  const barangay = a.sameCity === "yes";
+  return {
+    ruleId: "noise.iloilo.pending",
+    status: "pending-data",
+    barangay,
+    headline: "Paglabag sa ordinansa sa ingay",
+    provision: "Ordinansa ng Iloilo City (hinihintay ang beripikadong teksto)",
+    statusNote:
+      "Wala pa kaming beripikadong teksto ng ordinansang ito, kaya hindi pa namin maipapakita ang multa o parusa.",
+    explain: {
+      fil: "Mukhang usapin ito ng ordinansa sa ingay ng Iloilo City. Wala pa kaming beripikadong teksto ng ordinansang ito, kaya hindi pa namin maipapakita ang multa o parusa. Karaniwang sa barangay muna ito idinudulog.",
+      en: "This looks like an Iloilo City noise ordinance matter. We don't yet have the verified text of this ordinance, so we can't show the fine or penalty yet. These complaints usually go to the barangay first.",
+      hil: "Daw isyu ini sang ordinansa sa gahod sang Iloilo City. Wala pa kami sang na-verify nga teksto sang ordinansa, gani indi pa namon mapakita ang multa ukon silot. Kasagaran, sa barangay anay ini ginadangop.",
+    },
+    conditions: [
+      "Ingay mula sa kapitbahay o lugar → ordinansa ng lungsod ang batayan.",
+      "Walang beripikadong teksto ng ordinansa → walang kinakalkulang multa o parusa.",
+      ...(barangay ? ["Iisang lungsod o bayan → dadaan muna sa barangay (RA 7160, Sec. 408)."] : []),
+    ],
+    legalBasis: {
+      law: "Ordinansa ng Iloilo City",
+      article: "Hinihintay ang beripikadong teksto",
+      sources: barangay ? [sources.lgc] : [],
+    },
+    nextSteps: [
+      ...(a.talked === "no"
+        ? [{ title: "Subukang kausapin muna", detail: "Mahinahong ipaalam ang problema at ang oras na pinakanakakaabala." }]
+        : []),
+      { title: "Itala ang mga pangyayari", detail: "Petsa, oras, at tagal ng ingay; maaaring may video o audio." },
+      { title: "Dumulog sa barangay", detail: assistance.barangay.detail },
+      ...legalAid,
+    ],
+  };
+}

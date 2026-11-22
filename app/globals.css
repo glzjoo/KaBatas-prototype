@@ -1,26 +1,158 @@
 @import "tailwindcss";
 
+/*
+ * KaBatas design tokens.
+ * Spacing: 8px grid. Layout spacing (page padding, section gaps, card padding, gaps between
+ * components) uses the named tokens below or even Tailwind steps (2, 4, 6, 8, 10, 12).
+ * Inside a component, 4px half-steps (1, 3) are allowed for tight text pairs and control padding.
+ * Text colors meet WCAG AA on both paper and white.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #faf8f4; /* page background */
+  --paper-deep: #f2eee6; /* hover/fill on paper */
+  --surface: #ffffff;
+
+  --ink: #16202f; /* primary text */
+  --muted: #4d5767; /* secondary text, ~7:1 on paper */
+  --subtle: #606979; /* tertiary text, ≥4.9:1 on paper and white */
+
+  --navy: #1b3358; /* primary accent */
+  --navy-deep: #12243f;
+  --navy-tint: #eef2f7;
+  --gold: #a87a2a; /* small details only: wordmark dot, rule markers */
+
+  --line: #e6e1d7;
+  --line-strong: #cfc7b8;
+  --danger: #a1322b;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-navy: var(--navy);
+  --color-navy-deep: var(--navy-deep);
+  --color-navy-tint: var(--navy-tint);
+  --color-gold: var(--gold);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), ui-serif, Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --shadow-xs: 0 1px 2px rgb(22 32 47 / 0.05);
+
+  /* Layout spacing */
+  --spacing-gutter: 1rem; /* page side padding: 16px, 24px from sm, 32px from lg */
+  --spacing-gutter-sm: 1.5rem;
+  --spacing-gutter-lg: 2rem;
+  --spacing-section: 2.5rem; /* 40px between major sections of a page */
+  --spacing-block: 1.5rem; /* 24px between related components inside a section */
+  --spacing-card: 1.5rem; /* 24px padding inside cards */
+  --spacing-inset: 1rem; /* 16px padding inside list rows and compact cards */
+
+  /* Content widths shared by every page */
+  --container-content: 48rem; /* single reading column (pickers, notices) */
+  --container-wide: 56rem; /* homepage composer and example cards */
+  --container-workspace: 75rem; /* main column plus a side column; every page centers on this */
+
+  /*
+   * Container-query breakpoint (also a width token, unused as one). Pages mark their body
+   * `@container` and switch layouts on the width the content actually has, which depends on
+   * whether the Gabay panel is open, not on the viewport.
+   *   below @split: one column, side content moves below the main content
+   *   @split: main column + 17.5rem (280px) side column
+   *   @5xl (64rem): main column + 20rem (320px) side column
+   */
+  --container-split: 54rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/*
+ * Page padding used by the workspace header, every page body and the footer. The header's
+ * inner row is also capped at max-w-workspace, so its left edge lines up with the page content.
+ */
+@utility px-page {
+  padding-inline: --theme(--spacing-gutter);
+  @variant sm {
+    padding-inline: --theme(--spacing-gutter-sm);
+  }
+  @variant lg {
+    padding-inline: --theme(--spacing-gutter-lg);
+  }
+}
+
+@utility py-page {
+  padding-block: 2rem;
+  @variant lg {
+    padding-block: 3rem;
+  }
+}
+
+/* Two-column page grid: flexible main column plus a side column that narrows at mid widths. */
+@utility grid-split {
+  @variant @split {
+    grid-template-columns: minmax(0, 1fr) 17.5rem;
+    column-gap: 2rem;
+  }
+  @variant @5xl {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+    column-gap: --theme(--spacing-section);
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Page transition for route changes (React <ViewTransition default="page-fade"> in AppShell). */
+::view-transition-group(.page-fade) {
+  animation-duration: 200ms;
+  animation-timing-function: ease-in-out;
+}
+::view-transition-old(.page-fade) {
+  animation: 120ms ease-in both page-fade-out;
+}
+::view-transition-new(.page-fade) {
+  animation: 200ms ease-out both page-fade-in;
+}
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

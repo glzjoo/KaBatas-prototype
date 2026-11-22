@@ -1,0 +1,155 @@
+import type { SVGProps } from "react";
+
+type IconProps = SVGProps<SVGSVGElement>;
+
+function Base({ className = "h-4 w-4", children, ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+      {...props}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export const ArrowRight = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M4 10h12M11 5l5 5-5 5" />
+  </Base>
+);
+
+export const ArrowUp = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M10 16V4M5 9l5-5 5 5" />
+  </Base>
+);
+
+export const Pen = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M9 4H5.5A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16h9a1.5 1.5 0 0 0 1.5-1.5V11" />
+    <path d="M14.2 3.3a1.4 1.4 0 0 1 2 2L10 11.5 7.5 12.5l1-2.5 5.7-6.7Z" />
+  </Base>
+);
+
+export const Book = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H15v12H5.5A1.5 1.5 0 0 0 4 16.5v-12Z" />
+    <path d="M4 16.5A1.5 1.5 0 0 0 5.5 18H15v-3M7.5 6.5h4" />
+  </Base>
+);
+
+export const Help = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="10" cy="10" r="7" />
+    <path d="M8 8a2 2 0 1 1 2.7 1.9c-.4.1-.7.5-.7 1v.4M10 13.8v.01" />
+  </Base>
+);
+
+export const Steps = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M7 5h9M7 10h9M7 15h9" />
+    <circle cx="4" cy="5" r=".6" fill="currentColor" />
+    <circle cx="4" cy="10" r=".6" fill="currentColor" />
+    <circle cx="4" cy="15" r=".6" fill="currentColor" />
+  </Base>
+);
+
+export const Clipboard = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="4.5" y="4" width="11" height="13" rx="1.5" />
+    <path d="M8 4V3h4v1M7.5 9h5M7.5 12h3" />
+  </Base>
+);
+
+export const Check = (p: IconProps) => (
+  <Base {...p}>
+    <path d="m5 10.5 3 3 7-7" />
+  </Base>
+);
+
+export const ArrowLeft = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M16 10H4M9 5l-5 5 5 5" />
+  </Base>
+);
+
+export const External = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M11 4h5v5M16 4l-7 7M14 12v3.5a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5v-9a.5.5 0 0 1 .5-.5H8" />
+  </Base>
+);
+
+export const ChevronDown = (p: IconProps) => (
+  <Base {...p}>
+    <path d="m5 8 5 5 5-5" />
+  </Base>
+);
+
+export const Info = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="10" cy="10" r="7" />
+    <path d="M10 9v4.5M10 6.5v.01" />
+  </Base>
+);
+
+export const Sidebar = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="3" y="4" width="14" height="12" rx="1.5" />
+    <path d="M8 4v12" />
+  </Base>
+);
+
+export const Phone = (p: IconProps) => (
+  <Base {...p}>
+    <rect x="6" y="2.5" width="8" height="15" rx="1.5" />
+    <path d="M9 14.5h2" />
+  </Base>
+);
+
+export const Wallet = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M15 6V4.5A1.5 1.5 0 0 0 13.5 3h-8A1.5 1.5 0 0 0 4 4.5v11A1.5 1.5 0 0 0 5.5 17h10a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 15.5 6H5.5" />
+    <path d="M13.5 11.5h.01" />
+  </Base>
+);
+
+export const Speaker = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M4 8v4h3l4 3.5v-11L7 8H4Z" />
+    <path d="M14 7.5a3.5 3.5 0 0 1 0 5M16 5.5a6.5 6.5 0 0 1 0 9" />
+  </Base>
+);
+
+export const Menu = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M3.5 6h13M3.5 10h13M3.5 14h13" />
+  </Base>
+);
+
+export const Spinner = ({ className = "h-4 w-4", ...p }: IconProps) => (
+  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={`animate-spin ${className}`} {...p}>
+    <circle cx="10" cy="10" r="7" stroke="currentColor" strokeOpacity=".25" strokeWidth="2" />
+    <path d="M17 10a7 7 0 0 0-7-7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
+
+export const Scale = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M10 3v14M6 17h8M4 6h12" />
+    <path d="M4 6l-2 5a2 2 0 0 0 4 0L4 6ZM16 6l-2 5a2 2 0 0 0 4 0l-2-5Z" />
+  </Base>
+);
+
+export const Close = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M5 5l10 10M15 5 5 15" />
+  </Base>
+);
