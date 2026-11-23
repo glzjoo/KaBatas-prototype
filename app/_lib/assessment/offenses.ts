@@ -485,7 +485,8 @@ const estafa: Offense = {
       help: "Ang kabuuang halagang hindi naibalik.",
       why: "Ang halaga ang nagtatakda ng saklaw ng parusa sa Art. 315, ayon sa mga halagang itinakda ng RA 10951.",
       summaryLabel: "Halaga",
-      when: (a) => a.mode !== "check",
+      // Not asked for a bounced check (out of scope) or a loan (a civil matter whatever the amount).
+      when: (a) => a.mode !== "check" && a.mode !== "loan",
       choices: [
         ...estafaBrackets.map((b) => ({ value: b.value, label: b.label })),
         { value: "gt4.4m", label: "Higit ₱4,400,000" },
@@ -504,7 +505,12 @@ const estafa: Offense = {
         { value: "none", label: "Hindi pa" },
       ],
     },
-    sameCity,
+    {
+      ...sameCity,
+      // Only where the answer can change the result: a loan (civil, so barangay first), or an
+      // amount whose bracket can go to the barangay. Theft does the same.
+      when: (a) => a.mode === "loan" || estafaBrackets.some((b) => b.value === a.amount && b.barangayEligible),
+    },
   ],
 };
 

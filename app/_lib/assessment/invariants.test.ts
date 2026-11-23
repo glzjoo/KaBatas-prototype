@@ -135,58 +135,57 @@ describe(`every reachable answer set (theft ${counts.theft}, estafa ${counts.est
 
 /*
  * CLAUDE.md: “Hindi sigurado” / “Hindi ko alam” answers never stand in for a fact; they go in
- * uncertainty.missing. The engine misses two cases today (finding 4). Those answers are left out
- * of the main check and pinned below as KNOWN GAPs with it.fails: each starts failing once the
- * engine records it, and then should move into the main check.
+ * uncertainty.missing. (Until 24 Nov 2026, same city and the estafa loan amount were pinned here as
+ * KNOWN GAPs; the engine now records them, so every unsure answer is checked.)
  */
-const knownGaps: { name: string; offense: OffenseId; isGap: (q: string, a: Answers) => boolean }[] = [
-  ...(["theft", "estafa", "noise"] as const).map((offense) => ({
-    name: `${offense}: “Hindi ko alam” on same city never reaches uncertainty.missing`,
-    offense,
-    isGap: (q: string) => q === "sameCity",
-  })),
-  {
-    name: "estafa: an unknown amount on a loan never reaches uncertainty.missing",
-    offense: "estafa",
-    isGap: (q, a) => q === "amount" && a.mode === "loan",
-  },
-];
-
 const unsureQuestions = (c: Case) =>
   Object.entries(c.answers)
     .filter(([, v]) => UNSURE.has(v))
     .map(([q]) => q);
-const isKnownGap = (c: Case, q: string) => knownGaps.some((g) => g.offense === c.offense && g.isGap(q, c.answers));
-/** Paths whose only unsure answers are the ones this gap is about. */
-const affectedBy = (gap: (typeof knownGaps)[number]) =>
-  results.filter((c) => {
-    const unsure = unsureQuestions(c);
-    return c.offense === gap.offense && unsure.length > 0 && unsure.every((q) => gap.isGap(q, c.answers));
-  });
+
+const SAME_CITY_FACT = "Kung nakatira kayo sa iisang lungsod o bayan";
 
 describe("unsure answers (CLAUDE.md)", () => {
   it("every “Hindi sigurado” / “Hindi ko alam” answer leaves uncertainty.missing non-empty", () => {
-    expect(results.filter((c) => unsureQuestions(c).some((q) => !isKnownGap(c, q))).length).toBeGreaterThan(0);
+    expect(results.filter((c) => unsureQuestions(c).length > 0).length).toBeGreaterThan(0);
     const failures = check((c) => {
-      const counted = unsureQuestions(c).filter((q) => !isKnownGap(c, q));
-      return [counted.length > 0 && c.result.uncertainty.missing.length === 0 && `unsure ${counted.join(", ")} but nothing missing`];
+      const unsure = unsureQuestions(c);
+      return [unsure.length > 0 && c.result.uncertainty.missing.length === 0 && `unsure ${unsure.join(", ")} but nothing missing`];
     });
     expectNone(failures, "results that drop an unsure answer");
   });
 
-  // Kept outside the it.fails bodies, so a known gap can only “pass” for the intended reason.
-  it("every known gap is reachable", () => {
-    for (const gap of knownGaps) expect(affectedBy(gap).length, gap.name).toBeGreaterThan(0);
-  });
-
-  for (const gap of knownGaps) {
-    it.fails(`KNOWN GAP: ${gap.name}`, () => {
-      expectNone(
-        affectedBy(gap)
-          .filter((c) => c.result.uncertainty.missing.length === 0)
-          .map(where),
-        "results that drop the answer",
-      );
+  // Compared with the same answers and same city = "no": the only difference may be the one
+  // added barangay entry. The headline, explanation and everything else stay identical.
+  it("a same-city “Hindi ko alam” is listed, but changes nothing else", () => {
+    const unknownCity = results.filter((c) => c.answers.sameCity === "unknown");
+    for (const offense of offenseList) expect(unknownCity.some((c) => c.offense === offense.id), offense.id).toBe(true);
+    const failures = check((c) => {
+      if (c.answers.sameCity !== "unknown") return [];
+      const other = assess({ offense: c.offense, via: "manual", answers: { ...c.answers, sameCity: "no" } });
+      if (!other.ok) return ["same answers with same city = no are incomplete"];
+      const r = c.result;
+      const u = r.uncertainty;
+      const v = other.result.uncertainty;
+      // answersUsed differs by design (it shows the same-city answer itself).
+      const rest = (x: typeof r) => JSON.stringify({ ...x, uncertainty: null, answersUsed: null });
+      return [
+        rest(r) !== rest(other.result) && "result differs from same city = no beyond the missing list",
+        JSON.stringify(u.missing.map((m) => m.fact)) !== JSON.stringify([...v.missing.map((m) => m.fact), SAME_CITY_FACT]) &&
+          `missing is ${JSON.stringify(u.missing.map((m) => m.fact))}`,
+        JSON.stringify(u.review) !== JSON.stringify(v.review) && "review list differs",
+        r.barangay && "barangay is true without knowing the city",
+      ];
     });
-  }
+    expectNone(failures, "results that mishandle an unknown same city");
+  });
+});
+
+describe("estafa review items (CLAUDE.md)", () => {
+  it("every estafa result lists the interpretations a lawyer hasn't confirmed", () => {
+    expectNone(
+      check(({ offense, result: r }) => [offense === "estafa" && r.uncertainty.review.length === 0 && `${r.ruleId} has no review items`]),
+      "estafa results without review items",
+    );
+  });
 });

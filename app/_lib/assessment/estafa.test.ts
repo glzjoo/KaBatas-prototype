@@ -160,32 +160,88 @@ describe("Art. 315 brackets (RA 10951, Sec. 85)", () => {
   });
 });
 
+const SAME_CITY_FACT = "Kung nakatira kayo sa iisang lungsod o bayan";
+const asked = (answers: Answers) => visibleQuestions(offenses.estafa, answers).map((q) => q.id);
+const missingFacts = (r: Result) => r.uncertainty.missing.map((m) => m.fact);
+
 describe("loan: a civil matter, not estafa (Constitution, Art. III, Sec. 20)", () => {
-  it("every amount, known or not, gives the civil result with no penalty", () => {
-    for (const amount of amountChoices) {
-      const r = run({ mode: "loan", amount });
-      expect(r.status, amount).toBe("civil");
-      expect(r.ruleId).toBe("estafa.civil.loan");
-      expect(r.penalty).toBeUndefined();
-      expect(r.table).toBeUndefined();
-      expect(sourceUrls(r)).toContain(sources.constitution.url);
-    }
+  it("doesn't ask the amount, and gives the civil result with no penalty", () => {
+    expect(asked({ mode: "loan" })).toEqual(["mode", "demand", "sameCity"]);
+    const r = run({ mode: "loan" });
+    expect(r.status).toBe("civil");
+    expect(r.ruleId).toBe("estafa.civil.loan");
+    expect(r.penalty).toBeUndefined();
+    expect(r.table).toBeUndefined();
+    expect(sourceUrls(r)).toContain(sources.constitution.url);
   });
 
   it("goes to the barangay exactly when both live in the same city", () => {
-    for (const amount of amountChoices) {
-      for (const sameCity of ["yes", "no", "unknown"]) {
-        const r = run({ mode: "loan", amount, sameCity });
-        expect(r.barangay, `${amount}, ${sameCity}`).toBe(sameCity === "yes");
-        expect(sourceUrls(r).includes(sources.lgc.url)).toBe(sameCity === "yes");
-      }
+    for (const sameCity of ["yes", "no", "unknown"]) {
+      const r = run({ mode: "loan", sameCity });
+      expect(r.barangay, sameCity).toBe(sameCity === "yes");
+      expect(sourceUrls(r).includes(sources.lgc.url)).toBe(sameCity === "yes");
     }
   });
 
+  it("lists an unknown same city as missing, without changing the result", () => {
+    const unknown = run({ mode: "loan", sameCity: "unknown" });
+    const no = run({ mode: "loan", sameCity: "no" });
+    expect(missingFacts(unknown)).toEqual([SAME_CITY_FACT]);
+    expect(missingFacts(no)).toEqual([]);
+    expect(unknown.headline).toBe(no.headline);
+    expect(unknown.explain).toEqual(no.explain);
+  });
+
   it("acknowledges a written demand in the next steps", () => {
-    const amount = amountChoices[0];
-    expect(run({ mode: "loan", amount, demand: "written" }).nextSteps[0].detail).toContain("Naisagawa mo na ito");
-    expect(run({ mode: "loan", amount, demand: "none" }).nextSteps[0].detail).not.toContain("Naisagawa mo na ito");
+    expect(run({ mode: "loan", demand: "written" }).nextSteps[0].detail).toContain("Naisagawa mo na ito");
+    expect(run({ mode: "loan", demand: "none" }).nextSteps[0].detail).not.toContain("Naisagawa mo na ito");
+  });
+});
+
+describe("same city is asked only where it can change the result", () => {
+  it("for a loan, or an amount that can go to the barangay; never for a check", () => {
+    expect(asked({ mode: "check" })).toEqual(["mode", "demand"]);
+    for (const mode of ["trust", "deceit"]) {
+      for (const row of rows()) {
+        expect(asked({ mode, amount: row.value }).includes("sameCity"), `${mode}, ${row.value}`).toBe(atMostOneYear(row.max));
+      }
+      for (const amount of ["gt4.4m", "unknown"]) expect(asked({ mode, amount })).not.toContain("sameCity");
+    }
+  });
+
+  it("an unknown same city on an eligible amount is listed as missing; the result is still Estafa", () => {
+    const row = rows().find((r) => atMostOneYear(r.max))!;
+    const r = run({ mode: "trust", amount: row.value, sameCity: "unknown" });
+    expect(missingFacts(r)).toEqual([SAME_CITY_FACT]);
+    expect(r.headline).toBe("Estafa");
+    expect(r.status).toBe("penalty");
+    expect(r.barangay).toBe(false);
+  });
+});
+
+describe("review items (interpretations no lawyer has confirmed)", () => {
+  const review = (r: Result) => r.uncertainty.review.join(" ");
+
+  it("trust cites par. 1(b) and the untested material/juridical split; deceit cites par. 2(a)", () => {
+    const amount = rows()[0].value;
+    expect(review(run({ mode: "trust", amount }))).toContain("par. 1(b)");
+    expect(review(run({ mode: "trust", amount }))).toContain("pangasiwaan");
+    expect(review(run({ mode: "deceit", amount }))).toContain("par. 2(a)");
+    for (const mode of ["trust", "deceit"]) expect(review(run({ mode, amount }))).toContain("paniningil");
+  });
+
+  it("every path lists at least one item", () => {
+    const paths = [
+      run({ mode: "loan" }),
+      run({ mode: "check" }),
+      run({ mode: "trust", amount: "unknown" }),
+      run({ mode: "deceit", amount: "gt4.4m" }),
+    ];
+    for (const r of paths) expect(r.uncertainty.review.length, r.ruleId).toBeGreaterThan(0);
+    expect(review(paths[0])).toContain("sibil");
+    expect(review(paths[1])).toContain("BP 22");
+    expect(review(paths[2])).toContain("hindi napatunayan ang halaga");
+    expect(review(paths[3])).toContain("₱4,400,000");
   });
 });
 

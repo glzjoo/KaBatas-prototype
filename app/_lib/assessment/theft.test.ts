@@ -89,6 +89,16 @@ describe("simple theft", () => {
   it("is deterministic", () => {
     expect(run({ value: "20k-600k" })).toEqual(run({ value: "20k-600k" }));
   });
+
+  it("an unknown same city is listed as missing, but the theft itself stays definite", () => {
+    const r = run({ offender: "acquaintance", value: "le500", sameCity: "unknown" });
+    expect(r.status).toBe("penalty");
+    expect(r.headline).toBe("Pagnanakaw");
+    expect(r.explain.fil).not.toContain("Kondisyonal");
+    expect(r.barangay).toBe(false);
+    expect(r.uncertainty.missing.map((m) => m.fact)).toEqual(["Kung nakatira kayo sa iisang lungsod o bayan"]);
+    expect(run({ offender: "acquaintance", value: "le500", sameCity: "yes" }).barangay).toBe(true);
+  });
 });
 
 describe("possible qualified theft (Art. 310)", () => {
