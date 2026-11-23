@@ -1,0 +1,66 @@
+@AGENTS.md
+
+# KaBatas
+
+Plain-language guide to Philippine offenses and penalties, in Filipino, English and
+Hiligaynon. A person describes what happened, answers guided questions, and gets the
+statutory penalty range, the provision it comes from, and next steps.
+
+Code 99: CSS Hackathon 2027, Track 1 (AI & Automation). Demo Day: Dec 12, 2026.
+
+## Rules that are never broken
+
+- Penalty ranges come ONLY from the bracket tables in `app/_lib/assessment/offenses.ts`
+  (`theftBrackets`, `estafaBrackets`). No model, prompt or generated text ever produces a
+  penalty name, duration, peso threshold, article or paragraph number.
+- Never invent, guess or recall a legal value from training data or a web search. New
+  values come only from statute text a human pastes into the conversation, with its
+  source. If a value is missing, leave the case `unsupported` or `pending-data` and say so.
+  Do not estimate.
+- Every bracket change needs a matching change to the independent `expected` copy in the
+  offense's test file. Never edit both from the same source in one step without saying so.
+- "Hindi sigurado" / "Hindi ko alam" answers never stand in for a fact. They go in
+  `uncertainty.missing` and make the result conditional.
+- Interpretations a lawyer has not confirmed go in `uncertainty.review` and are listed in
+  `docs/legal-review/<offense>.md`.
+- The free-text scenario stays in sessionStorage only (`storage.ts`). Never put it in the
+  URL, a log, analytics, or a request to any server except the classifier call, if one exists.
+- Every result screen says this is legal information, not legal advice, and that the
+  court decides.
+- No secrets in `NEXT_PUBLIC_` variables. The repo is public.
+
+## Layout
+
+- `app/_lib/assessment/types.ts` — `Offense`, `Question`, `Bracket`, `Result`, `Uncertainty`
+- `app/_lib/assessment/offenses.ts` — questions, bracket tables, sources, case citations
+- `app/_lib/assessment/engine.ts` — `assess()`; one `assessX()` per offense; deterministic
+- `app/_lib/assessment/classify.ts` — keyword matcher from free text to `OffenseId`
+- `app/_lib/assessment/*.test.ts` — Vitest; one file per offense
+- `app/_lib/assessment/storage.ts`, `params.ts` — sessionStorage and URL state
+- `app/_components/` — shared UI
+- `app/assessment/`, `app/results/`, `app/batas/` — routes
+- `docs/legal-review/` — one file per offense listing what the lawyer must confirm
+
+## Conventions
+
+- All three languages (`fil`, `en`, `hil`) are filled for every `LocalizedText`.
+- User-facing copy is Filipino first; labels and help text are Filipino.
+- Each `Result` has a stable `ruleId` (`theft.art309.p4`), used by tests.
+- Sources and cases are defined once in `offenses.ts` and referenced, never inlined.
+- Read `node_modules/next/dist/docs/` before using a Next.js API (see AGENTS.md).
+
+## Before every commit
+
+- Run the test script in `package.json` and make sure it passes.
+- Run the linter and the build.
+
+## Scope
+
+Offenses: theft, estafa, noise (Iloilo City ordinance, data pending). Do not add an offense
+without its statute text and a legal-review file. Do not compute the Art. 310 increase, the
+amounts above the top brackets, or Art. 309 pars. 7–8 until counsel approves the method.
+
+## Team
+
+Gly (PM, full-stack), Hanna (full-stack), Viny (design), Chloe (pitch and content).
+Branch per person (`gly/<thing>`, `hanna/<thing>`). Never commit to `main` directly.

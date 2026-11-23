@@ -1,5 +1,9 @@
-import Link from "next/link";
-import { Phone, Speaker, Wallet } from "./icons";
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useLayoutEffect, useState } from "react";
+import { Phone, Speaker, Spinner, Wallet } from "./icons";
+import { startAssessment } from "./start-assessment";
 
 const examples = [
   { text: "Nanakawan ako ng telepono sa jeep.", label: "Pagnanakaw", citation: "Art. 308", Icon: Phone },
@@ -8,6 +12,24 @@ const examples = [
 ];
 
 export function ExampleCards() {
+  const router = useRouter();
+  const [pending, setPending] = useState<string | null>(null);
+
+  // Like ScenarioForm: clear the spinner when the page is restored from the back/forward cache,
+  // or when Next.js hides this page after navigating away.
+  useEffect(() => {
+    const reset = () => setPending(null);
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
+  useLayoutEffect(() => () => setPending(null), []);
+
+  function start(text: string) {
+    if (pending) return;
+    setPending(text);
+    void startAssessment(text, (href) => router.push(href));
+  }
+
   return (
     <section aria-labelledby="halimbawa-title">
       <h2 id="halimbawa-title" className="sr-only">
@@ -16,12 +38,15 @@ export function ExampleCards() {
       <ul className="grid gap-4 sm:grid-cols-3">
         {examples.map(({ text, label, citation, Icon }) => (
           <li key={text}>
-            <Link
-              href={`/assessment?q=${encodeURIComponent(text)}`}
-              className="group flex h-full gap-4 rounded-2xl border border-line bg-surface p-inset transition-colors hover:border-navy/50 sm:flex-col sm:gap-0 sm:p-card"
+            <button
+              type="button"
+              onClick={() => start(text)}
+              disabled={pending !== null}
+              aria-busy={pending === text}
+              className="group flex h-full w-full gap-4 rounded-2xl border border-line bg-surface p-inset text-left transition-colors hover:border-navy/50 disabled:cursor-wait sm:flex-col sm:gap-0 sm:p-card"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy text-white">
-                <Icon className="h-5 w-5" />
+                {pending === text ? <Spinner /> : <Icon className="h-5 w-5" />}
               </span>
               <span className="sm:mt-4">
                 <span className="block font-semibold text-ink">{label}</span>
@@ -30,7 +55,7 @@ export function ExampleCards() {
                   {citation} →
                 </span>
               </span>
-            </Link>
+            </button>
           </li>
         ))}
       </ul>

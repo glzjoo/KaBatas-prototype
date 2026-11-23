@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { classify } from "../_lib/assessment/classify";
 import { fromQuery, toQuery } from "../_lib/assessment/params";
 import type { Draft } from "../_lib/assessment/storage";
 import { AssessmentFlow, AssessmentSkeleton } from "./assessment-flow";
@@ -17,27 +16,25 @@ export default function AssessmentPage({ searchParams }: PageProps<"/assessment"
 
 async function Assessment({ searchParams }: Pick<PageProps<"/assessment">, "searchParams">) {
   const sp = await searchParams;
-  const q = typeof sp.q === "string" ? sp.q.trim().slice(0, 1000) : "";
 
-  // 1) Editing from /results: answers arrive in the URL.  2) New scenario from the homepage.
+  // The free-text story never reaches this page: the homepage classifies it through a POST to
+  // /api/classify and keeps it in sessionStorage. The URL carries only:
+  //   ?o=<offense>&via=…[&answers…]  a new story's offense, or answers when editing from /results
+  //   ?u=1                           the story matched no offense we cover (show the picker)
+  //   &n=<id>                        a one-off id so each new story gets a fresh flow
   const fromResults = fromQuery(sp);
   let initial: Draft | null = null;
-  let unsupported = false;
+  const unsupported = !fromResults && sp.u === "1";
 
   if (fromResults) {
     const step = Number(typeof sp.step === "string" ? sp.step : 0);
     initial = { ...fromResults, step: Number.isFinite(step) ? step : 0 };
-  } else if (q) {
-    const offense = classify(q);
-    if (offense) initial = { offense, via: "keyword", answers: {}, step: 0 };
-    else unsupported = true;
   }
 
   // Next.js keeps visited pages mounted in the background, so without a key, opening
-  // "Baguhin ang sagot" would revive the old flow state instead of loading these answers.
-  const flowKey = fromResults ? toQuery(fromResults) : q || "resume";
+  // "Baguhin ang sagot" or starting a new story would revive the old flow state.
+  const n = typeof sp.n === "string" ? sp.n : "";
+  const flowKey = `${fromResults ? toQuery(fromResults) : unsupported ? "unsupported" : "resume"}:${n}`;
 
-  return (
-    <AssessmentFlow key={flowKey} initial={initial} scenario={q || null} unsupported={unsupported} />
-  );
+  return <AssessmentFlow key={flowKey} initial={initial} unsupported={unsupported} />;
 }

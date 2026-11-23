@@ -1,11 +1,13 @@
 "use client";
 
-import Form from "next/form";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { site } from "../_lib/site";
 import { ArrowUp, Spinner } from "./icons";
+import { startAssessment } from "./start-assessment";
 
 export function ScenarioForm() {
+  const router = useRouter();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -47,20 +49,24 @@ export function ScenarioForm() {
     return true;
   }
 
+  // The story never goes in the URL: it is classified through a POST body, then only the
+  // offense is put in the address (see start-assessment.ts).
   function onSubmit(e: FormEvent<HTMLFormElement>) {
-    if (!validate()) e.preventDefault();
+    e.preventDefault();
+    if (pending || !validate()) return;
+    void startAssessment(value, (href) => router.push(href));
   }
 
   // Enter submits, Shift+Enter adds a new line.
   function onKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
       e.preventDefault();
-      form.current?.requestSubmit(); // runs onSubmit, then <Form>'s client-side navigation
+      form.current?.requestSubmit();
     }
   }
 
   return (
-    <Form ref={form} action="/assessment" onSubmit={onSubmit} noValidate>
+    <form ref={form} onSubmit={onSubmit} noValidate>
       <div
         className={`rounded-2xl border bg-surface shadow-[0_1px_2px_rgb(22_32_47/0.04),0_8px_24px_-12px_rgb(22_32_47/0.12)] transition-colors ${
           error ? "border-danger" : "border-line focus-within:border-navy/60"
@@ -72,7 +78,6 @@ export function ScenarioForm() {
         <textarea
           ref={input}
           id="q"
-          name="q"
           rows={2}
           value={value}
           onChange={(e) => {
@@ -112,6 +117,6 @@ export function ScenarioForm() {
           </p>
         )}
       </div>
-    </Form>
+    </form>
   );
 }
