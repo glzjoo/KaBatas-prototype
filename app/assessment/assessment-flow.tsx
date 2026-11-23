@@ -2,38 +2,25 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, Spinner } from "../_components/icons";
 import { expectedQuestions, offenseList, offenses, pruneAnswers } from "../_lib/assessment/offenses";
 import { toQuery } from "../_lib/assessment/params";
-import {
-  readDraft,
-  readScenario,
-  writeDraft,
-  writeScenario,
-  type Draft,
-} from "../_lib/assessment/storage";
+import { readDraft, readScenario, subscribeAssessment, writeDraft, type Draft } from "../_lib/assessment/storage";
 import type { Offense, OffenseId, Via } from "../_lib/assessment/types";
 import { site } from "../_lib/site";
 
 type Mode = "loading" | "flow" | "pick" | "empty";
 
-export function AssessmentFlow({
-  initial,
-  scenario: scenarioProp,
-  unsupported,
-}: {
-  initial: Draft | null;
-  scenario: string | null;
-  unsupported: boolean;
-}) {
+export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null; unsupported: boolean }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Draft | null>(initial);
   const [mode, setMode] = useState<Mode>(initial ? "flow" : unsupported ? "pick" : "loading");
   const [pickReason, setPickReason] = useState<"unsupported" | "change">(
     unsupported ? "unsupported" : "change",
   );
-  const [scenario, setScenario] = useState<string | null>(scenarioProp);
+  // The story lives only in sessionStorage (the server never sees it); null while server-rendering.
+  const scenario = useSyncExternalStore(subscribeAssessment, readScenario, () => null);
   // A transition (rather than a boolean flag) can't get stuck "on" when Next.js restores a
   // previously visited page, so the spinner always clears once navigation finishes.
   const [submitting, startNavigation] = useTransition();
@@ -43,25 +30,23 @@ export function AssessmentFlow({
   const arrived = useRef(false);
   const skipNextWrite = useRef(false);
 
-  // On arrival: keep the scenario in sessionStorage only, strip it from the URL, or restore an
-  // in-progress assessment after a refresh. Next.js keeps visited pages mounted but hidden and
-  // re-runs effects when it shows one again; sessionStorage is the source of truth then, since
+  // On arrival: show the story saved by the homepage, tidy the URL, or restore an in-progress
+  // assessment after a refresh. Next.js keeps visited pages mounted but hidden and re-runs
+  // effects when it shows one again; sessionStorage is the source of truth then, since
   // "Bagong tanong" or another tab of the flow may have changed or cleared it meanwhile.
   useEffect(() => {
     if (!arrived.current) {
       arrived.current = true;
-      if (scenarioProp) writeScenario(scenarioProp);
-      if (initial || unsupported) {
-        window.history.replaceState(null, "", "/assessment");
-        return;
-      }
+      // Drop the query from the address bar: offense ids here, or a story in an old `?q=` link
+      // from before stories stopped travelling in the URL.
+      if (window.location.search) window.history.replaceState(null, "", "/assessment");
+      if (initial || unsupported) return;
     } else {
       // Don't let the effect below write this page's stale draft back before it re-syncs.
       skipNextWrite.current = true;
     }
     const saved = readDraft();
     const savedScenario = readScenario();
-    setScenario(savedScenario);
     setDraft(saved);
     setMode((m) => (m === "pick" && (saved || savedScenario) ? "pick" : saved ? "flow" : "empty"));
     // Only on mount (and reveal): later prop changes come from our own replaceState.
