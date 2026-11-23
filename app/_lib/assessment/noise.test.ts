@@ -46,4 +46,13 @@ describe("noise (Iloilo City ordinance, verified text not loaded)", () => {
       expect(assessOrThrow("noise", answers).barangay, JSON.stringify(answers)).toBe(answers.sameCity === "yes");
     }
   });
+
+  it("lists an unknown same city as missing, and nothing else", () => {
+    for (const answers of paths) {
+      const facts = assessOrThrow("noise", answers).uncertainty.missing.map((m) => m.fact);
+      expect(facts, JSON.stringify(answers)).toEqual(
+        answers.sameCity === "unknown" ? ["Kung nakatira kayo sa iisang lungsod o bayan"] : [],
+      );
+    }
+  });
 });

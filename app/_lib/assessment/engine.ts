@@ -49,6 +49,17 @@ const barangayStep: NextStep = {
 const barangayCondition =
   "Hanggang 1 taon ang parusa at iisang lungsod → dadaan muna sa barangay (RA 7160, Sec. 408).";
 
+/**
+ * "Hindi ko alam" on same city. Only barangay referral depends on it, never the offense or the
+ * penalty, so it is listed as missing without making the offense itself conditional.
+ */
+const sameCityUnknown: Uncertainty["missing"][number] = {
+  fact: "Kung nakatira kayo sa iisang lungsod o bayan",
+  effect:
+    "Kung oo, karaniwang dadaan muna sa Lupong Tagapamayapa ng barangay bago magsampa sa korte (RA 7160, Sec. 408). Hindi nito binabago ang parusa.",
+};
+const barangayMissing = (a: Answers) => (a.sameCity === "unknown" ? [sameCityUnknown] : []);
+
 function penaltyExplanation(name: LocalizedText, b: Bracket, article: string): LocalizedText {
   return {
     fil: `Batay sa mga sagot mo, ang nangyari ay maaaring ituring na ${name.fil.toLowerCase()} (${article}). Dahil ang halaga ay ${b.label}, ang parusang itinakda ng batas ay ${formatRange(b.min, b.max, "fil")} na pagkakakulong. ${notGuaranteed.fil}`,
@@ -602,7 +613,9 @@ function assessTheft(a: Answers): RuleResult {
       ...legalAid,
     ],
     uncertainty: {
-      missing,
+      // The headline and the "Kondisyonal" note above use `missing` only: an unknown same city
+      // affects barangay referral, not whether this is theft.
+      missing: [...missing, ...barangayMissing(a)],
       unsupported:
         bracket.value === "le500"
           ? ["Hindi pa isinasaalang-alang ang mas magaang parusa ng Art. 309, par. 7–8 (hal. kung dahil sa gutom o kahirapan, o pagkuha ng ani sa bakuran ng iba)."]
@@ -611,6 +624,22 @@ function assessTheft(a: Answers): RuleResult {
     },
   };
 }
+
+// Interpretations no lawyer has confirmed yet; each is listed in docs/legal-review/estafa.md.
+const estafaReview = {
+  trust: [
+    "Itinuturing na estafa sa ilalim ng Art. 315, par. 1(b) ang perang o gamit na ipinagkatiwala para sa tiyak na layunin.",
+    "Hindi pa tinatanong kung ipinahawak lang ito para sa iyo (na maaaring pagnanakaw) o ipinagkatiwala para pangasiwaan nila (estafa).",
+  ],
+  deceit: [
+    "Itinuturing na Art. 315, par. 2(a) ang lahat ng uri ng panlilinlang; hindi pa pinaghihiwalay ang ibang paraan ng estafa.",
+  ],
+  demand: "Ang paniningil ay itinuturing na ebidensya lang at hindi nagbabago sa saklaw ng parusa.",
+  table: "Hindi pa nakasaad kung aling saklaw ang ipapataw kapag hindi napatunayan ang halaga.",
+  loan: "Itinuturing na sibil na usapin ang pautang. Kung may panlilinlang noong humiram, maaari itong maging estafa (Art. 315, par. 2(a)).",
+  check: "Hindi pa nasusuri kung paano dapat ipaliwanag ang pagkakaiba ng BP 22 at ng Art. 315, par. 2(d).",
+  excess: "Ang dagdag na parusa para sa halagang higit ₱4,400,000 ay hindi pa kinakalkula at hindi pa nasusuri ng abogado.",
+};
 
 // Estafa (Art. 315 RPC). A plain unpaid loan is not estafa; it needs deceit or abuse of
 // confidence. Bounced checks fall under BP 22 / Art. 315 par. 2(d), which we don't cover yet.
@@ -637,6 +666,7 @@ function assessEstafa(a: Answers): RuleResult {
         { title: "Itabi ang tseke at bank notice", detail: "Ang orihinal na tseke at ang abiso ng bangko kung bakit tumalbog." },
         ...legalAid,
       ],
+      uncertainty: { missing: [], unsupported: [], review: [estafaReview.check] },
     };
   }
 
@@ -675,6 +705,7 @@ function assessEstafa(a: Answers): RuleResult {
         { title: "Small claims sa korte", detail: "Para sa paniningil ng pera, kung hindi naayos sa usapan o barangay." },
         ...legalAid,
       ],
+      uncertainty: { missing: barangayMissing(a), unsupported: [], review: [estafaReview.loan] },
     };
   }
 
@@ -701,11 +732,12 @@ function assessEstafa(a: Answers): RuleResult {
       uncertainty: {
         missing: [],
         unsupported: ["Hindi pa kinakalkula ang dagdag na isang taon kada ₱2,000,000 na lampas sa ₱4,400,000 (Art. 315, 1st)."],
-        review: [],
+        review: [estafaReview.excess],
       },
     };
   }
 
+  const modeReview = [...(a.mode === "trust" ? estafaReview.trust : estafaReview.deceit), estafaReview.demand];
   const modeClause = a.mode === "trust" ? "Art. 315, par. 1(b)" : "Art. 315, par. 2(a)";
   const modeCondition =
     a.mode === "trust"
@@ -735,7 +767,7 @@ function assessEstafa(a: Answers): RuleResult {
       uncertainty: {
         missing: [{ fact: "Halagang sangkot", effect: "Ang halaga ang nagtatakda ng saklaw ng parusa sa Art. 315." }],
         unsupported: [],
-        review: [],
+        review: [...modeReview, estafaReview.table],
       },
     };
   }
@@ -773,6 +805,7 @@ function assessEstafa(a: Answers): RuleResult {
       { title: "Tipunin ang patunay", detail: "Resibo, bank transfer, kasunduan, o chat na nagpapakita ng usapan." },
       ...legalAid,
     ],
+    uncertainty: { missing: barangayMissing(a), unsupported: [], review: modeReview },
   };
 }
 
@@ -810,5 +843,6 @@ function assessNoise(a: Answers): RuleResult {
       { title: "Dumulog sa barangay", detail: assistance.barangay.detail },
       ...legalAid,
     ],
+    uncertainty: { missing: barangayMissing(a), unsupported: [], review: [] },
   };
 }
