@@ -1,27 +1,22 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-/*
- * This folder is copied as-is into the submission repo, so it must stay plain TypeScript:
- * no React, no Next.js, no browser APIs, and no imports from outside the folder.
- * storage.ts is the one exception: it wraps sessionStorage and stays as it is.
- */
+// Copied as-is into the submission repo: no React, Next.js, browser APIs or outside imports (except storage.ts).
 
-const dir = dirname(fileURLToPath(import.meta.url));
+const dir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const EXEMPT = "storage.ts";
-const SELF = "portability.test.ts";
+const SELF = "tests/portability.test.ts";
 
 const files = readdirSync(dir, { recursive: true, encoding: "utf8" })
   .map((f) => f.replaceAll("\\", "/"))
   .filter((f) => /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$/.test(f))
   .sort();
 
-const isTestFile = (f: string) => /\.test\.ts$/.test(f) || f === "test-utils.ts";
+const isTestFile = (f: string) => f.startsWith("tests/");
 
 const STRING_OR_COMMENT = /("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g;
-/** Source without comments or string contents (for spotting identifiers such as `window`). */
 const codeOnly = (src: string) => src.replace(STRING_OR_COMMENT, (m, str: string | undefined) => (str ? '""' : ""));
 
 const IMPORT_KEYWORD = /(?:\bfrom|\bimport\s*\(?|\brequire\s*\()\s*$/;
@@ -29,7 +24,6 @@ const BROWSER = /\b(window|sessionStorage|localStorage|navigator)\b|\bdocument\s
 const FRAMEWORK = /^(react|react-dom|next)(\/|$)/;
 const DIRECTIVE = /^""\s*;?\s*$/m;
 
-/** Module specifiers: a quoted string that directly follows `from`, `import` or `require(`. */
 export function importsOf(src: string): string[] {
   const specs: string[] = [];
   let code = "";
@@ -45,7 +39,6 @@ export function importsOf(src: string): string[] {
   return specs;
 }
 
-/** A "use client" / "use server" directive: a statement that is only that string. */
 function hasDirective(src: string): boolean {
   return /^\s*["']use (client|server)["']\s*;?\s*$/m.test(src) && DIRECTIVE.test(codeOnly(src));
 }
@@ -56,15 +49,15 @@ export function browserUsesOf(src: string): string[] {
 
 function problemsIn(file: string): string[] {
   const src = readFileSync(join(dir, file), "utf8");
-  // This guard must contain the very patterns it looks for, so it doesn't scan itself. Its own
-  // imports (node:fs, node:path, node:url, vitest) are the ones listed at the top of this file.
+  // Contains the patterns it looks for, so skip itself.
   if (file === SELF) return [];
   const problems: string[] = [];
   for (const spec of importsOf(src)) {
     if (FRAMEWORK.test(spec)) problems.push(`imports ${spec}`);
-    else if (spec.startsWith("./") && !spec.includes("..")) {
-      const target = join(dir, spec);
-      if (![target, `${target}.ts`, `${target}.tsx`].some((p) => existsSync(p))) problems.push(`imports ${spec}, which isn't in the folder`);
+    else if (spec.startsWith(".")) {
+      const target = join(dir, dirname(file), spec);
+      if (!target.startsWith(dir + sep)) problems.push(`imports ${spec} from outside the folder`);
+      else if (![target, `${target}.ts`, `${target}.tsx`].some((p) => existsSync(p))) problems.push(`imports ${spec}, which isn't in the folder`);
     } else if (!(isTestFile(file) && (spec === "vitest" || spec.startsWith("node:")))) problems.push(`imports ${spec} from outside the folder`);
   }
   if (hasDirective(src)) problems.push(`has a "use client"/"use server" directive`);
@@ -82,7 +75,6 @@ describe(`app/_lib/assessment stays portable (${files.length} files)`, () => {
     expect(failures).toEqual([]);
   });
 
-  // The detectors must be able to fail; otherwise a regex that matches nothing would pass.
   it(`the detectors catch what they look for (checked on ${EXEMPT} and a sample)`, () => {
     expect(browserUsesOf(readFileSync(join(dir, EXEMPT), "utf8"))).toEqual(expect.arrayContaining(["window", "sessionStorage"]));
     const sample = [
@@ -97,7 +89,7 @@ describe(`app/_lib/assessment stays portable (${files.length} files)`, () => {
     ].join("\n");
     expect(importsOf(sample)).toEqual(["react", "next/link", "../outside", "next/headers", "react-dom"]);
     expect(browserUsesOf(sample)).toEqual(["document."]);
-    expect(hasDirective(`"use client";\nimport x from "./x";`)).toBe(true);
+    expect(hasDirective(`"use client";\nimport x from "../x";`)).toBe(true);
     expect(hasDirective(`const s = "use client";`)).toBe(false);
   });
 });

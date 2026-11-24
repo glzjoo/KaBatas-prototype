@@ -1,13 +1,7 @@
 import type { Answers, Bracket, Offense, OffenseId, Question, Source } from "./types";
 
-/*
- * PANSAMANTALANG DATOS (mock dataset).
- * Bracket amounts and penalty names were transcribed from the official text of RA 10951
- * (Sec. 81 → Art. 309; Sec. 85 → Art. 315) on Lawphil, and durations from Art. 27 and Art. 76 RPC.
- * They have NOT yet been reviewed by counsel. Replace with the verified dataset before launch.
- */
+// Not yet reviewed by counsel. Brackets from RA 10951 (Secs. 81, 85); durations from Arts. 27 and 76 RPC.
 
-// Source URLs were checked to resolve before being added.
 export const sources = {
   rpc: {
     title: "Revised Penal Code (Act No. 3815)",
@@ -29,8 +23,7 @@ export const sources = {
     detail: "Lawphil",
     url: "https://lawphil.net/statutes/repacts/ra1991/ra_7160_1991.html",
   },
-  // Art. 310 as currently in force (amended by BP 71). Lawphil's Act 3815 page still shows the
-  // 1930 text of Arts. 309–310, so those articles are cited from RA 10951 and BP 71 instead.
+  // Lawphil's RPC page shows the 1930 text of Arts. 309–310, so cite RA 10951 and BP 71 instead.
   bp71: {
     title: "Batas Pambansa Blg. 71 (1980) — Art. 310",
     detail: "Lawphil",
@@ -48,7 +41,6 @@ export const sources = {
   },
 } satisfies Record<string, Source>;
 
-// Supreme Court decisions relied on by the theft rules, each read in full on Lawphil.
 export const cases = {
   valenzuela: {
     title: "Valenzuela v. People, G.R. No. 160188 (2007)",
@@ -135,7 +127,6 @@ const sameCity: Question = {
   ],
 };
 
-// Theft: Art. 308–310, 332 RPC; Art. 309 as amended by RA 10951
 export const theftBrackets: Bracket[] = [
   {
     value: "le500",
@@ -199,31 +190,22 @@ export const theftBrackets: Bracket[] = [
   },
 ];
 
-/*
- * Theft (Art. 308), its penalties (Art. 309 as amended by RA 10951, Sec. 81) and qualified theft
- * (Art. 310 as amended by BP 71). Each question below asks for one fact only; "Hindi sigurado"
- * answers never fill in a fact, they make the result conditional (see engine.ts).
- */
-
-/** The taking stops being theft for us: estafa (juridical possession) or a loan (civil or estafa). */
+// Juridical possession or a loan: estafa or civil, not theft.
 export const theftEndsAtConsent = (a: Answers) =>
   a.consent === "entrusted" && (a.possession === "juridical" || a.possession === "loan");
-/** The offender already held the property for the owner (material possession), e.g. a cashier. */
+// Material possession, e.g. a cashier.
 export const theftHeldForOwner = (a: Answers) =>
   a.consent === "entrusted" && (a.possession === "material" || a.possession === "unsure");
-/** Violence or intimidation, or force used to enter a building / on receptacles inside it. */
 export const theftIsRobbery = (a: Answers) =>
   !theftHeldForOwner(a) &&
   (a.manner === "violence" || (a.manner === "force" && (a.forcePlace === "entry" || a.forcePlace === "inside")));
-/** Covered by special laws instead of Arts. 309–310. */
 export const theftIsSpecialLaw = (a: Answers) => a.kind === "vehicle" || a.kind === "cattle";
-/** Still a theft case after the questions that can redirect it elsewhere. */
 const theftContinues = (a: Answers) =>
   !theftEndsAtConsent(a) && !theftIsRobbery(a) && !theftIsSpecialLaw(a);
-/** Art. 332: no criminal liability between these relatives. */
+// Art. 332
 export const theftIsExempt = (a: Answers) =>
   a.offender === "familyDirect" || (a.offender === "sibling" && a.livingTogether === "yes");
-/** Any Art. 310 circumstance answered "yes" or "unsure" (used to decide what else to ask). */
+// Art. 310 circumstance answered yes or unsure.
 const theftMayBeQualified = (a: Answers) =>
   a.offender === "servant" ||
   theftHeldForOwner(a) ||
@@ -411,7 +393,6 @@ const theft: Offense = {
   ],
 };
 
-// Estafa: Art. 315 RPC as amended by RA 10951
 export const estafaBrackets: Bracket[] = [
   {
     value: "le40k",
@@ -507,14 +488,13 @@ const estafa: Offense = {
     },
     {
       ...sameCity,
-      // Only where the answer can change the result: a loan (civil, so barangay first), or an
-      // amount whose bracket can go to the barangay. Theft does the same.
+      // Only asked where it can change barangay referral.
       when: (a) => a.mode === "loan" || estafaBrackets.some((b) => b.value === a.amount && b.barangayEligible),
     },
   ],
 };
 
-// Noise: Iloilo City ordinance (verified text not yet loaded)
+// Ordinance text not yet verified.
 const noise: Offense = {
   id: "noise",
   name: {
@@ -580,11 +560,7 @@ export function visibleQuestions(offense: Offense, answers: Answers) {
   return offense.questions.filter((q) => !q.when || q.when(answers));
 }
 
-/**
- * Questions for progress and navigation: answered questions use the real answers,
- * unanswered ones assume the first choice, so "Tanong 1 sa 3" is shown up front
- * and the count adjusts as soon as an answer changes the path.
- */
+// Unanswered questions assume the first choice so the step count is known up front.
 export function expectedQuestions(offense: Offense, answers: Answers) {
   const sim: Answers = {};
   const out: Question[] = [];
@@ -596,7 +572,6 @@ export function expectedQuestions(offense: Offense, answers: Answers) {
   return out;
 }
 
-/** Drop answers to questions that are no longer asked, and invalid values. */
 export function pruneAnswers(offense: Offense, answers: Answers): Answers {
   const out: Answers = {};
   for (const q of offense.questions) {
@@ -605,4 +580,32 @@ export function pruneAnswers(offense: Offense, answers: Answers): Answers {
     if (v && q.choices.some((c) => c.value === v)) out[q.id] = v;
   }
   return out;
+}
+
+// Durations from Art. 27 RPC; periods from Art. 76 RPC.
+export const glossary = {
+  "arresto menor": "Pagkakakulong nang 1 hanggang 30 araw (Art. 27).",
+  "arresto mayor": "Pagkakakulong nang 1 buwan at 1 araw hanggang 6 na buwan (Art. 27).",
+  "prisión correccional": "Pagkakakulong nang 6 na buwan at 1 araw hanggang 6 na taon (Art. 27).",
+  "prisión mayor": "Pagkakakulong nang 6 na taon at 1 araw hanggang 12 taon (Art. 27).",
+  periods:
+    "Hinahati ng batas ang bawat parusa sa tatlong magkakasunod na bahagi: minimum (pinakamababa), medium (gitna), at maximum (pinakamataas) (Art. 76).",
+  statutory:
+    "Ang saklaw ng parusang nakasulat sa batas para sa paglabag na ito. Hindi ito ang tiyak na sentensya: ang korte pa rin ang magpapasya batay sa ebidensya, sa mga pangyayaring nagpapabigat o nagpapagaan, at sa iba pang batas gaya ng Indeterminate Sentence Law.",
+  provision:
+    "Ang tiyak na bahagi ng batas na pinagbatayan. Halimbawa, ang “Art. 309, par. 4” ay ang ika-4 na talata ng Artikulo 309 ng Revised Penal Code.",
+  "RA 10951":
+    "Batas noong 2017 na nag-update sa mga halaga ng pera sa Revised Penal Code, kasama ang mga halagang nagtatakda ng parusa sa pagnanakaw at estafa.",
+} as const;
+
+type PenaltyTerm = "arresto menor" | "arresto mayor" | "prisión correccional" | "prisión mayor";
+
+export function splitPenaltyTerms(name: string): (string | { term: PenaltyTerm; text: string })[] {
+  return name
+    .split(/(arresto menor|arresto mayor|prisión correccional|prisión mayor)/i)
+    .filter(Boolean)
+    .map((part) => {
+      const term = part.toLowerCase() as PenaltyTerm;
+      return term in glossary ? { term, text: part } : part;
+    });
 }

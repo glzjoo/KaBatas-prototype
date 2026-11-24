@@ -34,7 +34,7 @@ is missing, build the questions and return `status: "pending-data"` with no numb
    `assessTheft` does: facts that make it a different offense, exemptions, aggravating or
    qualifying circumstances, then the bracket.
 4. `classify.ts`: add keywords in Filipino, English and Hiligaynon.
-5. `x.test.ts`: copy the structure of `theft.test.ts`. The bracket test uses an
+5. `tests/x.test.ts`: copy the structure of `tests/theft.test.ts`. The bracket test uses an
    independent `expected` array typed from the statute, not copied from `xBrackets`.
    Cover every redirect, every "unsure" path, and determinism.
 6. `docs/legal-review/x.md`: same sections as `theft.md`: sources used, values to confirm,

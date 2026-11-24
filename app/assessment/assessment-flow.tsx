@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Spinner } from "../_components/icons";
 import { expectedQuestions, offenseList, offenses, pruneAnswers } from "../_lib/assessment/offenses";
 import { toQuery } from "../_lib/assessment/params";
 import { readDraft, readScenario, subscribeAssessment, writeDraft, type Draft } from "../_lib/assessment/storage";
 import type { Offense, OffenseId, Via } from "../_lib/assessment/types";
-import { site } from "../_lib/site";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, site, Spinner } from "../ui";
 
 type Mode = "loading" | "flow" | "pick" | "empty";
 
@@ -19,26 +18,19 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
   const [pickReason, setPickReason] = useState<"unsupported" | "change">(
     unsupported ? "unsupported" : "change",
   );
-  // The story lives only in sessionStorage (the server never sees it); null while server-rendering.
   const scenario = useSyncExternalStore(subscribeAssessment, readScenario, () => null);
-  // A transition (rather than a boolean flag) can't get stuck "on" when Next.js restores a
-  // previously visited page, so the spinner always clears once navigation finishes.
+  // A transition, unlike a flag, can't get stuck when Next.js restores a visited page.
   const [submitting, startNavigation] = useTransition();
   const heading = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
-
   const arrived = useRef(false);
   const skipNextWrite = useRef(false);
 
-  // On arrival: show the story saved by the homepage, tidy the URL, or restore an in-progress
-  // assessment after a refresh. Next.js keeps visited pages mounted but hidden and re-runs
-  // effects when it shows one again; sessionStorage is the source of truth then, since
-  // "Bagong tanong" or another tab of the flow may have changed or cleared it meanwhile.
+  // Re-runs when Next.js reveals a kept page; sessionStorage is the source of truth.
   useEffect(() => {
     if (!arrived.current) {
       arrived.current = true;
-      // Drop the query from the address bar: offense ids here, or a story in an old `?q=` link
-      // from before stories stopped travelling in the URL.
+      // Also clears old `?q=` links that carried the story.
       if (window.location.search) window.history.replaceState(null, "", "/assessment");
       if (initial || unsupported) return;
     } else {
@@ -49,11 +41,9 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
     const savedScenario = readScenario();
     setDraft(saved);
     setMode((m) => (m === "pick" && (saved || savedScenario) ? "pick" : saved ? "flow" : "empty"));
-    // Only on mount (and reveal): later prop changes come from our own replaceState.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Keep progress across refreshes and navigation within this tab.
   useEffect(() => {
     if (skipNextWrite.current) {
       skipNextWrite.current = false;
@@ -69,7 +59,7 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
       firstRender.current = false;
       return;
     }
-    heading.current?.focus({ preventScroll: false });
+    heading.current?.focus();
   }, [stepKey]);
 
   function chooseOffense(id: OffenseId) {
@@ -293,7 +283,6 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
   );
 }
 
-// Also used as the Suspense fallback in page.tsx while search params are read.
 export function AssessmentSkeleton() {
   return (
     <Frame
@@ -316,8 +305,6 @@ export function AssessmentSkeleton() {
   );
 }
 
-// Centered workspace. The summary sits beside the question when the page body is at least
-// --container-split wide (see globals.css); otherwise it collapses below the question.
 function Frame({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
   return (
     <div className="@container flex-1 px-page py-page">

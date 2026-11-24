@@ -1,13 +1,6 @@
-import { classify } from "../../_lib/assessment/classify";
-import { classifyWithModel, MAX_SCENARIO_LENGTH } from "../../_lib/assessment/classify-ai";
-import { DEFAULT_GEMINI_MODEL, geminiCaller } from "../../_lib/assessment/gemini";
+import { classify, classifyWithModel, DEFAULT_GEMINI_MODEL, geminiCaller, MAX_SCENARIO_LENGTH } from "../../_lib/assessment/classify";
 
-/*
- * POST /api/classify  { "text": "<scenario>" }  →  { "offense": "theft" | "estafa" | "noise" | null, "via": "model" | "keyword" }
- *
- * The scenario arrives in the request body (never the URL) and is never logged or stored.
- * GEMINI_API_KEY is read here only, on the server; without it the keyword matcher answers.
- */
+// The story is never logged or stored. Without GEMINI_API_KEY the keyword matcher answers.
 export async function POST(request: Request) {
   let text: unknown;
   try {

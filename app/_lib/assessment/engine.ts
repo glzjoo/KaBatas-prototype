@@ -1,9 +1,4 @@
-/**
- * Deterministic rules: the same answers always produce the same result.
- * Penalty ranges come only from the bracket tables in offenses.ts. Nothing here is AI-generated,
- * and when a case isn't covered by the tables we say so instead of estimating.
- */
-import { formatRange } from "./format";
+// Penalties come only from the bracket tables in offenses.ts; uncovered cases are flagged, never estimated.
 import {
   assistance,
   cases,
@@ -19,12 +14,10 @@ import {
   visibleQuestions,
 } from "./offenses";
 import type { AssessmentInput } from "./params";
-import type { Answers, Bracket, LocalizedText, NextStep, Result, Source, Uncertainty } from "./types";
+import type { Answers, Bracket, Duration, Lang, LocalizedText, NextStep, Result, Source, Uncertainty } from "./types";
 
 type AssessOutcome = { ok: true; result: Result } | { ok: false; missing: number };
 
-// Fields every rule fills in; offense, via and the answer list are added by assess().
-// Rules that have nothing uncertain may leave out `uncertainty`.
 type RuleResult = Omit<Result, "offenseId" | "offenseName" | "via" | "answersUsed" | "uncertainty"> & {
   uncertainty?: Uncertainty;
 };
@@ -39,8 +32,7 @@ const notGuaranteed: LocalizedText = {
 
 const legalAid: NextStep[] = [assistance.pao, assistance.ibp];
 
-// RA 7160, Sec. 408: offenses punishable by up to 1 year (or a ₱5,000 fine) between residents
-// of the same city or municipality must go through the Lupong Tagapamayapa first.
+// RA 7160, Sec. 408: Lupong Tagapamayapa first for same-city parties.
 const barangayStep: NextStep = {
   title: "Dumulog muna sa barangay",
   detail:
@@ -49,10 +41,7 @@ const barangayStep: NextStep = {
 const barangayCondition =
   "Hanggang 1 taon ang parusa at iisang lungsod → dadaan muna sa barangay (RA 7160, Sec. 408).";
 
-/**
- * "Hindi ko alam" on same city. Only barangay referral depends on it, never the offense or the
- * penalty, so it is listed as missing without making the offense itself conditional.
- */
+// Unknown same city affects only barangay referral, not the offense or penalty.
 const sameCityUnknown: Uncertainty["missing"][number] = {
   fact: "Kung nakatira kayo sa iisang lungsod o bayan",
   effect:
@@ -107,13 +96,7 @@ export function assess(input: AssessmentInput): AssessOutcome {
   };
 }
 
-// Theft (Arts. 308–310, 332 RPC).
-//
-// Order: (1) facts that make it a different offense (estafa, robbery, carnapping, cattle
-// rustling), (2) the Art. 332 family exemption, (3) Art. 310 qualifying circumstances,
-// (4) the Art. 309 value bracket. Answers of "Hindi sigurado" / "Hindi ko alam" never stand in
-// for a fact: they are listed as missing and make the result conditional. Penalty numbers come
-// only from theftBrackets; the Art. 310 increase and the >₱2.2M increment are not computed.
+// Theft: other offense, then Art. 332, Art. 310, Art. 309 bracket. The Art. 310 increase is not computed.
 
 type Missing = Uncertainty["missing"][number];
 
@@ -132,7 +115,6 @@ const conditionalNote: LocalizedText = {
   hil: "Kondisyonal ini: may mga detalye nga wala mo pa nahibaluan nga mahimo magbag-o sang resulta; nakalista ini sa ibabaw.",
 };
 
-// Art. 310 circumstances, worded to finish the sentence "…because …".
 const qualifierReason = {
   servant: {
     fil: "kasambahay ang kumuha",
@@ -167,18 +149,15 @@ const art310Unsupported =
   "Hindi pa kinakalkula ang parusang “dalawang antas na mas mataas” ng Art. 310. Kailangan dito ang mga patakaran sa pagtaas ng parusa (Art. 61 at 65 ng RPC), na hindi pa naisasama sa aming mga patakaran at hindi pa nasusuri ng abogado.";
 
 const theftBasis = (article: string, extra: Source[] = [], qualified = false) => ({
-  // RA 10951 amended Art. 309; Art. 310's current text is from BP 71 (named with the law, since
-  // the results page explains `amendment` with the RA 10951 glossary entry).
+  // BP 71 goes with the law name: the results page explains `amendment` as RA 10951.
   law: qualified ? "Revised Penal Code (Art. 310 ayon sa BP 71, 1980)" : "Revised Penal Code",
   article,
   amendment: "RA 10951 (2017), Sec. 81",
-  // Statutes first, then the decisions relied on; each source listed once.
   sources: [sources.ra10951, ...(qualified ? [sources.bp71] : []), sources.rpc, ...extra].filter(
     (src, i, all) => all.findIndex((x) => x.url === src.url) === i,
   ),
 });
 
-/** A theft question answered "unsure", with what the missing fact could change. */
 function theftMissing(a: Answers): Missing[] {
   const m: Missing[] = [];
   if (a.owner === "unsure")
@@ -253,7 +232,6 @@ function assessTheft(a: Answers): RuleResult {
     );
   }
 
-  // (1) Facts that make it a different offense.
   if (theftEndsAtConsent(a)) {
     const juridical = a.possession === "juridical";
     return {
@@ -384,7 +362,6 @@ function assessTheft(a: Answers): RuleResult {
     };
   }
 
-  // Conditions shared by the theft outcomes below.
   conditions.push(
     a.consent === "entrusted"
       ? "Ipinahawak lang para sa iyo at hindi ibinalik → pagnanakaw, hindi estafa (Chua-Burce v. CA; Reside v. People)."
@@ -397,7 +374,7 @@ function assessTheft(a: Answers): RuleResult {
   }
   if (theftHeldForOwner(a)) caseRefs.push(cases.chuaBurce, cases.reside);
 
-  // (2) Art. 332.
+  // Art. 332
   if (theftIsExempt(a)) {
     return {
       ruleId: "theft.art332.exempt",
@@ -429,8 +406,7 @@ function assessTheft(a: Answers): RuleResult {
   if (a.offender === "sibling" && a.livingTogether === "no")
     conditions.push("Kapatid, bayaw, o hipag na hindi kasama sa bahay → hindi sakop ng Art. 332.");
 
-  // (3) Art. 310 circumstances. "Definite" ones follow from the answer alone; "possible" ones
-  // need a court to find the confidence grave (Viray; Balicbalic).
+  // Art. 310. "Possible" ones need a court to find the confidence grave (Viray; Balicbalic).
   const definite: LocalizedText[] = [];
   const possible: LocalizedText[] = [];
   if (a.offender === "servant") {
@@ -532,7 +508,7 @@ function assessTheft(a: Answers): RuleResult {
     };
   }
 
-  // (4) Simple theft: the Art. 309 bracket.
+  // Art. 309
   const conditional = missing.length > 0;
   const headline = conditional ? "Posibleng pagnanakaw" : "Pagnanakaw";
   if (a.trustAccess !== "unsure" && a.occasion !== "unsure" && a.possession !== "unsure")
@@ -613,8 +589,6 @@ function assessTheft(a: Answers): RuleResult {
       ...legalAid,
     ],
     uncertainty: {
-      // The headline and the "Kondisyonal" note above use `missing` only: an unknown same city
-      // affects barangay referral, not whether this is theft.
       missing: [...missing, ...barangayMissing(a)],
       unsupported:
         bracket.value === "le500"
@@ -625,7 +599,7 @@ function assessTheft(a: Answers): RuleResult {
   };
 }
 
-// Interpretations no lawyer has confirmed yet; each is listed in docs/legal-review/estafa.md.
+// Listed in docs/legal-review/estafa.md.
 const estafaReview = {
   trust: [
     "Itinuturing na estafa sa ilalim ng Art. 315, par. 1(b) ang perang o gamit na ipinagkatiwala para sa tiyak na layunin.",
@@ -641,8 +615,7 @@ const estafaReview = {
   excess: "Ang dagdag na parusa para sa halagang higit ₱4,400,000 ay hindi pa kinakalkula at hindi pa nasusuri ng abogado.",
 };
 
-// Estafa (Art. 315 RPC). A plain unpaid loan is not estafa; it needs deceit or abuse of
-// confidence. Bounced checks fall under BP 22 / Art. 315 par. 2(d), which we don't cover yet.
+// An unpaid loan alone is not estafa. Bounced checks (BP 22) are not covered.
 function assessEstafa(a: Answers): RuleResult {
   if (a.mode === "check") {
     return {
@@ -709,7 +682,7 @@ function assessEstafa(a: Answers): RuleResult {
     };
   }
 
-  // Above ₱4.4M the law adds a year per extra ₱2M (capped at 20 years); not modelled yet.
+  // The increment above the top bracket is not computed.
   if (a.amount === "gt4.4m") {
     return {
       ruleId: "estafa.art315.1st.excess",
@@ -809,7 +782,7 @@ function assessEstafa(a: Answers): RuleResult {
   };
 }
 
-// We don't have the verified Iloilo City ordinance text yet, so this never shows a fine or penalty.
+// No verified ordinance text yet, so never show a fine or penalty.
 function assessNoise(a: Answers): RuleResult {
   const barangay = a.sameCity === "yes";
   return {
@@ -845,4 +818,37 @@ function assessNoise(a: Answers): RuleResult {
     ],
     uncertainty: { missing: barangayMissing(a), unsupported: [], review: [] },
   };
+}
+
+const units: Record<Lang, Record<keyof Duration, [string, string]>> = {
+  fil: { y: ["taon", "taon"], m: ["buwan", "buwan"], d: ["araw", "araw"] },
+  en: { y: ["year", "years"], m: ["month", "months"], d: ["day", "days"] },
+  hil: { y: ["tuig", "tuig"], m: ["bulan", "bulan"], d: ["adlaw", "adlaw"] },
+};
+
+function formatUnit(n: number, key: keyof Duration, lang: Lang) {
+  const [one, many] = units[lang][key];
+  const word = n === 1 ? one : many;
+  if (lang === "hil") return `${n} ka ${word}`;
+  // "na" linker after apat, anim, siyam
+  if (lang === "fil" && [4, 6, 9].includes(n % 10) && n < 10) return `${n} na ${word}`;
+  return `${n} ${word}`;
+}
+
+function joinWithAnd(parts: string[], lang: Lang) {
+  if (parts.length <= 1) return parts.join("");
+  const and = lang === "fil" ? "at" : lang === "en" ? "and" : "kag";
+  return `${parts.slice(0, -1).join(", ")} ${and} ${parts[parts.length - 1]}`;
+}
+
+export function formatDuration(d: Duration, lang: Lang = "fil") {
+  const parts = (["y", "m", "d"] as const)
+    .filter((k) => d[k])
+    .map((k) => formatUnit(d[k]!, k, lang));
+  return joinWithAnd(parts, lang);
+}
+
+export function formatRange(min: Duration, max: Duration, lang: Lang = "fil") {
+  const to = lang === "fil" ? "hanggang" : lang === "en" ? "to" : "tubtob";
+  return `${formatDuration(min, lang)} ${to} ${formatDuration(max, lang)}`;
 }

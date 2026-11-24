@@ -2,7 +2,7 @@
 
 Status: **not yet reviewed by counsel.** Prepared 23 Nov 2026 from primary texts read on Lawphil.
 Rules live in `app/_lib/assessment/engine.ts` (`assessTheft`) and the questions in
-`app/_lib/assessment/offenses.ts`. Tests: `app/_lib/assessment/theft.test.ts`.
+`app/_lib/assessment/offenses.ts`. Tests: `app/_lib/assessment/tests/theft.test.ts`.
 
 The app shows penalty numbers only for simple theft under Art. 309, pars. 1–6. It does not
 compute the Art. 310 increase, the above-₱2.2M increment, or any robbery, carnapping or cattle

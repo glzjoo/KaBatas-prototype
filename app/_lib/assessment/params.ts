@@ -7,7 +7,6 @@ export type AssessmentInput = { offense: OffenseId; via: Via; answers: Answers }
 
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-/** Answers travel in the URL (not the free-text scenario), so results survive a refresh. */
 export function toQuery({ offense, via, answers }: AssessmentInput, extra?: Record<string, string>) {
   const p = new URLSearchParams({ o: offense, via, ...answers, ...extra });
   return p.toString();

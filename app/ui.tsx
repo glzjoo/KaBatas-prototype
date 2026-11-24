@@ -1,4 +1,43 @@
 import type { SVGProps } from "react";
+import { sources } from "./_lib/assessment/offenses";
+import type { OffenseId, Source } from "./_lib/assessment/types";
+
+export const site = {
+  lastUpdated: "Nob 18, 2026",
+  disclaimer: "Legal information, hindi legal advice",
+  // Flip only once a lawyer or law student has actually signed off on the offense data.
+  lawyerReviewed: false,
+  coverage: {
+    city: "Iloilo City",
+  },
+};
+
+export const howItWorks = [
+  { title: "Ilarawan", body: "Isulat ang nangyari — Filipino o English." },
+  { title: "Sagutin ang ilang tanong", body: "Tungkol sa nangyari, sa kumuha, at sa halaga." },
+  { title: "Makuha ang parusa", body: "May sipi sa batas at susunod na hakbang." },
+];
+
+export const offenseSources: Record<OffenseId, Source[]> = {
+  theft: [sources.ra10951, sources.rpc],
+  estafa: [sources.ra10951, sources.rpc],
+  noise: [], // ordinance text not yet verified
+};
+
+export const lawsHref = {
+  page: "/batas",
+  howItWorks: "/batas#paano",
+  coverage: "/batas#saklaw",
+  review: "/batas#pagsusuri",
+  about: "/batas#tungkol",
+  offense: (id: OffenseId) => `/batas#${id}`,
+};
+
+export const primaryButton =
+  "inline-flex h-10 items-center gap-2 rounded-xl bg-navy px-4 text-sm font-medium text-white transition-colors hover:bg-navy-deep";
+
+export const secondaryButton =
+  "inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-line-strong";
 
 type IconProps = SVGProps<SVGSVGElement>;
 

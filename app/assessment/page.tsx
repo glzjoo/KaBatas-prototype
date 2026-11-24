@@ -17,22 +17,13 @@ export default function AssessmentPage({ searchParams }: PageProps<"/assessment"
 async function Assessment({ searchParams }: Pick<PageProps<"/assessment">, "searchParams">) {
   const sp = await searchParams;
 
-  // The free-text story never reaches this page: the homepage classifies it through a POST to
-  // /api/classify and keeps it in sessionStorage. The URL carries only:
-  //   ?o=<offense>&via=…[&answers…]  a new story's offense, or answers when editing from /results
-  //   ?u=1                           the story matched no offense we cover (show the picker)
-  //   &n=<id>                        a one-off id so each new story gets a fresh flow
+  // URL: ?o=offense&answers, or ?u=1 when unmatched; &n gives each story a fresh flow. Never the story.
   const fromResults = fromQuery(sp);
-  let initial: Draft | null = null;
   const unsupported = !fromResults && sp.u === "1";
+  const step = Number(typeof sp.step === "string" ? sp.step : 0);
+  const initial: Draft | null = fromResults ? { ...fromResults, step: Number.isFinite(step) ? step : 0 } : null;
 
-  if (fromResults) {
-    const step = Number(typeof sp.step === "string" ? sp.step : 0);
-    initial = { ...fromResults, step: Number.isFinite(step) ? step : 0 };
-  }
-
-  // Next.js keeps visited pages mounted in the background, so without a key, opening
-  // "Baguhin ang sagot" or starting a new story would revive the old flow state.
+  // Kept-mounted pages would otherwise revive the old flow state.
   const n = typeof sp.n === "string" ? sp.n : "";
   const flowKey = `${fromResults ? toQuery(fromResults) : unsupported ? "unsupported" : "resume"}:${n}`;
 

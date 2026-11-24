@@ -2,16 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { primaryButton, secondaryButton } from "../_components/button-styles";
-import { Check, ChevronDown, External, Info } from "../_components/icons";
-import { useStartNew } from "../_components/navigation";
-import { formatDuration, formatRange } from "../_lib/assessment/format";
-import { glossary, splitPenaltyTerms } from "../_lib/assessment/glossary";
+import { formatDuration, formatRange } from "../_lib/assessment/engine";
 import { nextStepsFor, roles, type Role } from "../_lib/assessment/next-steps";
-import { assistance, offenses } from "../_lib/assessment/offenses";
+import { assistance, glossary, offenses, splitPenaltyTerms } from "../_lib/assessment/offenses";
 import { readScenario, writeResult } from "../_lib/assessment/storage";
 import type { Lang, NextStep, Result, Status } from "../_lib/assessment/types";
-import { site } from "../_lib/site";
+import { useStartNew } from "../shell";
+import { Check, ChevronDown, External, Info, primaryButton, secondaryButton, site } from "../ui";
 
 const languages: { id: Lang; label: string }[] = [
   { id: "fil", label: "Filipino" },
@@ -32,18 +29,13 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
   const [role, setRole] = useState<Role>("general");
   const startNew = useStartNew();
 
-  // Remember this result so the "Resulta" navigation item can return to it.
   useEffect(() => writeResult(query), [query]);
 
-  // For an actual offense, lead with what the offense means. For redirects and non-criminal
-  // outcomes the status note is the more accurate one-line summary.
   const hasRange = r.status === "penalty" || r.status === "table";
   const summary = hasRange ? offenses[r.offenseId].definition[lang] : r.statusNote;
 
   return (
     <div className="@container flex-1 px-page py-page">
-      {/* Same workspace grid as the assessment: the result in the main column, sources and
-          reasoning beside it (or below it when the page body is narrower than --container-split). */}
       <article className="mx-auto grid w-full max-w-workspace items-start gap-y-section grid-split">
         <div className="min-w-0">
           <header>
@@ -68,11 +60,7 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
               <Link href={editHref} className={secondaryButton}>
                 Baguhin ang sagot
               </Link>
-              <button
-                type="button"
-                className={primaryButton}
-                onClick={startNew}
-              >
+              <button type="button" className={primaryButton} onClick={startNew}>
                 Bagong pagsusuri
               </button>
             </div>
@@ -218,10 +206,6 @@ function PenaltySummary({ r }: { r: Result }) {
   );
 }
 
-/**
- * Why this result isn't final, in three separate groups: facts the user didn't know, calculations
- * the rules don't do, and interpretations no lawyer has reviewed yet.
- */
 function UncertaintyPanel({ u }: { u: Result["uncertainty"] }) {
   if (u.missing.length + u.unsupported.length + u.review.length === 0) return null;
   return (
@@ -423,7 +407,7 @@ function Step({ n, title, last, children }: { n: number; title: string; last?: b
   );
 }
 
-/** Single-choice pill group built on native radios, so arrow keys and screen readers work as expected. */
+// Native radios so arrow keys and screen readers work.
 function Segmented<T extends string>({
   label,
   showLabel,
@@ -465,7 +449,6 @@ function Segmented<T extends string>({
   );
 }
 
-/** Toggletip: tap or click a term to see its plain-language meaning. Escape or clicking elsewhere closes it. */
 function Term({ definition, children }: { definition: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [alignRight, setAlignRight] = useState(false);
@@ -524,8 +507,7 @@ function Term({ definition, children }: { definition: string; children: ReactNod
   );
 }
 
-// The scenario is written once on the assessment page and never changes here, so there is
-// nothing to subscribe to; the server snapshot is null because sessionStorage is browser-only.
+// Written once before this page, so nothing to subscribe to.
 const subscribeNever = () => () => {};
 
 function ScenarioQuote() {

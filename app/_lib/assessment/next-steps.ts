@@ -8,9 +8,7 @@ export const roles: { id: Role; label: string }[] = [
   { id: "general", label: "Nagtatanong lang" },
 ];
 
-// The engine's own next steps are written for the person who was wronged. Steps for the
-// other roles only use facts the engine already decided (status, barangay) and the
-// Constitution's Art. III, Sec. 12; they never add case details the user didn't give.
+// Other roles use only facts the engine decided, never case details the user didn't give.
 export function nextStepsFor(result: Result, role: Role): NextStep[] {
   if (role === "victim") return result.nextSteps.filter((s) => !s.href);
 

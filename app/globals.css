@@ -1,25 +1,19 @@
 @import "tailwindcss";
 
-/*
- * KaBatas design tokens.
- * Spacing: 8px grid. Layout spacing (page padding, section gaps, card padding, gaps between
- * components) uses the named tokens below or even Tailwind steps (2, 4, 6, 8, 10, 12).
- * Inside a component, 4px half-steps (1, 3) are allowed for tight text pairs and control padding.
- * Text colors meet WCAG AA on both paper and white.
- */
+/* 8px spacing grid; text colors meet WCAG AA on paper and white. */
 :root {
-  --paper: #faf8f4; /* page background */
-  --paper-deep: #f2eee6; /* hover/fill on paper */
+  --paper: #faf8f4;
+  --paper-deep: #f2eee6;
   --surface: #ffffff;
 
-  --ink: #16202f; /* primary text */
+  --ink: #16202f;
   --muted: #4d5767; /* secondary text, ~7:1 on paper */
   --subtle: #606979; /* tertiary text, ≥4.9:1 on paper and white */
 
-  --navy: #1b3358; /* primary accent */
+  --navy: #1b3358;
   --navy-deep: #12243f;
   --navy-tint: #eef2f7;
-  --gold: #a87a2a; /* small details only: wordmark dot, rule markers */
+  --gold: #a87a2a;
 
   --line: #e6e1d7;
   --line-strong: #cfc7b8;
@@ -47,35 +41,22 @@
 
   --shadow-xs: 0 1px 2px rgb(22 32 47 / 0.05);
 
-  /* Layout spacing */
-  --spacing-gutter: 1rem; /* page side padding: 16px, 24px from sm, 32px from lg */
+  --spacing-gutter: 1rem;
   --spacing-gutter-sm: 1.5rem;
   --spacing-gutter-lg: 2rem;
-  --spacing-section: 2.5rem; /* 40px between major sections of a page */
-  --spacing-block: 1.5rem; /* 24px between related components inside a section */
-  --spacing-card: 1.5rem; /* 24px padding inside cards */
-  --spacing-inset: 1rem; /* 16px padding inside list rows and compact cards */
+  --spacing-section: 2.5rem;
+  --spacing-block: 1.5rem;
+  --spacing-card: 1.5rem;
+  --spacing-inset: 1rem;
 
-  /* Content widths shared by every page */
-  --container-content: 48rem; /* single reading column (pickers, notices) */
-  --container-wide: 56rem; /* homepage composer and example cards */
-  --container-workspace: 75rem; /* main column plus a side column; every page centers on this */
+  --container-content: 48rem;
+  --container-wide: 56rem;
+  --container-workspace: 75rem;
 
-  /*
-   * Container-query breakpoint (also a width token, unused as one). Pages mark their body
-   * `@container` and switch layouts on the width the content actually has, which depends on
-   * whether the Gabay panel is open, not on the viewport.
-   *   below @split: one column, side content moves below the main content
-   *   @split: main column + 17.5rem (280px) side column
-   *   @5xl (64rem): main column + 20rem (320px) side column
-   */
+  /* Container breakpoint: layouts follow content width, which changes with the Gabay panel. */
   --container-split: 54rem;
 }
 
-/*
- * Page padding used by the workspace header, every page body and the footer. The header's
- * inner row is also capped at max-w-workspace, so its left edge lines up with the page content.
- */
 @utility px-page {
   padding-inline: --theme(--spacing-gutter);
   @variant sm {
@@ -93,7 +74,6 @@
   }
 }
 
-/* Two-column page grid: flexible main column plus a side column that narrows at mid widths. */
 @utility grid-split {
   @variant @split {
     grid-template-columns: minmax(0, 1fr) 17.5rem;
@@ -126,7 +106,6 @@ body {
   }
 }
 
-/* Page transition for route changes (React <ViewTransition default="page-fade"> in AppShell). */
 ::view-transition-group(.page-fade) {
   animation-duration: 200ms;
   animation-timing-function: ease-in-out;
