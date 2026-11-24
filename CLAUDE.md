@@ -42,6 +42,9 @@ Code 99: CSS Hackathon 2027, Track 1 (AI & Automation). Demo Day: Dec 12, 2026.
 - `app/ui.tsx` — shared by every page: site settings, guide links, button styles, icons
 - `app/assessment/`, `app/results/` — `page.tsx` (server) + one client view file each
 - `app/batas/` — laws page
+- `app/review/`, `app/api/review/` — the lawyer's review page (`/review?k=…`) and the route that saves notes to Supabase
+- `app/api/classify/` — POST route that classifies the story (Gemini, keyword fallback)
+- `.env.local.example` — every environment variable, names only; copy it to `.env.local`
 - `docs/legal-review/` — one file per offense listing what the lawyer must confirm
 
 ## Conventions
