@@ -20,6 +20,11 @@
   --danger: #a1322b;
 }
 
+/* Set by the language script in layout.tsx while a saved non-default language renders. */
+html[data-lang-pending] body {
+  visibility: hidden;
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-paper-deep: var(--paper-deep);
