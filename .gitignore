@@ -40,3 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .env.local
+
+# The committed template of .env.local (names only, no values)
+!.env.local.example
