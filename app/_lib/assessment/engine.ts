@@ -260,7 +260,8 @@ function assessTheft(a: Answers): RuleResult {
       legalBasis: {
         law: "Revised Penal Code",
         article: "Art. 315",
-        sources: [sources.rpc, ...(juridical ? [cases.chuaBurce] : [sources.constitution])],
+        amendment: "RA 10951 (2017), Sec. 85",
+        sources: [sources.ra10951, ...(juridical ? [cases.chuaBurce] : [sources.constitution])],
       },
       nextSteps: [
         { title: "Gamitin ang pagsusuri para sa Estafa", detail: "Sa pahina ng pagsusuri, piliin ang “Palitan” at ang Estafa." },
@@ -634,7 +635,7 @@ function assessEstafa(a: Answers): RuleResult {
         "BP 22; Art. 315, par. 2(d)",
       ),
       conditions: ["Tsekeng tumalbog → may hiwalay na batas (BP 22) at probisyon (Art. 315, par. 2(d))."],
-      legalBasis: { law: "Revised Penal Code; Batas Pambansa Blg. 22", article: "Art. 315, par. 2(d)", sources: [sources.rpc] },
+      legalBasis: { law: "Revised Penal Code; Batas Pambansa Blg. 22", article: "Art. 315, par. 2(d)", amendment: "RA 10951 (2017), Sec. 85", sources: [sources.ra10951] },
       nextSteps: [
         { title: "Itabi ang tseke at bank notice", detail: "Ang orihinal na tseke at ang abiso ng bangko kung bakit tumalbog." },
         ...legalAid,
@@ -700,7 +701,7 @@ function assessEstafa(a: Answers): RuleResult {
         "Art. 315, 1st",
       ),
       conditions: ["Halagang higit ₱4,400,000 → Art. 315, 1st, may dagdag kada ₱2,000,000."],
-      legalBasis: { law: "Revised Penal Code", article: "Art. 315, 1st", amendment: "RA 10951 (2017), Sec. 85", sources: [sources.ra10951, sources.rpc] },
+      legalBasis: { law: "Revised Penal Code", article: "Art. 315, 1st", amendment: "RA 10951 (2017), Sec. 85", sources: [sources.ra10951] },
       nextSteps: [...legalAid],
       uncertainty: {
         missing: [],
@@ -732,7 +733,7 @@ function assessEstafa(a: Answers): RuleResult {
         hil: "Ang silot nagadepende sa kantidad. Ari ang mga saklaw suno sa Art. 315. Kon mahibaluan mo na ang kantidad, balikan kag pilion ini agod makita ang isa lang ka saklaw.",
       },
       conditions: [modeCondition, "Hindi alam ang halaga → ipinapakita ang lahat ng saklaw ng Art. 315."],
-      legalBasis: { law: "Revised Penal Code", article: modeClause, amendment: "RA 10951 (2017), Sec. 85", sources: [sources.ra10951, sources.rpc] },
+      legalBasis: { law: "Revised Penal Code", article: modeClause, amendment: "RA 10951 (2017), Sec. 85", sources: [sources.ra10951] },
       nextSteps: [
         { title: "Tipunin ang patunay ng halaga", detail: "Resibo, bank transfer, o chat na nagpapakita ng halaga." },
         ...legalAid,
@@ -767,7 +768,7 @@ function assessEstafa(a: Answers): RuleResult {
       law: "Revised Penal Code",
       article: `${modeClause} (paraan), ${bracket.clause} (parusa)`,
       amendment: "RA 10951 (2017), Sec. 85",
-      sources: [sources.ra10951, sources.rpc, ...(barangay ? [sources.lgc] : [])],
+      sources: [sources.ra10951, ...(barangay ? [sources.lgc] : [])],
     },
     nextSteps: [
       ...(barangay ? [barangayStep] : []),

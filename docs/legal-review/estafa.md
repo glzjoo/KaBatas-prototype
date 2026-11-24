@@ -25,8 +25,8 @@ quoted line by line in `estafa.test.ts`. **Someone should spot-check the peso am
 penalty names against the Senate copy.**
 
 Lawphil's page for Act No. 3815 still shows the **pre-2017 text of Art. 315** (brackets of 200,
-6,000, 12,000 and 22,000 pesos). Estafa results link to it next to RA 10951, and the bounced-check
-result links **only** to it (see review item 9).
+6,000, 12,000 and 22,000 pesos). Since 24 Nov 2026, results that cite Art. 315 link only RA 10951,
+which re-enacts the whole article (see review item 9).
 
 ## 1. Checked against the statute (please confirm)
 
@@ -63,7 +63,7 @@ result links **only** to it (see review item 9).
 | 6 | The result says **demand** (paniningil) doesn't change the penalty range but is important evidence. | Not tied to a provision | Is this framing accurate for 1(b) and 2(a)? |
 | 7 | **Unknown amount** shows all four brackets, with no note about what applies if the amount isn't proven. | none | Theft cites *Merida v. People* for this. Is there an equivalent rule for estafa that the result should mention? |
 | 8 | The above-₱4.4M result reuses wording that says the penalty is "iba at mas mabigat" and "wala pa sa aming datos" (different, heavier, not in our dataset). | Sec. 85, 1st (excess rule) | It is still Art. 315, 1st, not another offense. Should it be worded as "not computed yet" instead? |
-| 9 | Estafa results link to Lawphil's Act 3815 page, which shows the **pre-2017** Art. 315 amounts. The bounced-check result links only to that page. | `sources.rpc` | Should estafa results cite Art. 315 only through RA 10951 (as theft does for Arts. 309–310), or add a note? |
+| 9 | **Done 24 Nov 2026:** results that cite Art. 315 (estafa, and theft's redirects to estafa) link RA 10951, Sec. 85 instead of Lawphil's Act 3815 page, which shows the **pre-2017** amounts. Same approach as theft for Arts. 309–310. | RA 10951, Sec. 85 re-enacts all of Art. 315 | Is citing Art. 315 only through RA 10951 acceptable? |
 | 10 | **Done 24 Nov 2026:** every estafa result now lists its unconfirmed interpretations in `uncertainty.review`, shown on the results screen as awaiting lawyer review (items 1–3, 5–8 above, worded in Filipino in `estafaReview`, `engine.ts`). | CLAUDE.md | Is the Filipino wording of each item accurate? |
 | 11 | **Changed 24 Nov 2026:** "Nakatira ba kayo sa iisang lungsod o bayan?" is asked only for a loan or for the 4th bracket (the only one that can go to the barangay). A "Hindi ko alam" answer is listed as a missing fact ("Kung oo, karaniwang dadaan muna sa Lupong Tagapamayapa…"), and it doesn't change the offense or penalty shown. | RA 7160, Sec. 408 | Is it right that an unknown city only affects barangay referral, and not whether the result is estafa? |
 

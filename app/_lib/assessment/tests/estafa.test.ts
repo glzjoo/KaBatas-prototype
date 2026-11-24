@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { assess } from "../engine";
 import { estafaBrackets, offenses, pruneAnswers, sources, visibleQuestions } from "../offenses";
 import type { Answers, Duration, Result } from "../types";
+import { assessOrThrow, reachableAnswers } from "./test-utils";
 
 // Independent copy of RA 10951, Sec. 85, never copied from estafaBrackets. Transcribed 23 Nov 2026
 // from Lawphil; spot-check against the Senate copy. Durations match those typed in theft.test.ts.
@@ -239,7 +240,8 @@ describe.each([
       expect(r.provision).toContain(paragraph);
       expect(r.provision).toContain(row.clause);
       expect(r.legalBasis.amendment).toContain("RA 10951");
-      expect(sourceUrls(r)).toEqual(expect.arrayContaining([sources.ra10951.url, sources.rpc.url]));
+      expect(sourceUrls(r)).toContain(sources.ra10951.url);
+      expect(sourceUrls(r)).not.toContain(sources.rpc.url);
     }
   });
 
@@ -308,6 +310,28 @@ describe("demand", () => {
       expect(ranges[1]).toEqual(ranges[0]);
       expect(ranges[2]).toEqual(ranges[0]);
     }
+  });
+});
+
+describe("sources for Art. 315", () => {
+  // Lawphil's Act 3815 page still shows the pre-2017 Art. 315 amounts, so every result that cites
+  // Art. 315 links RA 10951 (which re-enacts the whole article) and never that page.
+  it("every estafa result, and theft's redirects to Art. 315, cite RA 10951 and not the 1930 text", () => {
+    const results = [
+      ...reachableAnswers(offenses.estafa).map((answers) => assessOrThrow("estafa", answers)),
+      ...reachableAnswers(offenses.theft)
+        .map((answers) => assessOrThrow("theft", answers))
+        .filter((r) => r.ruleId === "theft.redirect.estafa" || r.ruleId === "theft.redirect.loan"),
+    ];
+    expect(results.some((r) => r.ruleId.startsWith("theft."))).toBe(true);
+    for (const r of results) {
+      expect(sourceUrls(r), r.ruleId).not.toContain(sources.rpc.url);
+      // The loan result rests on the Constitution (no imprisonment for debt), not on Art. 315.
+      if (!r.legalBasis.article.includes("Art. 315")) continue;
+      expect(sourceUrls(r), r.ruleId).toContain(sources.ra10951.url);
+      expect(r.legalBasis.amendment, r.ruleId).toBe("RA 10951 (2017), Sec. 85");
+    }
+    expect(results.filter((r) => r.legalBasis.article.includes("Art. 315")).length).toBeGreaterThan(0);
   });
 });
 
