@@ -1,29 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { assess } from "./engine";
-import { estafaBrackets, offenses, pruneAnswers, sources, visibleQuestions } from "./offenses";
-import type { Answers, Duration, Result } from "./types";
+import { assess } from "../engine";
+import { estafaBrackets, offenses, pruneAnswers, sources, visibleQuestions } from "../offenses";
+import type { Answers, Duration, Result } from "../types";
 
-/*
- * INDEPENDENT COPY OF THE STATUTE. Never copied from estafaBrackets.
- *
- * Clauses, peso ranges (labels), penalty names and the excess rule: RA 10951, Sec. 85 (amending
- * Art. 315), cited from SOURCE. Transcribed on 23 Nov 2026 from the raw text of the Lawphil copy
- * (https://lawphil.net/statutes/repacts/ra2017/ra_10951_2017.html), because the Senate site
- * blocks automated access; each row quotes the sentence it came from. Spot-check the peso
- * amounts and penalty names against the Senate copy before treating them as verified.
- *
- * Durations: Art. 27 ranges and the Art. 76 period boundaries already typed by hand in
- * theft.test.ts — arresto mayor 1m1d · 2m | 2m1d · 4m | 4m1d · 6m; prisión correccional
- * 6m1d · 2y4m | 2y4m1d · 4y2m | 4y2m1d · 6y; prisión mayor 6y1d–12y in three equal periods of
- * 2 years, so its minimum period ends at 8y.
- */
+// Independent copy of RA 10951, Sec. 85, never copied from estafaBrackets. Transcribed 23 Nov 2026
+// from Lawphil; spot-check against the Senate copy. Durations match those typed in theft.test.ts.
 
-/** Senate Legislative Digital Resources URL for RA 10951 (given by Gly). */
 const SOURCE = "https://issuances-library.senate.gov.ph/legislative-issuance/republic-act-no-10951";
 
 type Row = { value: string; clause: string; label: string; penaltyName: string; min: Duration; max: Duration };
 
-/** One row per bracket, lowest amount first (the order of the amount question). */
 const expected: Row[] = [
   // "4th. By arresto mayor in its medium and maximum periods, if such amount does not exceed
   // Forty thousand pesos (₱40,000)"  → medium starts 2m1d, maximum ends 6m
@@ -81,7 +67,6 @@ const expectedExcess = { increment: "₱2,000,000", capYears: 20 };
 
 const SENATE_LDR = /^https:\/\/issuances-library\.senate\.gov\.ph\//;
 
-/** The typed rows. Throws while they are missing, so no test can pass on an empty table. */
 function rows(): Row[] {
   if (expected.length === 0) throw new Error("`expected` is empty: type the Art. 315 rows from RA 10951, Sec. 85.");
   return expected;
@@ -93,10 +78,8 @@ function excess() {
   return expectedExcess;
 }
 
-/** "₱40,001 – ₱1,200,000" → "₱1,200,000" */
 const upperBound = (label: string) => label.split("–").pop()!.trim();
 
-/** RA 7160, Sec. 408 as documented on `Bracket.barangayEligible`: a maximum of 1 year or less. */
 const atMostOneYear = (d: Duration) => {
   const months = (d.y ?? 0) * 12 + (d.m ?? 0);
   return months < 12 || (months === 12 && !d.d);
@@ -105,10 +88,8 @@ const atMostOneYear = (d: Duration) => {
 const amountQuestion = offenses.estafa.questions.find((q) => q.id === "amount")!;
 const amountChoices = amountQuestion.choices.map((c) => c.value);
 
-/** Trust, with a written demand, parties in different cities. Each test sets the amount. */
 const base: Answers = { mode: "trust", demand: "written", sameCity: "no" };
 
-/** Overrides may set an answer to undefined to drop it. */
 function run(overrides: Record<string, string | undefined> = {}): Result {
   const merged = Object.fromEntries(
     Object.entries({ ...base, ...overrides }).filter((e): e is [string, string] => e[1] !== undefined),

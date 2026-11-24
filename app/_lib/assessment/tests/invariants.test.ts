@@ -1,18 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { assess } from "./engine";
-import { cases, estafaBrackets, offenseList, pruneAnswers, sources, theftBrackets } from "./offenses";
+import { assess } from "../engine";
+import { cases, estafaBrackets, offenseList, pruneAnswers, sources, theftBrackets } from "../offenses";
 import { allStrings, expectNone, reachableAnswers } from "./test-utils";
-import type { Answers, Bracket, Lang, OffenseId } from "./types";
+import type { Answers, Bracket, Lang, OffenseId } from "../types";
 
-/*
- * Guarantees that must hold for EVERY answer set a user can reach, for every offense.
- * Each check collects its failures and reports the count and the first 20 answer sets.
- */
-
-/** Hosts a legal source may link to. Add a host here deliberately, never inline. */
 const ALLOWED_SOURCE_HOSTS = ["lawphil.net", "issuances-library.senate.gov.ph"];
 
-/** Where each offense's penalty comes from: its bracket table, and the answer that picks the row. */
 const bracketTables: Partial<Record<OffenseId, { table: Bracket[]; answer: string }>> = {
   theft: { table: theftBrackets, answer: "value" },
   estafa: { table: estafaBrackets, answer: "amount" },
@@ -22,7 +15,7 @@ const LANGS: Lang[] = ["fil", "en", "hil"];
 const UNSURE = new Set(["unsure", "unknown"]);
 const definedSources = new Set<object>([...Object.values(sources), ...Object.values(cases)]);
 
-// Every reachable path, assessed once. Answers are frozen, so an engine that mutates them throws.
+// Frozen, so an engine that mutates answers throws.
 const paths = offenseList.flatMap((offense) =>
   reachableAnswers(offense).map((answers) => ({ offense, answers: Object.freeze(answers) as Answers })),
 );
@@ -45,7 +38,7 @@ function check(fn: (c: Case) => (string | false | undefined)[]): string[] {
 describe(`every reachable answer set (theft ${counts.theft}, estafa ${counts.estafa}, noise ${counts.noise})`, () => {
   it("the walk covers every offense, and every path is complete and already pruned", () => {
     for (const offense of offenseList) expect(counts[offense.id], offense.id).toBeGreaterThan(0);
-    // Every status the engine can return is reached, so no check below passes on an empty set.
+    // Guards against checks passing on an empty set.
     expect(new Set(results.map((c) => c.result.status))).toEqual(
       new Set(["penalty", "table", "civil", "exempt", "out-of-scope", "pending-data", "unsupported"]),
     );
@@ -133,11 +126,6 @@ describe(`every reachable answer set (theft ${counts.theft}, estafa ${counts.est
   });
 });
 
-/*
- * CLAUDE.md: “Hindi sigurado” / “Hindi ko alam” answers never stand in for a fact; they go in
- * uncertainty.missing. (Until 24 Nov 2026, same city and the estafa loan amount were pinned here as
- * KNOWN GAPs; the engine now records them, so every unsure answer is checked.)
- */
 const unsureQuestions = (c: Case) =>
   Object.entries(c.answers)
     .filter(([, v]) => UNSURE.has(v))
@@ -155,8 +143,7 @@ describe("unsure answers (CLAUDE.md)", () => {
     expectNone(failures, "results that drop an unsure answer");
   });
 
-  // Compared with the same answers and same city = "no": the only difference may be the one
-  // added barangay entry. The headline, explanation and everything else stay identical.
+  // Only the barangay entry may differ from same city = "no".
   it("a same-city “Hindi ko alam” is listed, but changes nothing else", () => {
     const unknownCity = results.filter((c) => c.answers.sameCity === "unknown");
     for (const offense of offenseList) expect(unknownCity.some((c) => c.offense === offense.id), offense.id).toBe(true);
@@ -167,7 +154,6 @@ describe("unsure answers (CLAUDE.md)", () => {
       const r = c.result;
       const u = r.uncertainty;
       const v = other.result.uncertainty;
-      // answersUsed differs by design (it shows the same-city answer itself).
       const rest = (x: typeof r) => JSON.stringify({ ...x, uncertainty: null, answersUsed: null });
       return [
         rest(r) !== rest(other.result) && "result differs from same city = no beyond the missing list",

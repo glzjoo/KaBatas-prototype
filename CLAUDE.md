@@ -32,13 +32,16 @@ Code 99: CSS Hackathon 2027, Track 1 (AI & Automation). Demo Day: Dec 12, 2026.
 ## Layout
 
 - `app/_lib/assessment/types.ts` — `Offense`, `Question`, `Bracket`, `Result`, `Uncertainty`
-- `app/_lib/assessment/offenses.ts` — questions, bracket tables, sources, case citations
-- `app/_lib/assessment/engine.ts` — `assess()`; one `assessX()` per offense; deterministic
-- `app/_lib/assessment/classify.ts` — keyword matcher from free text to `OffenseId`
-- `app/_lib/assessment/*.test.ts` — Vitest; one file per offense
+- `app/_lib/assessment/offenses.ts` — questions, bracket tables, sources, case citations, glossary
+- `app/_lib/assessment/engine.ts` — `assess()`; one `assessX()` per offense; deterministic; duration formatting
+- `app/_lib/assessment/classify.ts` — free text to `OffenseId`: keyword matcher, Gemini call, Gemini adapter
+- `app/_lib/assessment/tests/` — Vitest; one file per offense, plus classifier and invariant checks
 - `app/_lib/assessment/storage.ts`, `params.ts` — sessionStorage and URL state
-- `app/_components/` — shared UI
-- `app/assessment/`, `app/results/`, `app/batas/` — routes
+- `app/page.tsx` — landing page (story box, example cards, starting an assessment)
+- `app/shell.tsx` — the frame around every page: sidebar, Gabay panel, drawer, header, nav
+- `app/ui.tsx` — shared by every page: site settings, guide links, button styles, icons
+- `app/assessment/`, `app/results/` — `page.tsx` (server) + one client view file each
+- `app/batas/` — laws page
 - `docs/legal-review/` — one file per offense listing what the lawyer must confirm
 
 ## Conventions
@@ -64,3 +67,7 @@ amounts above the top brackets, or Art. 309 pars. 7–8 until counsel approves t
 
 Gly (PM, full-stack), Hanna (full-stack), Viny (design), Chloe (pitch and content).
 Branch per person (`gly/<thing>`, `hanna/<thing>`). Never commit to `main` directly.
+
+## Git & Workflow Rules
+- NEVER execute `git commit` or `git push` unless explicitly instructed to do so in the current turn. Always leave changes uncommitted for user review.
+- NEVER include `Co-Authored-By` trailers, AI attribution, or Claude sign-offs in any git commits, commit messages, or repository files.

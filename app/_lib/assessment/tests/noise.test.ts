@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { offenses, pruneAnswers } from "./offenses";
+import { offenses, pruneAnswers } from "../offenses";
 import { allStrings, assessOrThrow, expectNone, reachableAnswers } from "./test-utils";
 
-/*
- * The verified text of the Iloilo City noise ordinance is not loaded yet, so no answer may ever
- * produce a penalty, a fine, a table or a duration (CLAUDE.md: leave it `pending-data`).
- */
+// Ordinance text isn't verified, so no answer may produce a penalty, fine, table or duration.
 
 const paths = reachableAnswers(offenses.noise);
 
@@ -14,7 +11,6 @@ const DURATION = /\d+\s+(?:ka\s+|na\s+)?(?:taon|buwan|araw|tuig|bulan|adlaw|year
 
 describe("noise (Iloilo City ordinance, verified text not loaded)", () => {
   it("walks every combination of answers", () => {
-    // Every noise question is always asked, so every combination of choices is reachable.
     expect(offenses.noise.questions.filter((q) => q.when).map((q) => q.id)).toEqual([]);
     const combinations = offenses.noise.questions.reduce((n, q) => n * q.choices.length, 1);
     expect(paths).toHaveLength(combinations);

@@ -1,10 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowRight, Check, External, Info } from "../_components/icons";
 import { assistance, offenseList } from "../_lib/assessment/offenses";
-import { howItWorks, offenseSources } from "../_lib/guide";
-import { site } from "../_lib/site";
+import { ArrowRight, Check, External, howItWorks, Info, offenseSources, site } from "../ui";
 
 export const metadata: Metadata = { title: "Mga batas — KaBatas" };
 

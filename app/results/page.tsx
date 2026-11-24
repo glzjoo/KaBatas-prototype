@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { primaryButton } from "../_components/button-styles";
 import { assess } from "../_lib/assessment/engine";
 import { fromQuery, toQuery } from "../_lib/assessment/params";
+import { primaryButton } from "../ui";
 import { ResultsView } from "./results-view";
 
 export const metadata: Metadata = { title: "Resulta — KaBatas" };
@@ -33,8 +33,7 @@ function ResultsSkeleton() {
   );
 }
 
-// The penalty is computed here on the server by the rules engine; the client view only
-// displays it and never recalculates anything.
+// Computed on the server; the client view never recalculates.
 async function Results({ searchParams }: Pick<PageProps<"/results">, "searchParams">) {
   const input = fromQuery(await searchParams);
 

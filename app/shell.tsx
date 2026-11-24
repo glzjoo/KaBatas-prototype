@@ -1,21 +1,125 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, ViewTransition, type KeyboardEvent, type ReactNode } from "react";
-import { offenseList } from "../_lib/assessment/offenses";
-import { howItWorks, lawsHref } from "../_lib/guide";
-import { site } from "../_lib/site";
-import { ArrowRight, Check, Close, Help, Info, Menu, Pen, Sidebar, Steps } from "./icons";
-import { useAssessmentState, useMediaQuery, useNavItems, useStartNew, type NavItem } from "./navigation";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  ViewTransition,
+  type ComponentType,
+  type KeyboardEvent,
+  type ReactNode,
+  type SVGProps,
+} from "react";
+import { offenseList, offenses, pruneAnswers } from "./_lib/assessment/offenses";
+import { toQuery } from "./_lib/assessment/params";
+import { clearAssessment, readDraft, readDraftOffense, readResult, subscribeAssessment } from "./_lib/assessment/storage";
+import {
+  ArrowRight,
+  Book,
+  Check,
+  Clipboard,
+  Close,
+  Help,
+  howItWorks,
+  Info,
+  lawsHref,
+  Menu,
+  Pen,
+  Scale,
+  Sidebar,
+  site,
+  Steps,
+} from "./ui";
 
-/*
- * Layout by width:
- *   below md  — no rail; the header menu button opens the drawer (nav + Gabay).
- *   md to lg  — icon rail; the Gabay toggle opens the drawer.
- *   lg and up — icon rail plus the Gabay panel, which animates open and closed beside it.
- * The panel starts open from xl and collapsed between lg and xl, where space is tight,
- * until the user toggles it.
- */
+type NavItem = {
+  id: "new" | "assessment" | "results" | "laws";
+  label: string;
+  Icon: ComponentType<SVGProps<SVGSVGElement>>;
+  active: boolean;
+  href?: string;
+  onSelect?: () => void;
+  unavailable?: string;
+};
+
+// sessionStorage doesn't exist on the server.
+const getServerSnapshot = () => null;
+
+function useAssessmentState() {
+  const resultQuery = useSyncExternalStore(subscribeAssessment, readResult, getServerSnapshot);
+  const draftOffense = useSyncExternalStore(subscribeAssessment, readDraftOffense, getServerSnapshot);
+  return { resultQuery, draftOffense };
+}
+
+function hasUnfinishedAssessment() {
+  const d = readDraft();
+  if (!d || Object.keys(d.answers).length === 0) return false;
+  const answers = pruneAnswers(offenses[d.offense], d.answers);
+  return readResult() !== toQuery({ offense: d.offense, via: d.via, answers });
+}
+
+// Returns false if the user declines to discard an unfinished assessment.
+export function useStartNew() {
+  const pathname = usePathname();
+  const router = useRouter();
+  return () => {
+    if (
+      hasUnfinishedAssessment() &&
+      !window.confirm("May hindi pa tapos na pagsusuri. Buburahin ito para magsimula ng bago. Ituloy?")
+    ) {
+      return false;
+    }
+    clearAssessment();
+    if (pathname === "/") document.getElementById("q")?.focus();
+    else router.push("/");
+    return true;
+  };
+}
+
+function useNavItems(): NavItem[] {
+  const pathname = usePathname();
+  const startNew = useStartNew();
+  const { resultQuery } = useAssessmentState();
+
+  return [
+    { id: "new", label: "Bagong tanong", Icon: Pen, active: pathname === "/", onSelect: startNew },
+    {
+      id: "assessment",
+      label: "Kasalukuyang pagsusuri",
+      Icon: Clipboard,
+      active: pathname.startsWith("/assessment"),
+      href: "/assessment",
+    },
+    {
+      id: "results",
+      label: "Resulta",
+      Icon: Scale,
+      active: pathname.startsWith("/results"),
+      ...(resultQuery
+        ? { href: `/results?${resultQuery}` }
+        : { unavailable: "Wala pang resulta. Tapusin muna ang pagsusuri." }),
+    },
+    { id: "laws", label: "Mga batas", Icon: Book, active: pathname.startsWith(lawsHref.page), href: lawsHref.page },
+  ];
+}
+
+function subscribeToResize(onChange: () => void) {
+  window.addEventListener("resize", onChange);
+  return () => window.removeEventListener("resize", onChange);
+}
+
+// The server render assumes a wide desktop window.
+function useMediaQuery(query: string) {
+  return useSyncExternalStore(
+    subscribeToResize,
+    () => window.matchMedia(query).matches,
+    () => true,
+  );
+}
+
+// Below md: drawer only. md–lg: rail + drawer. lg+: rail + panel (open by default from xl).
 const LG = "(min-width: 1024px)";
 const XL = "(min-width: 1280px)";
 const PANEL_ID = "gabay-panel";
@@ -23,9 +127,7 @@ const DRAWER_ID = "gabay-drawer";
 
 type PanelPref = "auto" | "open" | "closed";
 
-// The panel's width (plus a -mr-2 that cancels the flex gap) animates while the card inside keeps
-// its full width and is clipped, so its content never reflows mid-animation. "auto" is written as
-// CSS breakpoints so the first paint is already right, with no animation on load.
+// Animate the clip width, not the card, so content doesn't reflow; "auto" uses breakpoints to avoid a load animation.
 const panelWidthClasses: Record<PanelPref, string> = {
   open: "lg:mr-0 lg:w-72",
   closed: "lg:-mr-2 lg:w-0",
@@ -125,7 +227,6 @@ function PanelLabel({ children }: { children: ReactNode }) {
   return <p className="text-[11px] font-medium uppercase tracking-wider text-subtle">{children}</p>;
 }
 
-/** A section label that also links to the matching section on /batas. */
 function PanelSectionLink({ href, children, onNavigate }: { href: string; children: ReactNode; onNavigate?: () => void }) {
   return (
     <Link
@@ -146,7 +247,6 @@ function GuidePanel({
 }: {
   variant: "panel" | "drawer";
   onClose: () => void;
-  /** Called after any link or action inside the panel; the drawer uses it to close itself. */
   onNavigate?: () => void;
 }) {
   const startNew = useStartNew();
@@ -255,14 +355,13 @@ function GuidePanel({
   );
 }
 
-/** The rail's destinations as labelled rows, for phones where the rail is hidden. */
 function DrawerNav({ onNavigate }: { onNavigate: () => void }) {
   const items = useNavItems();
   return (
     <nav aria-label="Pangunahing navigation" className="md:hidden">
       <ul className="-mx-3 space-y-1 text-sm">
         {items
-          .filter((item) => item.id !== "new") // "Bagong tanong" is the button above
+          .filter((item) => item.id !== "new")
           .map(({ id, label, Icon, active, href, unavailable }) => {
             const row = "flex items-center gap-3 rounded-lg px-3 py-2";
             const content = (
@@ -323,7 +422,7 @@ function Drawer({ open, onClose, children }: { open: boolean; onClose: () => voi
     }
   }, [open]);
 
-  // Tab cycles within the open drawer.
+  // Trap Tab inside the open drawer.
   function onKeyDown(e: KeyboardEvent) {
     if (e.key === "Escape") {
       e.stopPropagation();

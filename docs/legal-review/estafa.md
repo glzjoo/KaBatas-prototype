@@ -2,7 +2,7 @@
 
 Status: **not yet reviewed by counsel.** Prepared 23 Nov 2026. Rules live in
 `app/_lib/assessment/engine.ts` (`assessEstafa`) and the questions and `estafaBrackets` in
-`app/_lib/assessment/offenses.ts`. Tests: `app/_lib/assessment/estafa.test.ts`.
+`app/_lib/assessment/offenses.ts`. Tests: `app/_lib/assessment/tests/estafa.test.ts`.
 
 The app shows penalty numbers only for estafa by abuse of confidence (par. 1(b)) or by deceit
 (par. 2(a)) under Art. 315's four general brackets (1st–4th), up to ₱4,400,000. It does not compute

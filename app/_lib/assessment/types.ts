@@ -10,38 +10,32 @@ export type Question = {
   id: string;
   title: string;
   help: string;
-  /** Shown under "Bakit ito tinatanong?" */
   why: string;
-  /** Short label for the assessment summary. */
   summaryLabel: string;
   choices: Choice[];
-  /** Only asked when this returns true for the answers so far. */
   when?: (a: Answers) => boolean;
 };
 
 export type Offense = {
   id: OffenseId;
   name: LocalizedText;
-  /** Short reference shown next to the name, e.g. "Art. 308". */
   ref: string;
   description: string;
-  /** One-sentence plain-language meaning, paraphrased from the article itself. */
   definition: LocalizedText;
   questions: Question[];
 };
 
-/** Statutory duration; Art. 76 RPC periods. */
 export type Duration = { y?: number; m?: number; d?: number };
 
 export type Bracket = {
   value: string;
   ruleId: string;
   label: string;
-  clause: string; // e.g. "Art. 309, par. 4"
+  clause: string;
   penaltyName: string;
   min: Duration;
   max: Duration;
-  /** Max penalty ≤ 1 year → Katarungang Pambarangay may apply (RA 7160, Sec. 408). */
+  // RA 7160, Sec. 408
   barangayEligible: boolean;
 };
 
@@ -58,17 +52,10 @@ export type Status =
   | "pending-data" // offense recognised, verified penalty data not yet loaded
   | "unsupported"; // offense recognised, but the rules don't compute its penalty (e.g. Art. 310's increase)
 
-/**
- * Why a result is not final. The three kinds are kept apart because they call for different
- * actions: the user can supply missing facts, a later version may add a calculation, and only
- * a lawyer can confirm an interpretation.
- */
 export type Uncertainty = {
-  /** Facts the user said they don't know, and what each one could change. */
   missing: { fact: string; effect: string }[];
-  /** Calculations these rules deliberately don't perform. */
   unsupported: string[];
-  /** Legal interpretations used for this result that a lawyer has not reviewed yet. */
+  // Not yet confirmed by a lawyer.
   review: string[];
 };
 
@@ -88,7 +75,6 @@ export type Result = {
   conditions: string[];
   legalBasis: { law: string; article: string; amendment?: string; sources: Source[] };
   nextSteps: NextStep[];
-  /** True when the case would go to the Lupong Tagapamayapa first (RA 7160, Sec. 408). */
   barangay: boolean;
   uncertainty: Uncertainty;
 };

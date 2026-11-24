@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { assess } from "./engine";
-import { offenses, pruneAnswers, theftBrackets, visibleQuestions } from "./offenses";
-import type { Answers, Result } from "./types";
+import { assess } from "../engine";
+import { offenses, pruneAnswers, theftBrackets, visibleQuestions } from "../offenses";
+import type { Answers, Result } from "../types";
 
-/** A plain theft by a stranger: someone else's property, no consent, taken secretly. */
 const base: Answers = {
   owner: "mine",
   consent: "no",
@@ -14,7 +13,6 @@ const base: Answers = {
   value: "5k-20k",
 };
 
-/** Overrides may set an answer to undefined to drop it (e.g. a question that isn't asked). */
 function run(overrides: Record<string, string | undefined> = {}): Result {
   const merged = Object.fromEntries(
     Object.entries({ ...base, ...overrides }).filter((e): e is [string, string] => e[1] !== undefined),
@@ -29,9 +27,7 @@ const articles = (r: Result) => `${r.provision} | ${r.legalBasis.article}`;
 const sourceUrls = (r: Result) => r.legalBasis.sources.map((s) => s.url);
 
 describe("Art. 309 brackets (RA 10951, Sec. 81)", () => {
-  // Independent copy of the statute's values, checked against the Lawphil text of RA 10951.
-  // Durations follow Art. 27 (arresto mayor 1m1d–6m; prisión correccional 6m1d–6y; prisión mayor
-  // 6y1d–12y) and Art. 76 (each split into three equal periods).
+  // Independent copy of RA 10951 (Lawphil); durations per Arts. 27 and 76. Never copied from theftBrackets.
   const expected = [
     { value: "le500", clause: "Art. 309, par. 6", min: { m: 1, d: 1 }, max: { m: 4 } },
     { value: "500-5k", clause: "Art. 309, par. 5", min: { m: 1, d: 1 }, max: { m: 6 } },
@@ -128,7 +124,6 @@ describe("possible qualified theft (Art. 310)", () => {
     expect(r.status).toBe("unsupported");
     expect(r.ruleId).toBe("theft.art310.possible");
     expect(r.headline).toBe("Maaaring Qualified Theft");
-    // The simple-theft range is shown as the fallback, clearly labelled.
     expect(r.conditions.join(" ")).toContain("simpleng pagnanakaw");
     expect(r.uncertainty.review.join(" ")).toContain("Viray");
   });

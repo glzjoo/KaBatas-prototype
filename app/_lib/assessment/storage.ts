@@ -1,13 +1,10 @@
 import { isOffenseId } from "./offenses";
 import type { Answers, OffenseId, Via } from "./types";
 
-/*
- * sessionStorage only: cleared when the tab closes, never sent to a server.
- * The free-text scenario lives here (not in the URL) to avoid keeping it in history or logs.
- */
+// The story lives here, never in the URL, so it stays out of history and logs.
 const SCENARIO = "kabatas:scenario";
 const DRAFT = "kabatas:draft";
-const RESULT = "kabatas:result"; // query string of the last results page, for the "Resulta" nav item
+const RESULT = "kabatas:result";
 
 export type Draft = { offense: OffenseId; via: Via; answers: Answers; step: number };
 
@@ -20,8 +17,7 @@ function tryStorage<T>(fn: () => T, fallback: T): T {
   }
 }
 
-// sessionStorage fires no event in the tab that wrote it, so writes announce themselves for
-// components that read it with useSyncExternalStore (navigation, the Gabay panel).
+// sessionStorage doesn't notify its own tab, so writes dispatch an event.
 const CHANGE = "kabatas:storage";
 const notify = () => window.dispatchEvent(new Event(CHANGE));
 
@@ -45,7 +41,7 @@ export function writeDraft(d: Draft) {
   notify();
 }
 
-/** Offense of the in-progress draft; a plain string so it is a stable useSyncExternalStore snapshot. */
+// A string, so it's a stable useSyncExternalStore snapshot.
 export const readDraftOffense = (): OffenseId | null => readDraft()?.offense ?? null;
 
 export const readResult = () => tryStorage(() => sessionStorage.getItem(RESULT), null);

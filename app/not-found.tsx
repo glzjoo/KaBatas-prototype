@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { primaryButton, secondaryButton } from "./_components/button-styles";
+import { primaryButton, secondaryButton } from "./ui";
 
 export const metadata: Metadata = { title: "Hindi makita — KaBatas" };
 
-// Also handles every unmatched URL. Kept as a Server Component because Next.js ships the root
-// not-found with every page.
+// Server Component: Next.js ships the root not-found with every page.
 export default function NotFound() {
   return (
     <div className="flex flex-1 items-center justify-center px-page py-page">
