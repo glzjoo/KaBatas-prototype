@@ -2,21 +2,16 @@ import type { SVGProps } from "react";
 import { sources } from "./_lib/assessment/offenses";
 import type { OffenseId, Source } from "./_lib/assessment/types";
 
+// Copy shown to users (disclaimer, how-it-works steps) is in app/_lib/i18n/messages.ts.
 export const site = {
-  lastUpdated: "Nob 18, 2026",
-  disclaimer: "Legal information, hindi legal advice",
+  // ISO date; shown with formatDate() in the selected language.
+  lastUpdated: "2026-11-18",
   // Flip only once a lawyer or law student has actually signed off on the offense data.
   lawyerReviewed: false,
   coverage: {
     city: "Iloilo City",
   },
 };
-
-export const howItWorks = [
-  { title: "Ilarawan", body: "Isulat ang nangyari — Filipino o English." },
-  { title: "Sagutin ang ilang tanong", body: "Tungkol sa nangyari, sa kumuha, at sa halaga." },
-  { title: "Makuha ang parusa", body: "May sipi sa batas at susunod na hakbang." },
-];
 
 export const offenseSources: Record<OffenseId, Source[]> = {
   theft: [sources.ra10951, sources.rpc],
@@ -190,5 +185,12 @@ export const Scale = (p: IconProps) => (
 export const Close = (p: IconProps) => (
   <Base {...p}>
     <path d="M5 5l10 10M15 5 5 15" />
+  </Base>
+);
+
+export const Gear = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M15.36 8.36L17.48 8.68L17.48 11.32L15.36 11.64L14.94 12.63L16.23 14.36L14.36 16.23L12.63 14.94L11.64 15.36L11.32 17.48L8.68 17.48L8.36 15.36L7.37 14.94L5.64 16.23L3.77 14.36L5.06 12.63L4.64 11.64L2.52 11.32L2.52 8.68L4.64 8.36L5.06 7.37L3.77 5.64L5.64 3.77L7.37 5.06L8.36 4.64L8.68 2.52L11.32 2.52L11.64 4.64L12.63 5.06L14.36 3.77L16.23 5.64L14.94 7.37Z" />
+    <circle cx="10" cy="10" r="2.25" />
   </Base>
 );

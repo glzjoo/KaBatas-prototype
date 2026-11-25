@@ -7,12 +7,14 @@ import { expectedQuestions, offenseList, offenses, pruneAnswers } from "../_lib/
 import { toQuery } from "../_lib/assessment/params";
 import { readDraft, readScenario, subscribeAssessment, writeDraft, type Draft } from "../_lib/assessment/storage";
 import type { Offense, OffenseId, Via } from "../_lib/assessment/types";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, site, Spinner } from "../ui";
+import { useLanguage, useT } from "../i18n";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, Spinner } from "../ui";
 
 type Mode = "loading" | "flow" | "pick" | "empty";
 
 export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null; unsupported: boolean }) {
   const router = useRouter();
+  const { lang, t } = useLanguage();
   const [draft, setDraft] = useState<Draft | null>(initial);
   const [mode, setMode] = useState<Mode>(initial ? "flow" : unsupported ? "pick" : "loading");
   const [pickReason, setPickReason] = useState<"unsupported" | "change">(
@@ -75,15 +77,13 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
     return (
       <Frame>
         <div className="mx-auto max-w-md py-10 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink">Wala pang pagsusuri</h1>
-          <p className="mt-2 text-[15px] leading-relaxed text-muted">
-            Ilarawan muna ang nangyari para masimulan ang mga tanong.
-          </p>
+          <h1 className="text-2xl font-semibold tracking-tight text-ink">{t.assessment.emptyTitle}</h1>
+          <p className="mt-2 text-[15px] leading-relaxed text-muted">{t.assessment.emptyBody}</p>
           <Link
             href="/"
             className="mt-6 inline-flex h-10 items-center gap-2 rounded-xl bg-navy px-4 text-sm font-medium text-white hover:bg-navy-deep"
           >
-            Ilarawan ang nangyari <ArrowRight />
+            {t.home.describe} <ArrowRight />
           </Link>
         </div>
       </Frame>
@@ -147,14 +147,14 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
       <div>
         <div className="flex items-center justify-between text-[13px]">
           <span className="font-medium text-navy">
-            Tanong {step + 1} sa {questions.length}
+            {t.assessment.questionOf(step + 1, questions.length)}
           </span>
-          <span className="text-subtle">{offense.name.fil}</span>
+          <span className="text-subtle">{offense.name[lang]}</span>
         </div>
         <div
           className="mt-2 flex gap-2"
           role="progressbar"
-          aria-label="Progreso ng pagsusuri"
+          aria-label={t.assessment.progress}
           aria-valuemin={1}
           aria-valuemax={questions.length}
           aria-valuenow={step + 1}
@@ -228,7 +228,7 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
 
       <details key={q.id} className="group mt-4 rounded-xl border border-line bg-surface">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
-          Bakit ito tinatanong?
+          {t.assessment.whyAsked}
           <ChevronDown className="h-4 w-4 text-subtle transition-transform group-open:rotate-180" />
         </summary>
         <div className="border-t border-line px-4 py-3">
@@ -243,11 +243,11 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
           disabled={step === 0 || submitting}
           className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-40"
         >
-          <ArrowLeft /> Bumalik
+          <ArrowLeft /> {t.assessment.back}
         </button>
         <div className="flex items-center gap-3">
           {!selected && (
-            <span className="hidden text-[13px] text-subtle sm:inline">Pumili ng sagot para magpatuloy</span>
+            <span className="hidden text-[13px] text-subtle sm:inline">{t.assessment.pickToContinue}</span>
           )}
           <button
             type="button"
@@ -257,15 +257,15 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
           >
             {submitting ? (
               <>
-                <Spinner /> Kinakalkula…
+                <Spinner /> {t.assessment.calculating}
               </>
             ) : isLast ? (
               <>
-                Tingnan ang resulta <ArrowRight />
+                {t.assessment.seeResult} <ArrowRight />
               </>
             ) : (
               <>
-                Magpatuloy <ArrowRight />
+                {t.assessment.continue} <ArrowRight />
               </>
             )}
           </button>
@@ -274,7 +274,7 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
 
       <details className="group mt-section rounded-xl border border-line bg-surface @split:hidden">
         <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden">
-          Buod ng pagsusuri
+          {t.assessment.summary}
           <ChevronDown className="h-4 w-4 text-subtle transition-transform group-open:rotate-180" />
         </summary>
         <div className="border-t border-line px-4 py-4">{summary}</div>
@@ -284,6 +284,7 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
 }
 
 export function AssessmentSkeleton() {
+  const t = useT();
   return (
     <Frame
       aside={
@@ -295,7 +296,7 @@ export function AssessmentSkeleton() {
       }
     >
       <div role="status" className="space-y-4">
-        <span className="sr-only">Nilo-load ang pagsusuri…</span>
+        <span className="sr-only">{t.assessment.loading}</span>
         <div className="h-3 w-32 rounded bg-paper-deep motion-safe:animate-pulse" />
         <div className="h-8 w-3/4 rounded bg-paper-deep motion-safe:animate-pulse" />
         <div className="h-14 rounded-xl bg-paper-deep motion-safe:animate-pulse" />
@@ -306,12 +307,13 @@ export function AssessmentSkeleton() {
 }
 
 function Frame({ children, aside }: { children: ReactNode; aside?: ReactNode }) {
+  const t = useT();
   return (
     <div className="@container flex-1 px-page py-page">
       <div className={`mx-auto grid w-full max-w-workspace ${aside ? "grid-split" : ""}`}>
         <div className="min-w-0">{children}</div>
         {aside && (
-          <aside aria-label="Buod ng pagsusuri" className="hidden @split:block">
+          <aside aria-label={t.assessment.summary} className="hidden @split:block">
             <div className="sticky top-6 rounded-2xl border border-line bg-surface p-card">{aside}</div>
           </aside>
         )}
@@ -333,36 +335,37 @@ function Summary({
   items: { label: string; answer?: string; current: boolean; onEdit: () => void }[];
   onChangeOffense: () => void;
 }) {
+  const { lang, t } = useLanguage();
   return (
     <div className="space-y-6 text-sm">
       <p className="hidden text-[11px] font-medium uppercase tracking-wider text-subtle @split:block">
-        Buod ng pagsusuri
+        {t.assessment.summary}
       </p>
 
       {scenario && (
         <div>
-          <p className="text-[13px] text-subtle">Ang inilarawan mo</p>
+          <p className="text-[13px] text-subtle">{t.assessment.youDescribed}</p>
           <p className="mt-1 line-clamp-4 leading-relaxed text-ink">{scenario}</p>
         </div>
       )}
 
       <div>
-        <p className="text-[13px] text-subtle">Posibleng paglabag</p>
+        <p className="text-[13px] text-subtle">{t.assessment.possibleOffense}</p>
         <div className="mt-1 flex items-baseline justify-between gap-2">
           <p className="font-semibold text-ink">
-            {offense.name.fil} <span className="font-mono text-xs font-normal text-subtle">{offense.ref}</span>
+            {offense.name[lang]} <span className="font-mono text-xs font-normal text-subtle">{offense.ref}</span>
           </p>
           <button type="button" onClick={onChangeOffense} className="shrink-0 text-[13px] text-navy hover:underline">
-            Palitan
+            {t.assessment.change}
           </button>
         </div>
         <p className="mt-1 text-[13px] text-subtle">
-          {via === "keyword" ? "Natukoy mula sa iyong paglalarawan" : "Pinili mo"}
+          {via === "keyword" ? t.assessment.viaKeyword : t.assessment.viaManual}
         </p>
       </div>
 
       <div>
-        <p className="text-[13px] text-subtle">Mga sagot</p>
+        <p className="text-[13px] text-subtle">{t.assessment.answers}</p>
         <ol className="mt-2 space-y-1">
           {items.map((it) => (
             <li key={it.label}>
@@ -384,7 +387,7 @@ function Summary({
         </ol>
       </div>
 
-      <p className="border-t border-line pt-4 text-xs leading-relaxed text-subtle">{site.disclaimer}.</p>
+      <p className="border-t border-line pt-4 text-xs leading-relaxed text-subtle">{t.site.disclaimer}.</p>
     </div>
   );
 }
@@ -403,16 +406,15 @@ function OffensePicker({
   onCancel?: () => void;
 }) {
   const [none, setNone] = useState(false);
+  const { lang, t } = useLanguage();
 
   return (
     <div className="mx-auto w-full max-w-content">
       <h1 className="text-2xl font-semibold leading-snug tracking-tight text-ink sm:text-[28px]">
-        {reason === "unsupported" ? "Hindi pa namin ito matukoy" : "Piliin ang uri ng nangyari"}
+        {reason === "unsupported" ? t.assessment.unsupportedTitle : t.assessment.pickTitle}
       </h1>
       <p className="mt-2 text-[15px] leading-relaxed text-muted">
-        {reason === "unsupported"
-          ? "Sa ngayon, tatlong uri pa lang ng kaso ang saklaw ng KaBatas. Kung isa rito ang nangyari, piliin ito para magpatuloy."
-          : "Kung mali ang natukoy namin, piliin ang mas tugma."}
+        {reason === "unsupported" ? t.assessment.unsupportedBody : t.assessment.pickBody}
       </p>
 
       {scenario && reason === "unsupported" && (
@@ -431,7 +433,7 @@ function OffensePicker({
             >
               <span>
                 <span className="block text-[15px] font-medium text-ink">
-                  {o.name.fil} <span className="font-mono text-xs font-normal text-subtle">{o.ref}</span>
+                  {o.name[lang]} <span className="font-mono text-xs font-normal text-subtle">{o.ref}</span>
                 </span>
                 <span className="mt-1 block text-[13px] text-muted">{o.description}</span>
               </span>
@@ -446,25 +448,24 @@ function OffensePicker({
             aria-expanded={none}
             className="w-full rounded-xl border border-dashed border-line-strong px-inset py-3 text-left sm:px-5 sm:py-4 text-[15px] text-muted transition-colors hover:border-navy/60 hover:text-ink"
           >
-            Wala rito ang nangyari
+            {t.assessment.noneOfThese}
           </button>
         </li>
       </ul>
 
       {none && (
         <div role="status" className="mt-4 rounded-xl border border-line border-l-2 border-l-gold bg-surface p-inset">
-          <p className="text-[15px] font-medium text-ink">Wala pa ito sa aming saklaw</p>
+          <p className="text-[15px] font-medium text-ink">{t.assessment.notCoveredTitle}</p>
           <p className="mt-1 text-sm leading-relaxed text-muted">
-            Hindi kami manghuhula ng parusa para sa mga kasong wala sa aming datos. Para sa ibang kaso,
-            lumapit sa{" "}
+            {t.assessment.notCovered.before}{" "}
             <a href="https://www.pao.gov.ph" target="_blank" rel="noreferrer" className="text-navy underline">
               Public Attorney&apos;s Office
             </a>{" "}
-            o sa legal aid ng{" "}
+            {t.assessment.notCovered.middle}{" "}
             <a href="https://www.ibp.ph" target="_blank" rel="noreferrer" className="text-navy underline">
               IBP
             </a>
-            .
+            {t.assessment.notCovered.after}
           </p>
         </div>
       )}
@@ -476,14 +477,14 @@ function OffensePicker({
             onClick={onCancel}
             className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium text-ink hover:border-line-strong"
           >
-            <ArrowLeft /> Bumalik sa mga tanong
+            <ArrowLeft /> {t.assessment.backToQuestions}
           </button>
         ) : (
           <Link
             href="/"
             className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium text-ink hover:border-line-strong"
           >
-            <ArrowLeft /> Baguhin ang paglalarawan
+            <ArrowLeft /> {t.assessment.editDescription}
           </Link>
         )}
       </div>

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Inter, Source_Serif_4 } from "next/font/google";
+import { languageScript } from "./_lib/i18n/script";
+import { LanguageProvider } from "./i18n";
 import { AppShell } from "./shell";
 import "./globals.css";
 
@@ -31,9 +33,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="fil"
       className={`${sans.variable} ${serif.variable} ${mono.variable} h-full antialiased`}
+      // The language script below may change `lang` before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: languageScript }} />
+      </head>
       <body className="min-h-full flex flex-col">
-        <AppShell>{children}</AppShell>
+        <LanguageProvider>
+          <AppShell>{children}</AppShell>
+        </LanguageProvider>
       </body>
     </html>
   );

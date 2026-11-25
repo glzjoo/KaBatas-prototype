@@ -5,6 +5,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, ty
 import { classify } from "./_lib/assessment/classify";
 import { clearAssessment, writeScenario } from "./_lib/assessment/storage";
 import type { OffenseId } from "./_lib/assessment/types";
+import { useT } from "./i18n";
 import { ArrowUp, Phone, site, Speaker, Spinner, Wallet } from "./ui";
 
 type Navigate = (href: string) => void;
@@ -39,16 +40,16 @@ async function startAssessment(text: string, navigate: Navigate) {
 }
 
 export default function Home() {
+  const t = useT();
   return (
     <div className="flex flex-1 flex-col justify-center px-page py-page">
       <div className="mx-auto w-full max-w-wide">
         <div className="text-center">
           <h1 className="text-[2rem] font-semibold leading-tight tracking-tight text-ink sm:text-5xl">
-            Ano ang parusa?
+            {t.home.title}
           </h1>
           <p className="mx-auto mt-3 max-w-2xl text-balance text-base leading-relaxed text-muted sm:text-lg">
-            Ilarawan ang nangyari sa simpleng salita. Ibibigay namin ang posibleng parusa, ang
-            sipi sa batas, at ang susunod mong hakbang.
+            {t.home.intro}
           </p>
         </div>
 
@@ -66,6 +67,7 @@ export default function Home() {
 
 function ScenarioForm() {
   const router = useRouter();
+  const t = useT();
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -96,7 +98,7 @@ function ScenarioForm() {
 
   function validate() {
     if (!value.trim()) {
-      setError("Isulat muna ang nangyari bago magtanong.");
+      setError(t.home.emptyError);
       input.current?.focus();
       return false;
     }
@@ -126,7 +128,7 @@ function ScenarioForm() {
         }`}
       >
         <label htmlFor="q" className="sr-only">
-          Ilarawan ang nangyari
+          {t.home.describe}
         </label>
         <textarea
           ref={input}
@@ -140,7 +142,7 @@ function ScenarioForm() {
           onKeyDown={onKeyDown}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : hintId}
-          placeholder="Ilarawan ang nangyari… hal. nanakaw ang cellphone ko, ₱15,000"
+          placeholder={t.home.placeholder}
           className="block w-full resize-none scroll-mt-24 bg-transparent px-4 pt-4 text-base leading-relaxed text-ink placeholder:text-subtle focus:outline-none sm:text-[15px]"
         />
         <div className="flex items-center justify-between gap-2 px-2 pb-2 pt-1">
@@ -150,7 +152,7 @@ function ScenarioForm() {
           <button
             type="submit"
             disabled={pending}
-            aria-label={pending ? "Sinusuri" : "Tanungin"}
+            aria-label={pending ? t.home.submitting : t.home.submit}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy text-white transition-colors hover:bg-navy-deep disabled:cursor-wait disabled:opacity-80"
           >
             {pending ? <Spinner /> : <ArrowUp className="h-5 w-5" />}
@@ -165,8 +167,7 @@ function ScenarioForm() {
           </p>
         ) : (
           <p id={hintId} className="text-subtle">
-            Filipino o English. Isama ang halaga, lugar, at kung may nasaktan.{" "}
-            <span className="hidden sm:inline">Enter para magpadala, Shift + Enter para sa bagong linya.</span>
+            {t.home.hint} <span className="hidden sm:inline">{t.home.keyHint}</span>
           </p>
         )}
       </div>
@@ -174,14 +175,16 @@ function ScenarioForm() {
   );
 }
 
+// The card text is what gets sent to the classifier, so each translation must still match a keyword.
 const examples = [
-  { text: "Nanakawan ako ng telepono sa jeep.", label: "Pagnanakaw", citation: "Art. 308", Icon: Phone },
-  { text: "Hindi binayaran ang inutang sa akin.", label: "Estafa", citation: "Art. 315", Icon: Wallet },
-  { text: "Sobrang ingay ng kapitbahay gabi-gabi.", label: "Ordinansa", citation: "Iloilo City", Icon: Speaker },
-];
+  { id: "theft", citation: "Art. 308", Icon: Phone },
+  { id: "estafa", citation: "Art. 315", Icon: Wallet },
+  { id: "noise", citation: "Iloilo City", Icon: Speaker },
+] as const;
 
 function ExampleCards() {
   const router = useRouter();
+  const t = useT();
   const [pending, setPending] = useState<string | null>(null);
 
   // Same spinner reset as ScenarioForm.
@@ -201,31 +204,34 @@ function ExampleCards() {
   return (
     <section aria-labelledby="halimbawa-title">
       <h2 id="halimbawa-title" className="sr-only">
-        Mga halimbawa
+        {t.home.examples}
       </h2>
       <ul className="grid gap-4 sm:grid-cols-3">
-        {examples.map(({ text, label, citation, Icon }) => (
-          <li key={text}>
-            <button
-              type="button"
-              onClick={() => start(text)}
-              disabled={pending !== null}
-              aria-busy={pending === text}
-              className="group flex h-full w-full gap-4 rounded-2xl border border-line bg-surface p-inset text-left transition-colors hover:border-navy/50 disabled:cursor-wait sm:flex-col sm:gap-0 sm:p-card"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy text-white">
-                {pending === text ? <Spinner /> : <Icon className="h-5 w-5" />}
-              </span>
-              <span className="sm:mt-4">
-                <span className="block font-semibold text-ink">{label}</span>
-                <span className="mt-1 block text-sm leading-snug text-muted">{text}</span>
-                <span className="mt-3 block font-mono text-xs text-subtle group-hover:text-navy">
-                  {citation} →
+        {examples.map(({ id, citation, Icon }) => {
+          const { text, label } = t.home.exampleCards[id];
+          return (
+            <li key={id}>
+              <button
+                type="button"
+                onClick={() => start(text)}
+                disabled={pending !== null}
+                aria-busy={pending === text}
+                className="group flex h-full w-full gap-4 rounded-2xl border border-line bg-surface p-inset text-left transition-colors hover:border-navy/50 disabled:cursor-wait sm:flex-col sm:gap-0 sm:p-card"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy text-white">
+                  {pending === text ? <Spinner /> : <Icon className="h-5 w-5" />}
                 </span>
-              </span>
-            </button>
-          </li>
-        ))}
+                <span className="sm:mt-4">
+                  <span className="block font-semibold text-ink">{label}</span>
+                  <span className="mt-1 block text-sm leading-snug text-muted">{text}</span>
+                  <span className="mt-3 block font-mono text-xs text-subtle group-hover:text-navy">
+                    {citation} →
+                  </span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
