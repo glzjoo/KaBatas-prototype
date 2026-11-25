@@ -175,3 +175,29 @@ describe("estafa review items (CLAUDE.md)", () => {
     );
   });
 });
+
+describe("assess() doesn't trust its input", () => {
+  const theft: Answers = {
+    owner: "mine",
+    consent: "no",
+    manner: "stealth",
+    kind: "ordinary",
+    offender: "stranger",
+    occasion: "no",
+    value: "5k-20k",
+  };
+  const run = (offense: OffenseId, answers: Answers) => assess({ offense, via: "manual", answers });
+
+  it("treats a value that isn't a real choice as unanswered, instead of crashing or guessing", () => {
+    expect(run("theft", { ...theft, value: "lots" })).toEqual({ ok: false, missing: 1 });
+    // Without pruning, an unknown mode would be read as deceit.
+    expect(run("estafa", { mode: "xyz", amount: "le40k", demand: "none" })).toMatchObject({ ok: false });
+  });
+
+  it("ignores leftover answers to questions that aren't asked", () => {
+    const clean = run("theft", theft);
+    expect(run("theft", { ...theft, possession: "unsure" })).toEqual(clean);
+    expect(run("theft", { ...theft, trustAccess: "unsure" })).toEqual(clean);
+    expect(run("theft", { ...theft, sameCity: "unknown", extra: "x" })).toEqual(clean);
+  });
+});
