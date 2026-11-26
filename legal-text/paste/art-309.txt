@@ -1,0 +1,25 @@
+Article: 309
+Source ID: ra10951
+Source URL: https://lawphil.net/statutes/repacts/ra2017/ra_10951_2017.html
+Find on the page: Section 81 (amends Article 309)
+Paste the exact text below the line. Copy it as-is: no edits, no fixes.
+===== PASTE BELOW THIS LINE =====
+"Art. 309. Penalties. - Any person guilty of theft shall be punished by:
+
+"1. The penalty of prisión mayor in its minimum and medium periods, if the value of the thing stolen is more than One million two hundred thousand pesos (₱1,200,000) but does not exceed Two million two hundred thousand pesos (₱2,200,000); but if the value of the thing stolen exceeds the latter amount, the penalty shall be the maximum period of the one prescribed in this paragraph, and one (1) year for each additional One million pesos (₱1,000,000), but the total of the penalty which may be imposed shall not exceed twenty (20) years. In such cases, and in connection with the accessory penalties which may be imposed and for the purpose of the other provisions of this Code, the penalty shall be termed prisión mayor or reclusion temporal, as the case may be.
+
+"2. The penalty of prisión correccional in its medium and maximum periods, if the value of the thing stolen is more than Six hundred thousand pesos (₱600,000) but does not exceed One million two hundred thousand pesos (₱1,200,000).
+
+"3. The penalty of prisión correccional in its minimum and medium periods, if the value of the property stolen is more than Twenty thousand pesos (₱20,000) but does not exceed Six hundred thousand pesos (₱600,000).
+
+"4. Arresto mayor in its medium period to prisión correccional in its minimum period, if the value of the property stolen is over Five thousand pesos (₱5,000) but does not exceed Twenty thousand pesos (₱20,000).
+
+"5. Arresto mayor to its full extent, if such value is over Five hundred pesos (₱500) but does not exceed Five thousand pesos (₱5,000).
+
+"6. Arresto mayor in its minimum and medium periods, if such value does not exceed Five hundred pesos (₱500).
+
+"7. Arresto menor or a fine not exceeding Twenty thousand pesos (₱20,000), if the theft is committed under the circumstances enumerated in paragraph 3 of the next preceding article and the value of the thing stolen does not exceed Five hundred pesos (₱500). If such value exceeds said amount, the provisions of any of the five preceding subdivisions shall be made applicable.
+
+"8. Arresto menor in its minimum period or a fine of not exceeding Five thousand pesos (₱5,000), when the value of the thing stolen is not over Five hundred pesos (₱500), and the offender shall have acted under the impulse of hunger, poverty, or the difficulty of earning a livelihood for the support of himself or his family."
+
+
