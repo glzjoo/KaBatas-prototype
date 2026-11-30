@@ -1,65 +1,76 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { classify } from "./_lib/assessment/classify";
 import { clearAssessment, writeScenario } from "./_lib/assessment/storage";
 import type { OffenseId } from "./_lib/assessment/types";
 import { useT } from "./i18n";
-import { ArrowUp, Phone, site, Speaker, Spinner, Wallet } from "./ui";
+import { ArrowRight, Info, lawsHref, Phone, site, Speaker, Spinner, Wallet } from "./ui";
 
-type Navigate = (href: string) => void;
+const container = "mx-auto w-full max-w-[1600px] px-6 md:px-10 lg:px-16";
 
 const isOffense = (v: unknown): v is OffenseId | null => v === null || v === "theft" || v === "estafa" || v === "noise";
 
 async function classifyScenario(text: string): Promise<OffenseId | null> {
   try {
-    const response = await fetch("/api/classify", {
+    const res = await fetch("/api/classify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ text }),
     });
-    if (response.ok) {
-      const { offense } = (await response.json()) as { offense?: unknown };
+    if (res.ok) {
+      const { offense } = (await res.json()) as { offense?: unknown };
       if (isOffense(offense)) return offense;
     }
-  } catch {
-    // Offline: fall back to the local keyword matcher.
-  }
+  } catch {}
   return classify(text);
 }
 
-// The story stays in sessionStorage and the POST body, never the URL.
-async function startAssessment(text: string, navigate: Navigate) {
+async function startAssessment(text: string, go: (href: string) => void) {
   const scenario = text.trim();
   clearAssessment();
   writeScenario(scenario);
   const offense = await classifyScenario(scenario);
   const id = Date.now().toString(36);
-  navigate(offense ? `/assessment?o=${offense}&via=keyword&step=0&n=${id}` : `/assessment?u=1&n=${id}`);
+  go(offense ? `/assessment?o=${offense}&via=keyword&step=0&n=${id}` : `/assessment?u=1&n=${id}`);
 }
 
 export default function Home() {
   const t = useT();
+  const split = t.home.intro.indexOf(". ") + 1;
   return (
-    <div className="flex flex-1 flex-col justify-center px-page py-page">
-      <div className="mx-auto w-full max-w-wide">
-        <div className="text-center">
-          <h1 className="text-[2rem] font-semibold leading-tight tracking-tight text-ink sm:text-5xl">
-            {t.home.title}
-          </h1>
-          <p className="mx-auto mt-3 max-w-2xl text-balance text-base leading-relaxed text-muted sm:text-lg">
-            {t.home.intro}
+    <div className="flex flex-1 flex-col bg-nav-bg text-nav-text">
+      <section className="relative bg-[url(/hero-courtroom.jpg)] bg-cover bg-center">
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
+        <div className={`relative py-12 md:py-16 ${container}`}>
+          <p className="flex items-center gap-4 text-sm font-medium uppercase tracking-wider text-nav-accent">
+            KaBatas
+            <span className="h-px w-20 bg-nav-accent" />
           </p>
-        </div>
+          <h1 className="mt-6 font-display text-[40px] font-bold leading-tight md:text-7xl">{t.home.title}</h1>
+          <p className="mt-3 text-lg md:text-xl">{t.home.intro.slice(0, split)}</p>
+          <p className="mt-2 text-base text-nav-muted md:text-lg">{t.home.intro.slice(split).trim()}</p>
 
-        <div className="mt-8">
-          <ScenarioForm />
+          <div className="mt-8">
+            <ScenarioForm />
+          </div>
         </div>
+      </section>
 
-        <div className="mt-block">
-          <ExampleCards />
-        </div>
+      <div className={`py-10 ${container}`}>
+        <ExampleCards />
+
+        <aside className="mt-8 flex gap-4 rounded-xl border border-[#51432C] bg-[#242017] p-5">
+          <Info className="mt-0.5 h-5 w-5 shrink-0 text-nav-accent" />
+          <div>
+            <p className="text-lg font-semibold text-nav-accent">{t.guide.reminder}</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-nav-muted">
+              {t.guide.reminderLead} {t.guide.reminderBody}
+            </p>
+          </div>
+        </aside>
       </div>
     </div>
   );
@@ -77,14 +88,12 @@ function ScenarioForm() {
   const errorId = useId();
   const hintId = useId();
 
-  // Reset the spinner when restored from the back/forward cache.
   useEffect(() => {
     const reset = () => setPending(false);
     window.addEventListener("pageshow", reset);
     return () => window.removeEventListener("pageshow", reset);
   }, []);
 
-  // Next.js keeps this page mounted when hidden; clear sent text but keep an unsent draft.
   useLayoutEffect(
     () => () => {
       setPending(false);
@@ -96,20 +105,16 @@ function ScenarioForm() {
     [],
   );
 
-  function validate() {
+  function onSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (pending) return;
     if (!value.trim()) {
       setError(t.home.emptyError);
       input.current?.focus();
-      return false;
+      return;
     }
     setPending(true);
     submitted.current = true;
-    return true;
-  }
-
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (pending || !validate()) return;
     void startAssessment(value, (href) => router.push(href));
   }
 
@@ -123,51 +128,56 @@ function ScenarioForm() {
   return (
     <form ref={form} onSubmit={onSubmit} noValidate>
       <div
-        className={`rounded-2xl border bg-surface shadow-[0_1px_2px_rgb(22_32_47/0.04),0_8px_24px_-12px_rgb(22_32_47/0.12)] transition-colors ${
-          error ? "border-danger" : "border-line focus-within:border-navy/60"
+        className={`flex flex-col gap-4 rounded-xl border-2 bg-nav-text p-5 transition-colors md:flex-row md:items-center ${
+          error ? "border-danger" : "border-transparent focus-within:border-nav-accent"
         }`}
       >
-        <label htmlFor="q" className="sr-only">
-          {t.home.describe}
-        </label>
-        <textarea
-          ref={input}
-          id="q"
-          rows={2}
-          value={value}
-          onChange={(e) => {
-            setValue(e.target.value);
-            if (error) setError(null);
-          }}
-          onKeyDown={onKeyDown}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : hintId}
-          placeholder={t.home.placeholder}
-          className="block w-full resize-none scroll-mt-24 bg-transparent px-4 pt-4 text-base leading-relaxed text-ink placeholder:text-subtle focus:outline-none sm:text-[15px]"
-        />
-        <div className="flex items-center justify-between gap-2 px-2 pb-2 pt-1">
-          <span className="rounded-lg bg-paper px-2 py-1 text-[13px] text-muted">
-            Revised Penal Code · {site.coverage.city}
-          </span>
-          <button
-            type="submit"
-            disabled={pending}
-            aria-label={pending ? t.home.submitting : t.home.submit}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy text-white transition-colors hover:bg-navy-deep disabled:cursor-wait disabled:opacity-80"
-          >
-            {pending ? <Spinner /> : <ArrowUp className="h-5 w-5" />}
-          </button>
+        <div className="min-w-0 flex-1">
+          <label htmlFor="q" className="sr-only">
+            {t.home.describe}
+          </label>
+          <textarea
+            ref={input}
+            id="q"
+            rows={2}
+            value={value}
+            onChange={(e) => {
+              setValue(e.target.value);
+              if (error) setError(null);
+            }}
+            onKeyDown={onKeyDown}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? errorId : hintId}
+            placeholder={t.home.placeholder}
+            className="block w-full resize-none scroll-mt-24 bg-transparent text-lg leading-relaxed text-nav-bg placeholder:text-[#666666] focus:outline-none"
+          />
+          <p className="mt-2 text-[13px] text-nav-line">Revised Penal Code · {site.coverage.city}</p>
         </div>
+        <button
+          type="submit"
+          disabled={pending}
+          className="flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-nav-accent px-8 font-semibold text-nav-bg transition-opacity duration-150 hover:opacity-90 disabled:cursor-wait disabled:opacity-80 md:w-auto"
+        >
+          {pending ? (
+            <>
+              <Spinner /> {t.home.submitting}
+            </>
+          ) : (
+            <>
+              {t.home.submit} <ArrowRight className="h-4 w-4" />
+            </>
+          )}
+        </button>
       </div>
 
-      <div className="mt-2 min-h-5 text-[13px]" aria-live="polite">
+      <div className="mt-3 min-h-5 text-sm" aria-live="polite">
         {error ? (
-          <p id={errorId} className="font-medium text-danger">
+          <p id={errorId} className="font-medium text-nav-text">
             {error}
           </p>
         ) : (
-          <p id={hintId} className="text-subtle">
-            {t.home.hint} <span className="hidden sm:inline">{t.home.keyHint}</span>
+          <p id={hintId} className="text-nav-text">
+            {t.home.hint} <span className="hidden text-nav-muted sm:inline">{t.home.keyHint}</span>
           </p>
         )}
       </div>
@@ -175,7 +185,6 @@ function ScenarioForm() {
   );
 }
 
-// The card text is what gets sent to the classifier, so each translation must still match a keyword.
 const examples = [
   { id: "theft", citation: "Art. 308", Icon: Phone },
   { id: "estafa", citation: "Art. 315", Icon: Wallet },
@@ -187,7 +196,6 @@ function ExampleCards() {
   const t = useT();
   const [pending, setPending] = useState<string | null>(null);
 
-  // Same spinner reset as ScenarioForm.
   useEffect(() => {
     const reset = () => setPending(null);
     window.addEventListener("pageshow", reset);
@@ -203,10 +211,15 @@ function ExampleCards() {
 
   return (
     <section aria-labelledby="halimbawa-title">
-      <h2 id="halimbawa-title" className="sr-only">
-        {t.home.examples}
-      </h2>
-      <ul className="grid gap-4 sm:grid-cols-3">
+      <div className="mb-6 flex items-end justify-between gap-4">
+        <h2 id="halimbawa-title" className="font-display text-2xl font-bold md:text-[32px]">
+          {t.home.examples}
+        </h2>
+        <Link href={lawsHref.page} className="flex shrink-0 items-center gap-2 text-sm font-medium text-nav-accent">
+          {t.nav.laws} <ArrowRight className="h-4 w-4" />
+        </Link>
+      </div>
+      <ul className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {examples.map(({ id, citation, Icon }) => {
           const { text, label } = t.home.exampleCards[id];
           return (
@@ -216,17 +229,18 @@ function ExampleCards() {
                 onClick={() => start(text)}
                 disabled={pending !== null}
                 aria-busy={pending === text}
-                className="group flex h-full w-full gap-4 rounded-2xl border border-line bg-surface p-inset text-left transition-colors hover:border-navy/50 disabled:cursor-wait sm:flex-col sm:gap-0 sm:p-card"
+                className="flex h-full w-full flex-col rounded-xl border border-nav-line bg-nav-hover p-5 text-left transition-colors duration-150 hover:border-nav-accent disabled:cursor-wait"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-navy text-white">
-                  {pending === text ? <Spinner /> : <Icon className="h-5 w-5" />}
-                </span>
-                <span className="sm:mt-4">
-                  <span className="block font-semibold text-ink">{label}</span>
-                  <span className="mt-1 block text-sm leading-snug text-muted">{text}</span>
-                  <span className="mt-3 block font-mono text-xs text-subtle group-hover:text-navy">
-                    {citation} →
+                <span className="flex items-center gap-4">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#30291E] text-nav-accent">
+                    {pending === text ? <Spinner /> : <Icon className="h-5 w-5" />}
                   </span>
+                  <span className="font-display text-xl font-bold text-nav-text">{label}</span>
+                </span>
+                <span className="mt-6 block text-[15px] leading-snug text-nav-muted">{text}</span>
+                <span className="mt-auto flex items-center justify-between pt-6 text-sm font-medium text-nav-accent">
+                  {citation}
+                  <ArrowRight className="h-5 w-5" />
                 </span>
               </button>
             </li>
