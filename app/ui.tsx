@@ -2,11 +2,8 @@ import type { SVGProps } from "react";
 import { sources } from "./_lib/assessment/offenses";
 import type { OffenseId, Source } from "./_lib/assessment/types";
 
-// Copy shown to users (disclaimer, how-it-works steps) is in app/_lib/i18n/messages.ts.
 export const site = {
-  // ISO date; shown with formatDate() in the selected language.
   lastUpdated: "2026-11-18",
-  // Flip only once a lawyer or law student has actually signed off on the offense data.
   lawyerReviewed: false,
   coverage: {
     city: "Iloilo City",
@@ -16,16 +13,11 @@ export const site = {
 export const offenseSources: Record<OffenseId, Source[]> = {
   theft: [sources.ra10951, sources.rpc],
   estafa: [sources.ra10951, sources.rpc],
-  noise: [], // ordinance text not yet verified
+  noise: [],
 };
 
 export const lawsHref = {
   page: "/batas",
-  howItWorks: "/batas#paano",
-  coverage: "/batas#saklaw",
-  review: "/batas#pagsusuri",
-  about: "/batas#tungkol",
-  offense: (id: OffenseId) => `/batas#${id}`,
 };
 
 export const primaryButton =
@@ -131,13 +123,6 @@ export const Info = (p: IconProps) => (
   <Base {...p}>
     <circle cx="10" cy="10" r="7" />
     <path d="M10 9v4.5M10 6.5v.01" />
-  </Base>
-);
-
-export const Sidebar = (p: IconProps) => (
-  <Base {...p}>
-    <rect x="3" y="4" width="14" height="12" rx="1.5" />
-    <path d="M8 4v12" />
   </Base>
 );
 
