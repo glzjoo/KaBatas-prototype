@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Inter, Source_Serif_4 } from "next/font/google";
+import { IBM_Plex_Mono, Inter, Montserrat } from "next/font/google";
 import { languageScript } from "./_lib/i18n/script";
 import { LanguageProvider } from "./i18n";
 import { AppShell } from "./shell";
@@ -10,10 +10,9 @@ const sans = Inter({
   subsets: ["latin"],
 });
 
-const serif = Source_Serif_4({
-  variable: "--font-source-serif",
+const display = Montserrat({
+  variable: "--font-montserrat",
   subsets: ["latin"],
-  weight: ["400", "600"],
 });
 
 const mono = IBM_Plex_Mono({
@@ -32,8 +31,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fil"
-      className={`${sans.variable} ${serif.variable} ${mono.variable} h-full antialiased`}
-      // The language script below may change `lang` before React hydrates.
+      className={`${sans.variable} ${display.variable} ${mono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
