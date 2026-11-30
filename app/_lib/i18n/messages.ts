@@ -18,8 +18,8 @@ const fil = {
   nav: {
     main: "Pangunahing navigation",
     home: "KaBatas — home",
-    newQuestion: "Bagong tanong",
-    currentAssessment: "Kasalukuyang pagsusuri",
+    newQuestion: "Tanong",
+    currentAssessment: "Pagsusuri",
     results: "Resulta",
     noResultYet: "Wala pang resulta. Tapusin muna ang pagsusuri.",
     laws: "Mga batas",
@@ -235,8 +235,8 @@ const en: Messages = {
   nav: {
     main: "Main navigation",
     home: "KaBatas — home",
-    newQuestion: "New question",
-    currentAssessment: "Current assessment",
+    newQuestion: "Chat",
+    currentAssessment: "Assessment",
     results: "Results",
     noResultYet: "No results yet. Finish the assessment first.",
     laws: "Laws",
@@ -449,8 +449,8 @@ const hil: Messages = {
   nav: {
     main: "Panguna nga nabigasyon",
     home: "KaBatas — home",
-    newQuestion: "Bag-o nga pamangkot",
-    currentAssessment: "Karon nga pagsusi",
+    newQuestion: "Pamangkot",
+    currentAssessment: "Pag-usisa",
     results: "Resulta",
     noResultYet: "Wala pa sing resulta. Tapusa anay ang pagsusi.",
     laws: "Mga layi",
@@ -465,7 +465,7 @@ const hil: Messages = {
     confirmDiscard: "May pagsusi ka nga wala pa natapos. Panasan ini agod makasugod sang bag-o. Padayunon?",
   },
   guide: {
-    title: "Giya",
+    title: "Tuytoy",
     howItWorks: "Paano ini naga-obra",
     steps: [
       { title: "Ilaragway", body: "Isulat ang natabo — sa Filipino ukon English." },
