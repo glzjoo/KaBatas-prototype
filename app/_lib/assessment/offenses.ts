@@ -1,4 +1,4 @@
-import type { Answers, Bracket, Offense, OffenseId, Question, Source } from "./types";
+import type { Answers, Bracket, Lang, Offense, OffenseId, Question, Source } from "./types";
 
 // Not yet reviewed by counsel. Brackets from RA 10951 (Secs. 81, 85); durations from Arts. 27 and 76 RPC.
 
@@ -608,4 +608,27 @@ export function splitPenaltyTerms(name: string): (string | { term: PenaltyTerm; 
       const term = part.toLowerCase() as PenaltyTerm;
       return term in glossary ? { term, text: part } : part;
     });
+}
+
+// Bracket labels and penalty names are written once, in Filipino. Other languages swap only the
+// Filipino connecting words; amounts, penalty terms and periods are never retyped. The swaps are
+// drafts, not yet reviewed by a native Hiligaynon speaker.
+const bracketWords: Record<Exclude<Lang, "fil">, [RegExp, string][]> = {
+  en: [
+    [/\bbuong saklaw\b/g, "full range"],
+    [/\bpababa\b/g, "or less"],
+    [/\bhanggang\b/g, "to"],
+    [/\bat\b/g, "and"],
+  ],
+  hil: [
+    [/\bbuong saklaw\b/g, "bug-os nga sakop"],
+    [/\bpababa\b/g, "pakubos"],
+    [/\bhanggang\b/g, "tubtob sa"],
+    [/\bat\b/g, "kag"],
+  ],
+};
+
+export function localizeBracketText(text: string, lang: Lang): string {
+  if (lang === "fil") return text;
+  return bracketWords[lang].reduce((out, [from, to]) => out.replace(from, to), text);
 }
