@@ -8,6 +8,7 @@ import { assistance, glossary, offenses, splitPenaltyTerms } from "../_lib/asses
 import { readScenario, writeResult } from "../_lib/assessment/storage";
 import type { Lang, NextStep, Result } from "../_lib/assessment/types";
 import { langs, messages } from "../_lib/i18n/messages";
+import { lawTextRefs, sourceFor, type LawTextRef } from "../_lib/law-text";
 import { useLanguage, useT } from "../i18n";
 import { useStartNew } from "../shell";
 import { Check, ChevronDown, External, Info, primaryButton, secondaryButton, site } from "../ui";
@@ -312,6 +313,7 @@ function LegalHelp() {
 function LegalSources({ r }: { r: Result }) {
   const { law, article, amendment, sources } = r.legalBasis;
   const t = useT();
+  const refs = lawTextRefs(article);
   return (
     <>
       <p className="text-[15px] leading-relaxed text-ink">
@@ -324,6 +326,13 @@ function LegalSources({ r }: { r: Result }) {
         )}
         .
       </p>
+      {refs.length > 0 && (
+        <div className="mt-4 space-y-2">
+          {refs.map((ref) => (
+            <FullText key={`${ref.source}-${ref.article}`} lawRef={ref} />
+          ))}
+        </div>
+      )}
       {sources.length > 0 ? (
         <ul className="mt-4 divide-y divide-line rounded-xl border border-line bg-surface">
           {sources.map((s) => (
@@ -349,6 +358,79 @@ function LegalSources({ r }: { r: Result }) {
         <p className="mt-2 text-sm text-muted">{t.results.noSources}</p>
       )}
     </>
+  );
+}
+
+type LawText = { sourceUrl: string; chunks: { paragraph: string | null; content: string }[] };
+type FullTextState = { status: "idle" | "loading" | "missing" } | { status: "ready"; text: LawText };
+
+// The stored statute, word for word, fetched only when opened. The request names the article,
+// never the story. With no stored text, only the official source link is shown: no gap is filled.
+function FullText({ lawRef }: { lawRef: LawTextRef }) {
+  const t = useT();
+  const id = useId();
+  const [open, setOpen] = useState(false);
+  const [state, setState] = useState<FullTextState>({ status: "idle" });
+  const source = sourceFor(lawRef);
+
+  async function toggle() {
+    const next = !open;
+    setOpen(next);
+    if (!next || state.status === "ready" || state.status === "loading") return;
+    setState({ status: "loading" });
+    try {
+      const response = await fetch(`/api/law?${new URLSearchParams({ source: lawRef.source, article: lawRef.article })}`);
+      if (!response.ok) throw new Error();
+      setState({ status: "ready", text: (await response.json()) as LawText });
+    } catch {
+      setState({ status: "missing" });
+    }
+  }
+
+  const sourceLink = (href: string) => (
+    <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-navy hover:underline">
+      {source.title} <External className="h-3.5 w-3.5" />
+    </a>
+  );
+
+  return (
+    <div className="rounded-xl border border-line bg-surface">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={toggle}
+        className="flex w-full items-center justify-between gap-4 px-inset py-3 text-left text-sm transition-colors hover:bg-paper"
+      >
+        <span className="font-medium text-navy">
+          {t.results.viewFullText} · Art. {lawRef.article}
+        </span>
+        <ChevronDown className={`h-4 w-4 shrink-0 text-subtle transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+      {open && (
+        <div id={id} className="border-t border-line px-inset py-3 text-sm" aria-live="polite">
+          {state.status === "ready" ? (
+            <>
+              <p className="text-xs text-subtle">{t.results.fullTextNote}</p>
+              <div lang="en" className="mt-3 max-h-96 space-y-3 overflow-y-auto whitespace-pre-line leading-relaxed text-ink">
+                {state.text.chunks.map((c, i) => (
+                  <p key={i}>{c.content}</p>
+                ))}
+              </div>
+              <p className="mt-3 text-muted">
+                {t.results.fullTextSource}: {sourceLink(state.text.sourceUrl)}
+              </p>
+            </>
+          ) : state.status === "missing" ? (
+            <p className="text-muted">
+              {t.results.fullTextMissing} {sourceLink(source.url)}
+            </p>
+          ) : (
+            <p className="text-muted">{t.results.fullTextLoading}</p>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
