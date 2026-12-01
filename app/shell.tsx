@@ -6,8 +6,9 @@ import { useEffect, useState, useSyncExternalStore, ViewTransition, type ReactNo
 import { offenses, pruneAnswers } from "./_lib/assessment/offenses";
 import { toQuery } from "./_lib/assessment/params";
 import { clearAssessment, readDraft, readResult, subscribeAssessment } from "./_lib/assessment/storage";
+import { NavLogo } from "./components/BrandIntro";
 import { useT } from "./i18n";
-import { Close, lawsHref, Menu, Scale, site } from "./ui";
+import { Close, lawsHref, Menu, site } from "./ui";
 
 type NavItem = {
   id: string;
@@ -119,9 +120,8 @@ function Navbar() {
     <header className="navbar sticky top-0 z-40 shrink-0 border-b border-nav-line bg-nav-bg">
       <div className="mx-auto grid h-[76px] max-w-[1600px] grid-cols-[1fr_auto] items-center gap-6 px-6 md:grid-cols-[1fr_auto_1fr] md:px-10 lg:px-16">
         <div className="flex items-center gap-5 justify-self-start">
-          <Link href="/" aria-label={t.nav.home} className="flex items-center gap-3 font-display text-[28px] font-bold text-nav-text">
-            <Scale className="h-6 w-6 text-nav-accent" />
-            KaBatas
+          <Link href="/" aria-label={t.nav.home}>
+            <NavLogo />
           </Link>
           <span className="hidden h-8 w-px bg-nav-line lg:block" />
           <span className="hidden whitespace-nowrap text-sm text-nav-muted lg:inline">

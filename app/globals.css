@@ -73,6 +73,10 @@ html[data-lang-pending] body {
   }
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   background: var(--paper);
   color: var(--ink);
@@ -122,5 +126,20 @@ body {
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation: none !important;
+  }
+}
+
+/* Brand intro: [data-intro] is set in <head> before first paint (skip) and when it ends (done).
+   The delayed animations are a fallback so the page never stays covered without JavaScript. */
+[data-intro="skip"] .kb-preloader {
+  display: none;
+}
+:root:not([data-intro]) .kb-preloader {
+  animation: kb-intro-fallback-out 0.4s 9s forwards;
+}
+@keyframes kb-intro-fallback-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
   }
 }

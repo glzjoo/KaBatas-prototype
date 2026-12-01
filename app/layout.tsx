@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, Inter, Montserrat } from "next/font/google";
 import { languageScript } from "./_lib/i18n/script";
+import { BrandIntroProvider, introScript, Preloader } from "./components/BrandIntro";
 import { LanguageProvider } from "./i18n";
 import { AppShell } from "./shell";
 import "./globals.css";
@@ -36,10 +37,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: languageScript }} />
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>
       <body className="min-h-full flex flex-col">
         <LanguageProvider>
-          <AppShell>{children}</AppShell>
+          <BrandIntroProvider>
+            <AppShell>{children}</AppShell>
+            <Preloader />
+          </BrandIntroProvider>
         </LanguageProvider>
       </body>
     </html>
