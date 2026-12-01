@@ -44,16 +44,19 @@ export default function Home() {
       <section className="relative bg-[url(/courtroom.jpg)] bg-cover bg-center">
         <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
         <div className={`relative py-12 md:py-16 ${container}`}>
-          <p className="flex items-center gap-4 text-sm font-medium uppercase tracking-wider text-nav-accent">
-            KaBatas
-            <span className="h-px w-20 bg-nav-accent" />
-          </p>
-          <h1 className="mt-6 font-display text-[40px] font-bold leading-tight md:text-7xl">{t.home.title}</h1>
-          <p className="mt-3 text-lg md:text-xl">{t.home.intro.slice(0, split)}</p>
-          <p className="mt-2 text-base text-nav-muted md:text-lg">{t.home.intro.slice(split).trim()}</p>
+          <div className="mx-auto max-w-6xl text-center">
+            <p className="flex items-center justify-center gap-4 text-sm font-medium uppercase tracking-wider text-nav-accent">
+              <span className="h-px w-12 bg-nav-accent sm:w-20" />
+              KaBatas
+              <span className="h-px w-12 bg-nav-accent sm:w-20" />
+            </p>
+            <h1 className="mt-6 font-display text-[40px] font-bold leading-tight md:text-7xl">{t.home.title}</h1>
+            <p className="mt-3 text-lg md:text-xl">{t.home.intro.slice(0, split)}</p>
+            <p className="mt-2 text-base text-nav-muted md:text-lg">{t.home.intro.slice(split).trim()}</p>
 
-          <div className="mt-8">
-            <ScenarioForm />
+            <div className="mt-8 text-left">
+              <ScenarioForm />
+            </div>
           </div>
         </div>
       </section>
@@ -177,7 +180,7 @@ function ScenarioForm() {
         </div>
       </div>
 
-      <div className="mt-3 min-h-5 text-sm" aria-live="polite">
+      <div className="mt-3 min-h-5 text-center text-sm" aria-live="polite">
         {error ? (
           <p id={errorId} className="font-medium text-nav-text">
             {error}
