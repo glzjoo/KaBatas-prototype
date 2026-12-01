@@ -53,6 +53,10 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
             <p className="mt-3 text-[13px] text-nav-muted">
               <Term definition={glossary.provision}>{t.results.basis}</Term>: <span className="font-mono">{r.provision}</span>
             </p>
+            <p className="mt-3 flex max-w-2xl gap-2 text-sm leading-relaxed text-nav-muted">
+              <Info className="mt-0.5 h-4 w-4 shrink-0 text-nav-accent" />
+              {t.guide.reminderBody}
+            </p>
 
             <ScenarioQuote />
 
