@@ -8,15 +8,12 @@ import { assistance, glossary, localizeBracketText, offenses, splitPenaltyTerms 
 import { readScenario, writeResult } from "../_lib/assessment/storage";
 import type { Lang, NextStep, Result } from "../_lib/assessment/types";
 import { langs, messages } from "../_lib/i18n/messages";
-import { lawTextRefs, sourceFor, type LawTextRef } from "../_lib/law-text";
+import { lawTextRefs } from "../_lib/law-text";
+import { FullText } from "../components/FullText";
 import { useLanguage, useT } from "../i18n";
 import { useStartNew } from "../shell";
-import { Check, ChevronDown, External, Info, lawsHref, site } from "../ui";
+import { Check, container, External, eyebrow, h2Class, Info, lawsHref, page, primaryButton, secondaryButton, leadClass, site, subheadClass, titleClass } from "../ui";
 
-const buttonBase =
-  "inline-flex h-12 items-center justify-center rounded-lg px-6 text-sm transition-colors duration-150";
-const outlineButton = `${buttonBase} border border-nav-line font-medium text-nav-text hover:border-nav-muted`;
-const goldButton = `${buttonBase} bg-nav-accent font-semibold text-nav-bg hover:opacity-90`;
 
 export function ResultsView({ result: r, query, editHref }: { result: Result; query: string; editHref: string }) {
   const { lang: siteLang, t } = useLanguage();
@@ -35,16 +32,16 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
   const definition = hasRange ? offenses[r.offenseId].definition[lang] : r.statusNote;
 
   return (
-    <div className="flex-1 bg-nav-bg py-10 text-nav-text md:py-12 [&_:focus-visible]:outline-nav-accent!">
-      <article className="mx-auto w-full max-w-[1600px] px-6 md:px-10 lg:px-16">
+    <div className={page}>
+      <article className={container}>
         <div className="space-y-12">
           <header>
-            <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-              <div className="min-w-0">
-                <p className="text-sm font-medium uppercase tracking-wider text-nav-accent">{t.results.classification}</p>
-                <h1 className="mt-3 max-w-3xl text-balance font-display text-[32px] font-bold leading-tight md:text-5xl">{r.headline}</h1>
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+              <div className="min-w-0 max-w-full">
+                <p className={eyebrow}>{t.results.classification}</p>
+                <h1 className={`${titleClass} mt-3`}>{r.headline}</h1>
               </div>
-              <div className="shrink-0 md:pb-1.5">
+              <div className="shrink-0 pb-1.5">
                 <Segmented label={t.results.explanationLanguage} options={languages} value={lang} onChange={setLang} />
               </div>
             </div>
@@ -55,32 +52,39 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
               </Meta>
               {r.legalBasis.amendment && <Meta label={t.results.amendedBy}>{r.legalBasis.amendment}</Meta>}
             </dl>
-            <p className="mt-6 flex max-w-2xl gap-3 border-l-2 border-nav-accent pl-4 text-[15px] leading-relaxed text-nav-text">
-              <span>
+            <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:gap-12">
+              <p className="max-w-[65ch] border-l-2 border-nav-accent pl-4 text-[15px] leading-relaxed text-nav-text">
                 <span className="font-semibold text-nav-accent">{t.guide.reminderLead}</span> {t.guide.reminderBody}
-              </span>
-            </p>
-            {!site.lawyerReviewed && (
-              <p className="mt-3 max-w-2xl pl-[18px] text-sm leading-relaxed text-nav-muted">
-                <span className="font-medium text-nav-text">{t.results.provisionalLead}</span> {t.results.provisionalBody}
               </p>
-            )}
+              {!site.lawyerReviewed && (
+                <p className="max-w-[65ch] border-l-2 border-nav-line pl-4 text-sm leading-relaxed text-nav-muted">
+                  <span className="font-medium text-nav-text">{t.results.provisionalLead}</span> {t.results.provisionalBody}
+                </p>
+              )}
+            </div>
           </header>
 
           <Section title={t.results.whatItMeans}>
-            <div lang={lang} className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-              {hasRange && (
+            {hasRange ? (
+              <div lang={lang} className="grid gap-8 lg:grid-cols-2 lg:gap-12">
                 <div>
                   <SubHeading>{t.results.whatLawSays}</SubHeading>
                   <p className="mt-3 max-w-[65ch] text-[17px] leading-relaxed text-nav-text">{definition}</p>
                 </div>
-              )}
-              <div className={hasRange ? "" : "lg:col-span-2"}>
-                <SubHeading>{t.results.howItApplies}</SubHeading>
-                {!hasRange && definition && <p className="mt-3 max-w-[65ch] text-[17px] leading-relaxed text-nav-text">{definition}</p>}
-                <p className="mt-3 max-w-[65ch] text-[17px] leading-relaxed text-nav-text">{r.explain[lang]}</p>
+                <div>
+                  <SubHeading>{t.results.howItApplies}</SubHeading>
+                  <p className="mt-3 max-w-[65ch] text-[17px] leading-relaxed text-nav-text">{r.explain[lang]}</p>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div lang={lang}>
+                <SubHeading>{t.results.howItApplies}</SubHeading>
+                <div className="mt-3 grid gap-4 lg:grid-cols-2 lg:gap-12">
+                  {definition && <p className="max-w-[65ch] text-xl font-medium leading-relaxed text-nav-text">{definition}</p>}
+                  <p className="max-w-[65ch] text-[17px] leading-relaxed text-nav-text">{r.explain[lang]}</p>
+                </div>
+              </div>
+            )}
           </Section>
 
           <Section title={t.results.whyThis}>
@@ -114,15 +118,15 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
 
           <Section title={t.results.possiblePenalty}>
             <PenaltySummary r={r} lang={siteLang} />
-            <p className="mt-4 text-[13px] text-nav-muted">
+            <p className="mt-4 text-sm text-nav-muted">
               <Term definition={glossary.provision}>{t.results.basis}</Term>: <span className="font-mono">{r.provision}</span>
             </p>
           </Section>
 
           <Section title={t.results.lawsRelied}>
             <LegalSources r={r} />
-            <p className="mt-4 max-w-2xl text-[13px] leading-relaxed text-nav-muted">
-              {t.results.ruleUsed} <code className="rounded bg-[#333333] px-1.5 py-0.5 font-mono">{r.ruleId}</code>.{" "}
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-nav-muted">
+              {t.results.ruleUsed} <code className="rounded bg-nav-inset px-1.5 py-0.5 font-mono">{r.ruleId}</code>.{" "}
               {t.results.ruleDeterministic} {t.results.noAI}
             </p>
           </Section>
@@ -134,13 +138,13 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
             </div>
             <LegalHelp />
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Link href={editHref} className={outlineButton}>
+              <Link href={editHref} className={secondaryButton}>
                 {t.results.editAnswers}
               </Link>
-              <Link href={lawsHref.page} className={outlineButton}>
+              <Link href={lawsHref.page} className={secondaryButton}>
                 {t.nav.laws}
               </Link>
-              <button type="button" className={goldButton} onClick={startNew}>
+              <button type="button" className={primaryButton} onClick={startNew}>
                 {t.results.newAssessment}
               </button>
             </div>
@@ -152,7 +156,7 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
 }
 
 function SubHeading({ children }: { children: ReactNode }) {
-  return <h3 className="text-[13px] font-medium uppercase tracking-wider text-nav-muted">{children}</h3>;
+  return <h3 className={subheadClass}>{children}</h3>;
 }
 
 function Meta({ label, children }: { label: string; children: ReactNode }) {
@@ -170,7 +174,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
   return (
     <section aria-labelledby={id} className="border-t border-nav-line pt-10">
-      <h2 id={id} className="mb-6 font-display text-2xl font-bold leading-tight text-nav-text md:text-[28px]">
+      <h2 id={id} className={`${h2Class} mb-6`}>
         {title}
       </h2>
       {children}
@@ -183,16 +187,16 @@ function PenaltySummary({ r, lang }: { r: Result; lang: Lang }) {
   if (r.status === "penalty" && r.penalty) {
     return (
       <div>
-        <p className="text-[13px] text-nav-muted">
+        <p className="text-sm text-nav-muted">
           <Term definition={glossary.statutory}>{t.results.statutoryPenalty}</Term> · {t.results.possibleNotCertain}
         </p>
         <div className="mt-4 grid divide-y divide-nav-line rounded-lg border border-nav-line sm:grid-cols-2 sm:divide-x sm:divide-y-0">
           <div className="p-5">
-            <p className="text-[13px] text-nav-muted">{t.results.minimum}</p>
+            <p className="text-sm text-nav-muted">{t.results.minimum}</p>
             <p className="mt-1 font-display text-3xl font-bold leading-tight text-nav-accent md:text-[40px]">{formatDuration(r.penalty.min, lang)}</p>
           </div>
           <div className="p-5">
-            <p className="text-[13px] text-nav-muted">{t.results.maximum}</p>
+            <p className="text-sm text-nav-muted">{t.results.maximum}</p>
             <p className="mt-1 font-display text-3xl font-bold leading-tight text-nav-accent md:text-[40px]">{formatDuration(r.penalty.max, lang)}</p>
           </div>
         </div>
@@ -203,7 +207,7 @@ function PenaltySummary({ r, lang }: { r: Result; lang: Lang }) {
           <PenaltyName name={r.penalty.name} lang={lang} />
         </p>
 
-        <p className="mt-4 text-[13px] leading-relaxed text-nav-muted">
+        <p className="mt-4 text-sm leading-relaxed text-nav-muted">
           {t.results.notExactSentence}
         </p>
       </div>
@@ -220,10 +224,10 @@ function PenaltySummary({ r, lang }: { r: Result; lang: Lang }) {
         <ul className="mt-4 divide-y divide-nav-line border-t border-nav-line">
           {r.table.map((row) => (
             <li key={row.label} className="grid gap-1 px-5 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
-              <span className="font-mono text-[13px] text-nav-text">{localizeBracketText(row.label, lang)}</span>
+              <span className="font-mono text-sm text-nav-text">{localizeBracketText(row.label, lang)}</span>
               <span className="text-sm text-nav-text">
                 {formatRange(row.min, row.max, lang)}
-                <span className="block text-[13px] text-nav-muted">
+                <span className="block text-sm text-nav-muted">
                   <PenaltyName name={row.penaltyName} lang={lang} />
                 </span>
               </span>
@@ -253,11 +257,11 @@ function UncertaintyPanel({ u }: { u: Result["uncertainty"] }) {
   const t = useT();
   if (!hasUncertainty(u)) return null;
   return (
-    <div className="mt-3 divide-y divide-[#51432C] rounded-xl border border-[#51432C] bg-[#242017]">
+    <div className="mt-3 divide-y divide-gold-line rounded-xl border border-gold-line bg-gold-surface">
       {u.missing.length > 0 && (
         <div className="p-5">
           <p className="font-display text-lg font-bold text-nav-accent">{t.results.conditional}</p>
-          <p className="mt-1 text-[13px] text-nav-muted">{t.results.conditionalBody}</p>
+          <p className="mt-1 text-sm text-nav-muted">{t.results.conditionalBody}</p>
           <ul className="mt-3 space-y-3">
             {u.missing.map((m) => (
               <li key={m.fact} className="text-sm">
@@ -286,7 +290,7 @@ function UncertaintyPanel({ u }: { u: Result["uncertainty"] }) {
             <Info className="h-4 w-4 shrink-0 text-nav-accent" />
             {t.results.needsLawyer}
           </p>
-          <p className="mt-1 text-[13px] text-nav-muted">{t.results.needsLawyerBody}</p>
+          <p className="mt-1 text-sm text-nav-muted">{t.results.needsLawyerBody}</p>
           <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-nav-muted marker:text-nav-muted">
             {u.review.map((x) => (
               <li key={x} className="max-w-2xl">
@@ -332,14 +336,14 @@ function PenaltyName({ name, lang }: { name: string; lang: Lang }) {
 function LegalHelp() {
   const t = useT();
   return (
-    <div className="mt-6 overflow-hidden rounded-lg bg-[#333333]">
-      <p className="border-b border-nav-line px-inset py-2 text-[13px] font-medium text-nav-text">{t.results.freeLegalHelp}</p>
+    <div className="mt-6 overflow-hidden rounded-lg bg-nav-inset">
+      <p className="border-b border-nav-line px-inset py-2 text-sm font-medium text-nav-text">{t.results.freeLegalHelp}</p>
       <ul className="divide-y divide-nav-line">
         {[assistance.pao, assistance.ibp].map((a) => (
           <li key={a.title} className="flex flex-col gap-1 px-inset py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <span>
               <span className="block text-sm font-medium text-nav-text">{a.title}</span>
-              <span className="block text-[13px] text-nav-muted">{a.detail}</span>
+              <span className="block text-sm text-nav-muted">{a.detail}</span>
             </span>
             <a
               href={a.href}
@@ -383,7 +387,7 @@ function LegalSources({ r }: { r: Result }) {
         </div>
       )}
       {sources.length > 0 ? (
-        <ul className="mt-4 divide-y divide-nav-line overflow-hidden rounded-lg bg-[#333333]">
+        <ul className="mt-4 divide-y divide-nav-line overflow-hidden rounded-lg bg-nav-inset">
           {sources.map((s) => (
             <li key={s.url}>
               <a
@@ -394,7 +398,7 @@ function LegalSources({ r }: { r: Result }) {
               >
                 <span>
                   <span className="block font-semibold text-nav-accent">{s.title}</span>
-                  <span className="block text-[13px] text-nav-muted">
+                  <span className="block text-sm text-nav-muted">
                     {t.results.fullTextAt} {s.detail}
                   </span>
                 </span>
@@ -407,78 +411,6 @@ function LegalSources({ r }: { r: Result }) {
         <p className="mt-2 text-sm text-nav-muted">{t.results.noSources}</p>
       )}
     </>
-  );
-}
-
-type LawText = { sourceUrl: string; chunks: { paragraph: string | null; content: string }[] };
-type FullTextState = { status: "idle" | "loading" | "missing" | "unavailable" } | { status: "ready"; text: LawText };
-
-function FullText({ lawRef }: { lawRef: LawTextRef }) {
-  const t = useT();
-  const id = useId();
-  const [open, setOpen] = useState(false);
-  const [state, setState] = useState<FullTextState>({ status: "idle" });
-  const source = sourceFor(lawRef);
-
-  async function toggle() {
-    const next = !open;
-    setOpen(next);
-    if (!next || state.status === "ready" || state.status === "loading") return;
-    setState({ status: "loading" });
-    try {
-      const response = await fetch(`/api/law?${new URLSearchParams({ source: lawRef.source, article: lawRef.article })}`);
-      if (response.status === 404) return setState({ status: "missing" });
-      if (!response.ok) throw new Error();
-      setState({ status: "ready", text: (await response.json()) as LawText });
-    } catch {
-      setState({ status: "unavailable" });
-    }
-  }
-
-  const sourceLink = (href: string) => (
-    <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-nav-accent hover:underline">
-      {source.title} <External className="h-3.5 w-3.5" />
-    </a>
-  );
-
-  return (
-    <div className="overflow-hidden rounded-lg bg-[#333333]">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={toggle}
-        className="flex w-full items-center justify-between gap-4 px-inset py-3 text-left text-sm transition-colors hover:bg-nav-line"
-      >
-        <span className="font-semibold text-nav-accent">
-          {t.results.viewFullText} · Art. {lawRef.article}
-        </span>
-        <ChevronDown className={`h-4 w-4 shrink-0 text-nav-muted transition-transform ${open ? "rotate-180" : ""}`} />
-      </button>
-      {open && (
-        <div id={id} className="border-t border-nav-line px-inset py-3 text-sm" aria-live="polite">
-          {state.status === "ready" ? (
-            <>
-              <p className="text-xs text-nav-muted">{t.results.fullTextNote}</p>
-              <div lang="en" className="mt-3 max-h-96 space-y-3 overflow-y-auto whitespace-pre-line leading-relaxed text-nav-text">
-                {state.text.chunks.map((c, i) => (
-                  <p key={i}>{c.content}</p>
-                ))}
-              </div>
-              <p className="mt-3 text-nav-muted">
-                {t.results.fullTextSource}: {sourceLink(state.text.sourceUrl)}
-              </p>
-            </>
-          ) : state.status === "missing" || state.status === "unavailable" ? (
-            <p className="text-nav-muted">
-              {state.status === "missing" ? t.results.fullTextMissing : t.results.fullTextUnavailable} {sourceLink(source.url)}
-            </p>
-          ) : (
-            <p className="text-nav-muted">{t.results.fullTextLoading}</p>
-          )}
-        </div>
-      )}
-    </div>
   );
 }
 
@@ -498,7 +430,7 @@ function Segmented<T extends string>({
   const name = useId();
   return (
     <fieldset>
-      <legend className={showLabel ? "mb-2 text-[13px] text-nav-muted" : "sr-only"}>{label}</legend>
+      <legend className={showLabel ? "mb-2 text-sm text-nav-muted" : "sr-only"}>{label}</legend>
       <div className="inline-flex flex-wrap gap-2">
         {options.map((o) => (
           <label
@@ -571,7 +503,7 @@ function Term({ definition, children }: { definition: string; children: ReactNod
         <span
           id={id}
           role="note"
-          className={`absolute top-full z-30 mt-2 block w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-nav-line bg-nav-hover p-3 text-left font-sans text-[13px] font-normal leading-relaxed text-nav-text shadow-lg ${
+          className={`absolute top-full z-30 mt-2 block w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-nav-line bg-nav-hover p-3 text-left font-sans text-sm font-normal leading-relaxed text-nav-text shadow-lg ${
             alignRight ? "right-0" : "left-0"
           }`}
         >
@@ -589,7 +521,7 @@ function ScenarioQuote() {
   const scenario = useSyncExternalStore(subscribeNever, readScenario, () => null);
   if (!scenario) return null;
   return (
-    <blockquote className="mt-3 rounded-lg bg-[#202020] px-4 py-3 text-[15px] leading-relaxed text-nav-text">
+    <blockquote className="mt-3 rounded-lg bg-nav-raised px-4 py-3 text-[15px] leading-relaxed text-nav-text">
       <span className="sr-only">{t.assessment.youDescribed}: </span>“{scenario}”
     </blockquote>
   );
@@ -611,7 +543,7 @@ function Checklist({ steps }: { steps: NextStep[] }) {
             <span
               aria-hidden="true"
               className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                done[i] ? "border-nav-accent bg-nav-accent text-nav-bg" : "border-nav-muted bg-[#333333]"
+                done[i] ? "border-nav-accent bg-nav-accent text-nav-bg" : "border-nav-muted bg-nav-inset"
               }`}
             >
               {done[i] && <Check className="h-3 w-3" />}
@@ -632,9 +564,9 @@ function Checklist({ steps }: { steps: NextStep[] }) {
 export function ResultsSkeleton() {
   const t = useT();
   return (
-    <div role="status" className="flex-1 bg-nav-bg py-10 md:py-12">
+    <div role="status" className={page}>
       <span className="sr-only">{t.results.calculating}</span>
-      <div className="mx-auto w-full max-w-[1600px] px-6 md:px-10 lg:px-16">
+      <div className={container}>
         <div className="space-y-4">
           <div className="h-4 w-32 rounded bg-nav-line motion-safe:animate-pulse" />
           <div className="h-9 w-1/2 rounded bg-nav-line motion-safe:animate-pulse" />
@@ -658,14 +590,14 @@ export function ResultsNotice(props: { kind: "empty" } | { kind: "incomplete"; m
         action: t.results.continueAssessment,
       };
   return (
-    <div className="flex-1 bg-nav-bg py-10 text-nav-text md:py-16 [&_:focus-visible]:outline-nav-accent!">
-      <div className="mx-auto w-full max-w-[1600px] px-6 md:px-10 lg:px-16">
+    <div className={page}>
+      <div className={container}>
         <div className="max-w-3xl">
-          <p className="text-sm font-medium uppercase tracking-wider text-nav-accent">{t.results.eyebrow}</p>
-          <h1 className="mt-3 font-display text-[32px] font-bold leading-tight md:text-5xl">{title}</h1>
-          {empty && <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-nav-muted">{t.results.noResultLead}</p>}
+          <p className={eyebrow}>{t.results.eyebrow}</p>
+          <h1 className={`${titleClass} mt-3`}>{title}</h1>
+          {empty && <p className={`${leadClass} mt-4`}>{t.results.noResultLead}</p>}
           <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-nav-text">{body}</p>
-          <Link href={href} className={`${goldButton} mt-6`}>
+          <Link href={href} className={`${primaryButton} mt-6`}>
             {action}
           </Link>
 
@@ -677,7 +609,7 @@ export function ResultsNotice(props: { kind: "empty" } | { kind: "incomplete"; m
               <ol className="mt-5 grid gap-5 sm:grid-cols-3">
                 {t.guide.steps.map((s, i) => (
                   <li key={s.title} className="flex gap-3">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#30291E] text-sm font-semibold text-nav-accent">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-soft text-sm font-semibold text-nav-accent">
                       {i + 1}
                     </span>
                     <span>
