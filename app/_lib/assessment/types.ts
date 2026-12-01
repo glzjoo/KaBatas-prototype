@@ -4,14 +4,14 @@ export type Lang = "fil" | "en" | "hil";
 export type LocalizedText = Record<Lang, string>;
 export type Answers = Record<string, string>;
 
-type Choice = { value: string; label: string; hint?: string };
+type Choice = { value: string; label: LocalizedText; hint?: LocalizedText };
 
 export type Question = {
   id: string;
-  title: string;
-  help: string;
-  why: string;
-  summaryLabel: string;
+  title: LocalizedText;
+  help: LocalizedText;
+  why: LocalizedText;
+  summaryLabel: LocalizedText;
   choices: Choice[];
   when?: (a: Answers) => boolean;
 };
@@ -71,7 +71,7 @@ export type Result = {
   table?: { label: string; penaltyName: string; min: Duration; max: Duration }[];
   statusNote?: string;
   explain: LocalizedText;
-  answersUsed: { question: string; answer: string }[];
+  answersUsed: { question: LocalizedText; answer: LocalizedText }[];
   conditions: string[];
   legalBasis: { law: string; article: string; amendment?: string; sources: Source[] };
   nextSteps: NextStep[];

@@ -126,7 +126,7 @@ describe("Art. 315 brackets (RA 10951, Sec. 85)", () => {
 
   it("asks for exactly these amounts, then above the top bracket, then unknown", () => {
     const top = rows()[rows().length - 1];
-    expect(amountQuestion.choices.map((c) => c.label)).toEqual([
+    expect(amountQuestion.choices.map((c) => c.label.fil)).toEqual([
       ...rows().map((r) => r.label),
       `Higit ${upperBound(top.label)}`,
       "Hindi ko alam",

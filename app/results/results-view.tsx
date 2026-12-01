@@ -92,7 +92,7 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
               <div>
                 <SubHeading>{t.results.youSaid}</SubHeading>
                 <ScenarioQuote />
-                <AnswerList answers={r.answersUsed} />
+                <AnswerList answers={r.answersUsed} lang={siteLang} />
               </div>
               <div>
                 <SubHeading>{t.results.ourReading}</SubHeading>
@@ -304,13 +304,13 @@ function UncertaintyPanel({ u }: { u: Result["uncertainty"] }) {
   );
 }
 
-function AnswerList({ answers }: { answers: Result["answersUsed"] }) {
+function AnswerList({ answers, lang }: { answers: Result["answersUsed"]; lang: Lang }) {
   return (
     <dl className="mt-3 divide-y divide-nav-line border-y border-nav-line text-[15px]">
       {answers.map((a) => (
-        <div key={a.question} className="grid gap-1 py-3">
-          <dt className="text-sm text-nav-muted">{a.question}</dt>
-          <dd className="font-medium text-nav-text">{a.answer}</dd>
+        <div key={a.question.fil} className="grid gap-1 py-3">
+          <dt className="text-sm text-nav-muted">{a.question[lang]}</dt>
+          <dd className="font-medium text-nav-text">{a.answer[lang]}</dd>
         </div>
       ))}
     </dl>

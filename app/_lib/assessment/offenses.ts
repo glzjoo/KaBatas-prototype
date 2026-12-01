@@ -1,4 +1,4 @@
-import type { Answers, Bracket, Lang, Offense, OffenseId, Question, Source } from "./types";
+import type { Answers, Bracket, Lang, LocalizedText, Offense, OffenseId, Question, Source } from "./types";
 
 // Not yet reviewed by counsel. Brackets from RA 10951 (Secs. 81, 85); durations from Arts. 27 and 76 RPC.
 
@@ -114,16 +114,65 @@ export const assistance = {
   },
 };
 
+// Bracket labels and penalty names are written once, in Filipino. Other languages swap only the
+// Filipino connecting words; amounts, penalty terms and periods are never retyped. The swaps are
+// drafts, not yet reviewed by a native Hiligaynon speaker.
+const bracketWords: Record<Exclude<Lang, "fil">, [RegExp, string][]> = {
+  en: [
+    [/\bbuong saklaw\b/g, "full range"],
+    [/\bpababa\b/g, "or less"],
+    [/\bhanggang\b/g, "to"],
+    [/\bat\b/g, "and"],
+  ],
+  hil: [
+    [/\bbuong saklaw\b/g, "bug-os nga sakop"],
+    [/\bpababa\b/g, "pakubos"],
+    [/\bhanggang\b/g, "tubtob sa"],
+    [/\bat\b/g, "kag"],
+  ],
+};
+
+export function localizeBracketText(text: string, lang: Lang): string {
+  if (lang === "fil") return text;
+  return bracketWords[lang].reduce((out, [from, to]) => out.replace(from, to), text);
+}
+
+// Question text: Filipino is the original; English and Hiligaynon are drafts, not yet reviewed by
+// a native Hiligaynon speaker. Every number, peso amount and citation must match the Filipino
+// (checked in tests/question-text.test.ts).
+const bracketChoice = (b: Bracket) => ({
+  value: b.value,
+  label: { fil: b.label, en: localizeBracketText(b.label, "en"), hil: localizeBracketText(b.label, "hil") },
+});
+const yes: LocalizedText = { fil: "Oo", en: "Yes", hil: "Huo" };
+const no: LocalizedText = { fil: "Hindi", en: "No", hil: "Indi" };
+const notSure: LocalizedText = { fil: "Hindi sigurado", en: "Not sure", hil: "Indi sigurado" };
+const dontKnow: LocalizedText = { fil: "Hindi ko alam", en: "I don't know", hil: "Wala ako kahibalo" };
+const notYet: LocalizedText = { fil: "Hindi pa", en: "Not yet", hil: "Wala pa" };
+const pickClosest: LocalizedText = { fil: "Piliin ang pinakamalapit.", en: "Pick the closest.", hil: "Pilia ang pinakamalapit." };
+
 const sameCity: Question = {
   id: "sameCity",
-  title: "Nakatira ba kayo sa iisang lungsod o bayan?",
-  help: "Ikaw at ang taong tinutukoy mo.",
-  why: "Para sa magagaang kaso (hanggang 1 taong pagkakakulong o ₱5,000 na multa), kailangang dumaan muna sa barangay kung pareho kayong nakatira sa iisang lungsod o bayan (RA 7160, Sec. 408).",
-  summaryLabel: "Iisang lungsod",
+  title: {
+    fil: "Nakatira ba kayo sa iisang lungsod o bayan?",
+    en: "Do you live in the same city or municipality?",
+    hil: "Nagaestar bala kamo sa isa lang ka siyudad ukon banwa?",
+  },
+  help: {
+    fil: "Ikaw at ang taong tinutukoy mo.",
+    en: "You and the person you're talking about.",
+    hil: "Ikaw kag ang tawo nga imo ginapatungdan.",
+  },
+  why: {
+    fil: "Para sa magagaang kaso (hanggang 1 taong pagkakakulong o ₱5,000 na multa), kailangang dumaan muna sa barangay kung pareho kayong nakatira sa iisang lungsod o bayan (RA 7160, Sec. 408).",
+    en: "For light cases (up to 1 year in prison or a ₱5,000 fine), you must first go through the barangay if you both live in the same city or municipality (RA 7160, Sec. 408).",
+    hil: "Para sa magagaan nga kaso (tubtob 1 ka tuig nga pagkapriso ukon ₱5,000 nga multa), kinahanglan mag-agi anay sa barangay kon pareho kamo nga nagaestar sa isa lang ka siyudad ukon banwa (RA 7160, Sec. 408).",
+  },
+  summaryLabel: { fil: "Iisang lungsod", en: "Same city", hil: "Pareho nga siyudad" },
   choices: [
-    { value: "yes", label: "Oo" },
-    { value: "no", label: "Hindi" },
-    { value: "unknown", label: "Hindi ko alam" },
+    { value: "yes", label: yes },
+    { value: "no", label: no },
+    { value: "unknown", label: dontKnow },
   ],
 };
 
@@ -228,157 +277,472 @@ const theft: Offense = {
   questions: [
     {
       id: "owner",
-      title: "Kanino ang gamit na nakuha?",
-      help: "Kahit hindi sa iyo, basta hindi sa kumuha.",
-      why: "Pagnanakaw lang kung pag-aari ng iba ang gamit (Art. 308). Kung naniniwala ang kumuha na kanya ito, maaaring walang layuning magnakaw (Pit-og v. People, 1990).",
-      summaryLabel: "May-ari",
+      title: {
+        fil: "Kanino ang gamit na nakuha?",
+        en: "Who owns the item that was taken?",
+        hil: "Kay sin-o ang butang nga nakuha?",
+      },
+      help: {
+        fil: "Kahit hindi sa iyo, basta hindi sa kumuha.",
+        en: "It doesn't have to be yours, as long as it isn't the taker's.",
+        hil: "Bisan indi imo, basta indi sa nagkuha.",
+      },
+      why: {
+        fil: "Pagnanakaw lang kung pag-aari ng iba ang gamit (Art. 308). Kung naniniwala ang kumuha na kanya ito, maaaring walang layuning magnakaw (Pit-og v. People, 1990).",
+        en: "It is theft only if the item belongs to someone else (Art. 308). If the taker believed it was theirs, there may be no intent to steal (Pit-og v. People, 1990).",
+        hil: "Pagpanakaw lang kon iya sang iban ang butang (Art. 308). Kon nagapati ang nagkuha nga iya ini, mahimo nga wala sing tuyo nga magpanakaw (Pit-og v. People, 1990).",
+      },
+      summaryLabel: { fil: "May-ari", en: "Owner", hil: "Tag-iya" },
       choices: [
-        { value: "mine", label: "Akin o ng pamilya ko" },
-        { value: "held", label: "Sa iba, pero nasa pangangalaga ko", hint: "hal. gamit ng amo, hiniram ko, o ipinatago sa akin" },
-        { value: "shared", label: "Hati kami ng kumuha, o may hinahabol siyang karapatan dito", hint: "hal. pinagsasaluhan, mana, o pinagtatalunan" },
-        { value: "unsure", label: "Hindi sigurado" },
+        { value: "mine", label: { fil: "Akin o ng pamilya ko", en: "Mine or my family's", hil: "Akon ukon sang akon pamilya" } },
+        {
+          value: "held",
+          label: {
+            fil: "Sa iba, pero nasa pangangalaga ko",
+            en: "Someone else's, but in my care",
+            hil: "Sa iban, pero ara sa akon pag-atipan",
+          },
+          hint: {
+            fil: "hal. gamit ng amo, hiniram ko, o ipinatago sa akin",
+            en: "e.g. my employer's things, something I borrowed, or something left with me",
+            hil: "pananglitan, gamit sang amo, akon ginhulam, ukon ginpatago sa akon",
+          },
+        },
+        {
+          value: "shared",
+          label: {
+            fil: "Hati kami ng kumuha, o may hinahabol siyang karapatan dito",
+            en: "I share it with the taker, or they claim a right to it",
+            hil: "Tunga kami sang nagkuha, ukon may ginapangayo sia nga kinamatarong diri",
+          },
+          hint: {
+            fil: "hal. pinagsasaluhan, mana, o pinagtatalunan",
+            en: "e.g. jointly owned, an inheritance, or disputed",
+            hil: "pananglitan, ginapaambitan, panublion, ukon ginaaway",
+          },
+        },
+        { value: "unsure", label: notSure },
       ],
     },
     {
       id: "consent",
-      title: "Pumayag ka ba (o ang may-ari) na kunin o hawakan nila ito?",
-      help: "Isipin kung paano napunta sa kanila ang gamit.",
-      why: "Walang pagnanakaw kung may pahintulot. Kung ikaw mismo ang nagbigay o nagpahiram, maaaring estafa o sibil na usapin ito, hindi pagnanakaw.",
-      summaryLabel: "Pahintulot",
+      title: {
+        fil: "Pumayag ka ba (o ang may-ari) na kunin o hawakan nila ito?",
+        en: "Did you (or the owner) agree to let them take or hold it?",
+        hil: "Nagtugot ka bala (ukon ang tag-iya) nga kuhaon ukon kuptan nila ini?",
+      },
+      help: {
+        fil: "Isipin kung paano napunta sa kanila ang gamit.",
+        en: "Think about how the item ended up with them.",
+        hil: "Hunahunaa kon paano nag-abot sa ila ang butang.",
+      },
+      why: {
+        fil: "Walang pagnanakaw kung may pahintulot. Kung ikaw mismo ang nagbigay o nagpahiram, maaaring estafa o sibil na usapin ito, hindi pagnanakaw.",
+        en: "There is no theft if there was consent. If you gave or lent it yourself, it may be estafa or a civil matter, not theft.",
+        hil: "Wala sing pagpanakaw kon may pahanugot. Kon ikaw mismo ang naghatag ukon nagpahulam, mahimo nga estafa ini ukon sibil nga kaso, indi pagpanakaw.",
+      },
+      summaryLabel: { fil: "Pahintulot", en: "Consent", hil: "Pahanugot" },
       choices: [
-        { value: "no", label: "Hindi, kinuha nang walang pahintulot" },
-        { value: "entrusted", label: "Ibinigay, ipinahawak, o ipinahiram ko, pero hindi na ibinalik" },
-        { value: "unsure", label: "Hindi sigurado" },
+        {
+          value: "no",
+          label: {
+            fil: "Hindi, kinuha nang walang pahintulot",
+            en: "No, it was taken without consent",
+            hil: "Indi, ginkuha nga wala sing pahanugot",
+          },
+        },
+        {
+          value: "entrusted",
+          label: {
+            fil: "Ibinigay, ipinahawak, o ipinahiram ko, pero hindi na ibinalik",
+            en: "I gave it, handed it over, or lent it, but it wasn't returned",
+            hil: "Ginhatag, ginpakupot, ukon ginpahulam ko, pero wala na ginbalik",
+          },
+        },
+        { value: "unsure", label: notSure },
       ],
     },
     {
       id: "possession",
-      title: "Para saan ito ipinagkatiwala sa kanila?",
-      help: "Piliin ang pinakamalapit.",
-      why: "Kung para hawakan o bantayan lang para sa iyo (hal. kahera), pagnanakaw ang hindi pagbabalik nito. Kung binigyan sila ng karapatang pangasiwaan ito, maaaring estafa (Chua-Burce v. CA, 2000; Reside v. People, 2020).",
-      summaryLabel: "Pagkakatiwala",
+      title: {
+        fil: "Para saan ito ipinagkatiwala sa kanila?",
+        en: "What was it entrusted to them for?",
+        hil: "Para sa ano ini ginsalig sa ila?",
+      },
+      help: pickClosest,
+      why: {
+        fil: "Kung para hawakan o bantayan lang para sa iyo (hal. kahera), pagnanakaw ang hindi pagbabalik nito. Kung binigyan sila ng karapatang pangasiwaan ito, maaaring estafa (Chua-Burce v. CA, 2000; Reside v. People, 2020).",
+        en: "If it was only to hold or guard for you (e.g. a cashier), not returning it is theft. If they were given the right to manage it, it may be estafa (Chua-Burce v. CA, 2000; Reside v. People, 2020).",
+        hil: "Kon para kuptan ukon bantayan lang para sa imo (pananglitan, kahera), pagpanakaw ang indi pagbalik sini. Kon ginhatagan sila sang kinamatarong nga dumalahan ini, mahimo nga estafa (Chua-Burce v. CA, 2000; Reside v. People, 2020).",
+      },
+      summaryLabel: { fil: "Pagkakatiwala", en: "Entrusted for", hil: "Pagsalig" },
       when: (a) => a.consent === "entrusted",
       choices: [
-        { value: "material", label: "Para hawakan o bantayan lang para sa akin", hint: "hal. kahera, kasambahay, tagabantay ng tindahan" },
-        { value: "juridical", label: "Para ibenta, ipambayad, o pangasiwaan nila", hint: "May obligasyon silang ibigay ang pera o ibalik ang gamit" },
-        { value: "loan", label: "Hiniram o inutang nila" },
-        { value: "unsure", label: "Hindi sigurado" },
+        {
+          value: "material",
+          label: {
+            fil: "Para hawakan o bantayan lang para sa akin",
+            en: "Only to hold or guard for me",
+            hil: "Para kuptan ukon bantayan lang para sa akon",
+          },
+          hint: {
+            fil: "hal. kahera, kasambahay, tagabantay ng tindahan",
+            en: "e.g. a cashier, house helper, store keeper",
+            hil: "pananglitan, kahera, kasambahay, bantay sang tindahan",
+          },
+        },
+        {
+          value: "juridical",
+          label: {
+            fil: "Para ibenta, ipambayad, o pangasiwaan nila",
+            en: "For them to sell, pay with, or manage",
+            hil: "Para ibaligya, ibayad, ukon dumalahan nila",
+          },
+          hint: {
+            fil: "May obligasyon silang ibigay ang pera o ibalik ang gamit",
+            en: "They have a duty to hand over the money or return the item",
+            hil: "May obligasyon sila nga ihatag ang kuwarta ukon ibalik ang butang",
+          },
+        },
+        {
+          value: "loan",
+          label: { fil: "Hiniram o inutang nila", en: "They borrowed it or took it as a loan", hil: "Ginhulam ukon gin-utang nila" },
+        },
+        { value: "unsure", label: notSure },
       ],
     },
     {
       id: "manner",
-      title: "Paano nakuha ang gamit?",
-      help: "Piliin ang pinakamalapit sa nangyari.",
-      why: "Kapag may dahas o pananakot sa tao, Robbery na ito (Art. 293), hindi pagnanakaw. Kasama rin sa pagnanakaw ang pagtatago ng napulot na gamit sa halip na ibalik (Art. 308, ikalawang talata, blg. 1).",
-      summaryLabel: "Paraan",
+      title: { fil: "Paano nakuha ang gamit?", en: "How was the item taken?", hil: "Paano nakuha ang butang?" },
+      help: {
+        fil: "Piliin ang pinakamalapit sa nangyari.",
+        en: "Pick what's closest to what happened.",
+        hil: "Pilia ang pinakamalapit sa natabo.",
+      },
+      why: {
+        fil: "Kapag may dahas o pananakot sa tao, Robbery na ito (Art. 293), hindi pagnanakaw. Kasama rin sa pagnanakaw ang pagtatago ng napulot na gamit sa halip na ibalik (Art. 308, ikalawang talata, blg. 1).",
+        en: "If there was violence or intimidation against a person, it is Robbery (Art. 293), not theft. Keeping a found item instead of returning it is also theft (Art. 308, second paragraph, no. 1).",
+        hil: "Kon may kusog ukon pagpahadlok sa tawo, Robbery na ini (Art. 293), indi pagpanakaw. Pagpanakaw man ang pagtago sang napulot nga butang imbes nga ibalik (Art. 308, ikaduha nga talata, num. 1).",
+      },
+      summaryLabel: { fil: "Paraan", en: "How", hil: "Paagi" },
       when: (a) => !theftEndsAtConsent(a) && !theftHeldForOwner(a),
       choices: [
-        { value: "stealth", label: "Kinuha nang palihim o habang wala ako" },
-        { value: "found", label: "Napulot ang nawala kong gamit at hindi isinauli" },
-        { value: "force", label: "May sinira o pinuwersa", hint: "hal. pinto, bintana, kandado, kabinet" },
-        { value: "violence", label: "May dahas o pananakot sa tao" },
-        { value: "unsure", label: "Hindi ko alam kung paano" },
+        {
+          value: "stealth",
+          label: {
+            fil: "Kinuha nang palihim o habang wala ako",
+            en: "Taken secretly or while I was away",
+            hil: "Ginkuha nga sekreto ukon samtang wala ako",
+          },
+        },
+        {
+          value: "found",
+          label: {
+            fil: "Napulot ang nawala kong gamit at hindi isinauli",
+            en: "Someone found my lost item and didn't return it",
+            hil: "Napulot ang nadula ko nga butang kag wala ginbalik",
+          },
+        },
+        {
+          value: "force",
+          label: { fil: "May sinira o pinuwersa", en: "Something was broken or forced", hil: "May gin-guba ukon ginpuwersa" },
+          hint: {
+            fil: "hal. pinto, bintana, kandado, kabinet",
+            en: "e.g. a door, window, lock, cabinet",
+            hil: "pananglitan, puertahan, bintana, kandado, kabinet",
+          },
+        },
+        {
+          value: "violence",
+          label: {
+            fil: "May dahas o pananakot sa tao",
+            en: "Violence or threats against a person",
+            hil: "May kusog ukon pagpahadlok sa tawo",
+          },
+        },
+        {
+          value: "unsure",
+          label: { fil: "Hindi ko alam kung paano", en: "I don't know how", hil: "Wala ako kahibalo kon paano" },
+        },
       ],
     },
     {
       id: "forcePlace",
-      title: "Saan ginamit ang pagsira o pagpuwersa?",
-      help: "Mahalaga kung pumasok sila sa bahay o gusali.",
-      why: "Robbery lang ang pagsira kung ginamit ito para makapasok sa bahay o gusali, o para buksan ang nakakandadong lalagyan sa loob nito (Art. 299 at 302). Kung hindi sila pumasok, pagnanakaw pa rin ito (People v. Jaranilla, 1974).",
-      summaryLabel: "Saan ang pagsira",
+      title: {
+        fil: "Saan ginamit ang pagsira o pagpuwersa?",
+        en: "Where was the breaking or forcing done?",
+        hil: "Diin gingamit ang pagguba ukon pagpuwersa?",
+      },
+      help: {
+        fil: "Mahalaga kung pumasok sila sa bahay o gusali.",
+        en: "It matters whether they went into a house or building.",
+        hil: "Importante kon nagsulod sila sa balay ukon bilding.",
+      },
+      why: {
+        fil: "Robbery lang ang pagsira kung ginamit ito para makapasok sa bahay o gusali, o para buksan ang nakakandadong lalagyan sa loob nito (Art. 299 at 302). Kung hindi sila pumasok, pagnanakaw pa rin ito (People v. Jaranilla, 1974).",
+        en: "Breaking is Robbery only if it was used to get into a house or building, or to open a locked container inside one (Art. 299 and 302). If they didn't go in, it is still theft (People v. Jaranilla, 1974).",
+        hil: "Robbery lang ang pagguba kon gingamit ini agod makasulod sa balay ukon bilding, ukon agod buksan ang nakakandado nga sudlanan sa sulod sini (Art. 299 kag 302). Kon wala sila nagsulod, pagpanakaw gihapon ini (People v. Jaranilla, 1974).",
+      },
+      summaryLabel: { fil: "Saan ang pagsira", en: "Where forced", hil: "Diin ang pagguba" },
       when: (a) => a.manner === "force" && !theftEndsAtConsent(a) && !theftHeldForOwner(a),
       choices: [
-        { value: "entry", label: "Para makapasok sa bahay, gusali, o tindahan", hint: "hal. sinira ang pinto o bintana, dumaan sa hindi pintuan, o gumamit ng pekeng susi" },
-        { value: "inside", label: "Sa loob ng bahay o gusali", hint: "Binuksan o tinangay ang nakakandadong kabinet, kahon, o lalagyan" },
-        { value: "outside", label: "Sa labas, nang hindi pumapasok", hint: "hal. kadena ng bisikleta, bintana ng sasakyan, kulungan ng hayop" },
-        { value: "unsure", label: "Hindi sigurado" },
+        {
+          value: "entry",
+          label: {
+            fil: "Para makapasok sa bahay, gusali, o tindahan",
+            en: "To get into a house, building, or store",
+            hil: "Agod makasulod sa balay, bilding, ukon tindahan",
+          },
+          hint: {
+            fil: "hal. sinira ang pinto o bintana, dumaan sa hindi pintuan, o gumamit ng pekeng susi",
+            en: "e.g. broke a door or window, came in through something other than a door, or used a fake key",
+            hil: "pananglitan, gin-guba ang puertahan ukon bintana, nag-agi sa indi puertahan, ukon naggamit sang peke nga yabi",
+          },
+        },
+        {
+          value: "inside",
+          label: { fil: "Sa loob ng bahay o gusali", en: "Inside the house or building", hil: "Sa sulod sang balay ukon bilding" },
+          hint: {
+            fil: "Binuksan o tinangay ang nakakandadong kabinet, kahon, o lalagyan",
+            en: "Opened or carried off a locked cabinet, box, or container",
+            hil: "Ginbuksan ukon gindala ang nakakandado nga kabinet, kahon, ukon sudlanan",
+          },
+        },
+        {
+          value: "outside",
+          label: { fil: "Sa labas, nang hindi pumapasok", en: "Outside, without going in", hil: "Sa gwa, nga wala nagsulod" },
+          hint: {
+            fil: "hal. kadena ng bisikleta, bintana ng sasakyan, kulungan ng hayop",
+            en: "e.g. a bike chain, car window, animal pen",
+            hil: "pananglitan, kadena sang bisikleta, bintana sang salakyan, kulungan sang sapat",
+          },
+        },
+        { value: "unsure", label: notSure },
       ],
     },
     {
       id: "kind",
-      title: "Anong klase ang nakuha?",
-      help: "Kung marami, piliin ang may espesyal na kategorya kung mayroon.",
-      why: "Ang sasakyang de-motor ay sakop ng Anti-Carnapping Act (RA 10883) at ang malalaking hayop ng PD 533. Ang sulat o padala sa koreo, niyog mula sa taniman, at isda mula sa palaisdaan ay Qualified Theft (Art. 310).",
-      summaryLabel: "Uri ng gamit",
+      title: { fil: "Anong klase ang nakuha?", en: "What kind of thing was taken?", hil: "Ano nga klase ang nakuha?" },
+      help: {
+        fil: "Kung marami, piliin ang may espesyal na kategorya kung mayroon.",
+        en: "If there were several, pick the special category if there is one.",
+        hil: "Kon madamo, pilia ang may espesyal nga kategorya kon may ara.",
+      },
+      why: {
+        fil: "Ang sasakyang de-motor ay sakop ng Anti-Carnapping Act (RA 10883) at ang malalaking hayop ng PD 533. Ang sulat o padala sa koreo, niyog mula sa taniman, at isda mula sa palaisdaan ay Qualified Theft (Art. 310).",
+        en: "Motor vehicles fall under the Anti-Carnapping Act (RA 10883) and large livestock under PD 533. Mail, coconuts from a plantation, and fish from a fishpond are Qualified Theft (Art. 310).",
+        hil: "Ang salakyan nga de-motor sakop sang Anti-Carnapping Act (RA 10883) kag ang dalagku nga sapat sang PD 533. Ang sulat ukon padala sa koreo, lubi halin sa talamnan, kag isda halin sa palaisdaan Qualified Theft (Art. 310).",
+      },
+      summaryLabel: { fil: "Uri ng gamit", en: "Kind of item", hil: "Klase sang butang" },
       when: (a) => !theftEndsAtConsent(a) && !theftIsRobbery(a),
       choices: [
-        { value: "ordinary", label: "Pera o pangkaraniwang gamit", hint: "hal. cellphone, alahas, bisikleta, paninda" },
-        { value: "vehicle", label: "Sasakyang de-motor", hint: "Kotse, motorsiklo, tricycle" },
-        { value: "cattle", label: "Malaking hayop", hint: "Kalabaw, baka, kabayo" },
-        { value: "mail", label: "Sulat o padala sa koreo" },
-        { value: "coconut", label: "Niyog na kinuha sa loob ng taniman" },
-        { value: "fish", label: "Isda mula sa palaisdaan" },
+        {
+          value: "ordinary",
+          label: { fil: "Pera o pangkaraniwang gamit", en: "Money or ordinary things", hil: "Kuwarta ukon ordinaryo nga butang" },
+          hint: {
+            fil: "hal. cellphone, alahas, bisikleta, paninda",
+            en: "e.g. a phone, jewelry, bicycle, goods for sale",
+            hil: "pananglitan, cellphone, alahas, bisikleta, baligya",
+          },
+        },
+        {
+          value: "vehicle",
+          label: { fil: "Sasakyang de-motor", en: "Motor vehicle", hil: "Salakyan nga de-motor" },
+          hint: { fil: "Kotse, motorsiklo, tricycle", en: "Car, motorcycle, tricycle", hil: "Kotse, motorsiklo, tricycle" },
+        },
+        {
+          value: "cattle",
+          label: { fil: "Malaking hayop", en: "Large livestock", hil: "Dako nga sapat" },
+          hint: { fil: "Kalabaw, baka, kabayo", en: "Carabao, cow, horse", hil: "Karabaw, baka, kabayo" },
+        },
+        { value: "mail", label: { fil: "Sulat o padala sa koreo", en: "Mail or a parcel", hil: "Sulat ukon padala sa koreo" } },
+        {
+          value: "coconut",
+          label: {
+            fil: "Niyog na kinuha sa loob ng taniman",
+            en: "Coconuts taken from inside a plantation",
+            hil: "Lubi nga ginkuha sa sulod sang talamnan",
+          },
+        },
+        { value: "fish", label: { fil: "Isda mula sa palaisdaan", en: "Fish from a fishpond", hil: "Isda halin sa palaisdaan" } },
       ],
     },
     {
       id: "offender",
-      title: "Sino ang kumuha?",
-      help: "Kung hindi sigurado, piliin ang “Hindi ko kilala”.",
-      why: "Mas mabigat kung kasambahay ang kumuha (Art. 310). Sa ilang malalapit na kapamilya, walang kriminal na pananagutan, sibil lang (Art. 332).",
-      summaryLabel: "Kumuha",
+      title: { fil: "Sino ang kumuha?", en: "Who took it?", hil: "Sin-o ang nagkuha?" },
+      help: {
+        fil: "Kung hindi sigurado, piliin ang “Hindi ko kilala”.",
+        en: "If you're not sure, pick “I don't know them”.",
+        hil: "Kon indi sigurado, pilia ang “Wala ko sia kilala”.",
+      },
+      why: {
+        fil: "Mas mabigat kung kasambahay ang kumuha (Art. 310). Sa ilang malalapit na kapamilya, walang kriminal na pananagutan, sibil lang (Art. 332).",
+        en: "It is heavier if a house helper took it (Art. 310). For some close family members, there is no criminal liability, only civil (Art. 332).",
+        hil: "Mas mabug-at kon kasambahay ang nagkuha (Art. 310). Sa pila ka malapit nga kapamilya, wala sing kriminal nga salabton, sibil lang (Art. 332).",
+      },
+      summaryLabel: { fil: "Kumuha", en: "Taker", hil: "Nagkuha" },
       when: theftContinues,
       choices: [
-        { value: "stranger", label: "Hindi ko kilala" },
-        { value: "acquaintance", label: "Kakilala", hint: "Kapitbahay, kaibigan, o bisita" },
-        { value: "servant", label: "Kasambahay", hint: "Katulong, yaya, o iba pang naninilbihan sa bahay" },
-        { value: "employee", label: "Empleyado o katrabaho" },
-        { value: "entrusted", label: "Iba pang taong pinagkatiwalaan ko", hint: "hal. tagabantay, kasosyo, may hawak ng susi" },
-        { value: "familyDirect", label: "Asawa, magulang, lolo o lola, anak, apo, biyenan, o manugang" },
-        { value: "sibling", label: "Kapatid, bayaw, o hipag" },
-        { value: "relative", label: "Ibang kamag-anak", hint: "hal. pinsan, tito, tita, pamangkin" },
+        { value: "stranger", label: { fil: "Hindi ko kilala", en: "I don't know them", hil: "Wala ko sia kilala" } },
+        {
+          value: "acquaintance",
+          label: { fil: "Kakilala", en: "Someone I know", hil: "Kilala" },
+          hint: { fil: "Kapitbahay, kaibigan, o bisita", en: "Neighbor, friend, or visitor", hil: "Kaingod, abyan, ukon bisita" },
+        },
+        {
+          value: "servant",
+          label: { fil: "Kasambahay", en: "House helper", hil: "Kasambahay" },
+          hint: {
+            fil: "Katulong, yaya, o iba pang naninilbihan sa bahay",
+            en: "Maid, nanny, or other household worker",
+            hil: "Bulig, yaya, ukon iban pa nga nagaalagad sa balay",
+          },
+        },
+        {
+          value: "employee",
+          label: { fil: "Empleyado o katrabaho", en: "Employee or coworker", hil: "Empleyado ukon kaupod sa trabaho" },
+        },
+        {
+          value: "entrusted",
+          label: {
+            fil: "Iba pang taong pinagkatiwalaan ko",
+            en: "Someone else I trusted",
+            hil: "Iban pa nga tawo nga ginsaligan ko",
+          },
+          hint: {
+            fil: "hal. tagabantay, kasosyo, may hawak ng susi",
+            en: "e.g. a guard, business partner, someone with a key",
+            hil: "pananglitan, bantay, kasosyo, may kupot sang yabi",
+          },
+        },
+        {
+          value: "familyDirect",
+          label: {
+            fil: "Asawa, magulang, lolo o lola, anak, apo, biyenan, o manugang",
+            en: "Spouse, parent, grandparent, child, grandchild, parent-in-law, or son- or daughter-in-law",
+            hil: "Asawa, ginikanan, lolo ukon lola, anak, apo, ugangan, ukon umagad",
+          },
+        },
+        {
+          value: "sibling",
+          label: { fil: "Kapatid, bayaw, o hipag", en: "Brother, sister, or brother- or sister-in-law", hil: "Utod, bayaw, ukon hipag" },
+        },
+        {
+          value: "relative",
+          label: { fil: "Ibang kamag-anak", en: "Another relative", hil: "Iban nga paryente" },
+          hint: {
+            fil: "hal. pinsan, tito, tita, pamangkin",
+            en: "e.g. a cousin, uncle, aunt, niece or nephew",
+            hil: "pananglitan, pakaisa, tiyo, tiya, hinablos",
+          },
+        },
       ],
     },
     {
       id: "livingTogether",
-      title: "Magkasama ba kayong nakatira?",
-      help: "Sa iisang bahay noong nangyari ito.",
-      why: "Para sa kapatid, bayaw, at hipag, walang kriminal na pananagutan lang kung magkasama kayong nakatira (Art. 332, blg. 3).",
-      summaryLabel: "Magkasama sa bahay",
+      title: { fil: "Magkasama ba kayong nakatira?", en: "Do you live together?", hil: "Nagaestar bala kamo nga dungan?" },
+      help: {
+        fil: "Sa iisang bahay noong nangyari ito.",
+        en: "In the same house when this happened.",
+        hil: "Sa isa lang ka balay sang natabo ini.",
+      },
+      why: {
+        fil: "Para sa kapatid, bayaw, at hipag, walang kriminal na pananagutan lang kung magkasama kayong nakatira (Art. 332, blg. 3).",
+        en: "For a brother, sister, or in-law of that kind, there is no criminal liability only if you live together (Art. 332, no. 3).",
+        hil: "Para sa utod, bayaw, kag hipag, wala sing kriminal nga salabton lamang kon nagaestar kamo nga dungan (Art. 332, num. 3).",
+      },
+      summaryLabel: { fil: "Magkasama sa bahay", en: "Live together", hil: "Dungan sa balay" },
       when: (a) => theftContinues(a) && a.offender === "sibling",
       choices: [
-        { value: "yes", label: "Oo" },
-        { value: "no", label: "Hindi" },
-        { value: "unsure", label: "Hindi sigurado" },
+        { value: "yes", label: yes },
+        { value: "no", label: no },
+        { value: "unsure", label: notSure },
       ],
     },
     {
       id: "trustAccess",
-      title: "Dahil ba sa tiwala o trabaho nila kaya nila nahawakan ang gamit?",
-      help: "Halimbawa: sila ang may hawak ng pera, susi, o imbentaryo.",
-      why: "Hindi sapat na empleyado o pinagkatiwalaan lang sila. Para maging Qualified Theft dahil sa malubhang pang-aabuso ng tiwala, kailangang nahawakan o napuntahan nila ang gamit dahil sa mataas na tiwalang iyon (Viray v. People, 2013; Balicbalic v. People, 2023).",
-      summaryLabel: "Hawak dahil sa tiwala",
+      title: {
+        fil: "Dahil ba sa tiwala o trabaho nila kaya nila nahawakan ang gamit?",
+        en: "Did they get hold of the item because of trust or their job?",
+        hil: "Tungod bala sa pagsalig ukon trabaho nila kon ngaa nakuptan nila ang butang?",
+      },
+      help: {
+        fil: "Halimbawa: sila ang may hawak ng pera, susi, o imbentaryo.",
+        en: "For example: they handle the money, keys, or inventory.",
+        hil: "Pananglitan: sila ang may kupot sang kuwarta, yabi, ukon imbentaryo.",
+      },
+      why: {
+        fil: "Hindi sapat na empleyado o pinagkatiwalaan lang sila. Para maging Qualified Theft dahil sa malubhang pang-aabuso ng tiwala, kailangang nahawakan o napuntahan nila ang gamit dahil sa mataas na tiwalang iyon (Viray v. People, 2013; Balicbalic v. People, 2023).",
+        en: "Being an employee or someone trusted isn't enough. For Qualified Theft by grave abuse of confidence, they must have had hold of or access to the item because of that high degree of trust (Viray v. People, 2013; Balicbalic v. People, 2023).",
+        hil: "Indi bastante nga empleyado ukon ginsaligan lang sila. Agod mangin Qualified Theft tungod sa grabe nga pag-abuso sa pagsalig, kinahanglan nakuptan ukon naabot nila ang butang tungod sa amo nga mataas nga pagsalig (Viray v. People, 2013; Balicbalic v. People, 2023).",
+      },
+      summaryLabel: { fil: "Hawak dahil sa tiwala", en: "Held through trust", hil: "Kupot tungod sa pagsalig" },
       when: (a) =>
         theftContinues(a) && !theftHeldForOwner(a) && (a.offender === "employee" || a.offender === "entrusted"),
       choices: [
-        { value: "yes", label: "Oo, sila ang may hawak o access dahil sa tiwala o trabaho nila" },
-        { value: "no", label: "Hindi, kinuha nila ito kahit hindi nila hawak" },
-        { value: "unsure", label: "Hindi sigurado" },
+        {
+          value: "yes",
+          label: {
+            fil: "Oo, sila ang may hawak o access dahil sa tiwala o trabaho nila",
+            en: "Yes, they had hold of it or access to it because of trust or their job",
+            hil: "Huo, sila ang may kupot ukon access tungod sa pagsalig ukon trabaho nila",
+          },
+        },
+        {
+          value: "no",
+          label: {
+            fil: "Hindi, kinuha nila ito kahit hindi nila hawak",
+            en: "No, they took it even though it wasn't in their hands",
+            hil: "Indi, ginkuha nila ini bisan indi nila kupot",
+          },
+        },
+        { value: "unsure", label: notSure },
       ],
     },
     {
       id: "occasion",
-      title: "Nangyari ba ito habang may sakuna o kaguluhan?",
-      help: "Sunog, lindol, bagyo, pagsabog ng bulkan o ibang kalamidad, aksidente sa sasakyan, o kaguluhang sibil.",
-      why: "Qualified Theft (Art. 310) ang pagnanakaw sa gitna ng mga ganitong pangyayari, at mas mabigat ang parusa.",
-      summaryLabel: "Sa gitna ng sakuna",
+      title: {
+        fil: "Nangyari ba ito habang may sakuna o kaguluhan?",
+        en: "Did this happen during a disaster or unrest?",
+        hil: "Natabo bala ini samtang may kalamidad ukon kagamo?",
+      },
+      help: {
+        fil: "Sunog, lindol, bagyo, pagsabog ng bulkan o ibang kalamidad, aksidente sa sasakyan, o kaguluhang sibil.",
+        en: "A fire, earthquake, typhoon, volcanic eruption or other calamity, a vehicle accident, or civil unrest.",
+        hil: "Sunog, linog, bagyo, pagbuto sang bulkan ukon iban nga kalamidad, aksidente sa salakyan, ukon kagamo sibil.",
+      },
+      why: {
+        fil: "Qualified Theft (Art. 310) ang pagnanakaw sa gitna ng mga ganitong pangyayari, at mas mabigat ang parusa.",
+        en: "Theft in the middle of events like these is Qualified Theft (Art. 310), and the penalty is heavier.",
+        hil: "Qualified Theft (Art. 310) ang pagpanakaw sa tunga sang sini nga mga hitabo, kag mas mabug-at ang silot.",
+      },
+      summaryLabel: { fil: "Sa gitna ng sakuna", en: "During a disaster", hil: "Sa tunga sang kalamidad" },
       when: (a) => theftContinues(a) && !theftIsExempt(a),
       choices: [
-        { value: "no", label: "Hindi" },
-        { value: "yes", label: "Oo" },
-        { value: "unsure", label: "Hindi sigurado" },
+        { value: "no", label: no },
+        { value: "yes", label: yes },
+        { value: "unsure", label: notSure },
       ],
     },
     {
       id: "value",
-      title: "Magkano ang halaga ng nakuha?",
-      help: "Ang halaga noong nawala ito. Kung marami, pagsamahin.",
-      why: "Ang halaga ang nagtatakda ng parusa sa Art. 309, ayon sa mga halagang itinakda ng RA 10951. Kailangan itong mapatunayan sa korte; hindi sapat ang tantiya lang (Merida v. People, 2008).",
-      summaryLabel: "Halaga",
+      title: { fil: "Magkano ang halaga ng nakuha?", en: "How much was it worth?", hil: "Pila ang bili sang nakuha?" },
+      help: {
+        fil: "Ang halaga noong nawala ito. Kung marami, pagsamahin.",
+        en: "Its value when it was lost. If there were several, add them up.",
+        hil: "Ang bili sang nadula ini. Kon madamo, isuma tanan.",
+      },
+      why: {
+        fil: "Ang halaga ang nagtatakda ng parusa sa Art. 309, ayon sa mga halagang itinakda ng RA 10951. Kailangan itong mapatunayan sa korte; hindi sapat ang tantiya lang (Merida v. People, 2008).",
+        en: "The value sets the penalty under Art. 309, using the amounts in RA 10951. It has to be proven in court; an estimate alone isn't enough (Merida v. People, 2008).",
+        hil: "Ang bili ang nagatakda sang silot sa Art. 309, suno sa mga kantidad nga gintakda sang RA 10951. Kinahanglan ini mapamatud-an sa korte; indi bastante ang tantiya lang (Merida v. People, 2008).",
+      },
+      summaryLabel: { fil: "Halaga", en: "Value", hil: "Bili" },
       when: (a) => theftContinues(a) && !theftIsExempt(a),
       choices: [
-        ...theftBrackets.map((b) => ({ value: b.value, label: b.label })),
-        { value: "gt2.2m", label: "Higit ₱2,200,000" },
-        { value: "unknown", label: "Hindi ko alam" },
+        ...theftBrackets.map(bracketChoice),
+        { value: "gt2.2m", label: { fil: "Higit ₱2,200,000", en: "Over ₱2,200,000", hil: "Labaw sa ₱2,200,000" } },
+        { value: "unknown", label: dontKnow },
       ],
     },
     {
@@ -449,41 +813,112 @@ const estafa: Offense = {
   questions: [
     {
       id: "mode",
-      title: "Paano napunta sa kanya ang pera o gamit?",
-      help: "Ito ang pinakamahalagang tanong para sa ganitong kaso.",
-      why: "Hindi krimen ang simpleng hindi pagbabayad ng utang. Nagiging estafa ito kapag may panlilinlang, o inabuso ang tiwala sa perang ipinagkatiwala para sa tiyak na layunin.",
-      summaryLabel: "Paano naibigay",
+      title: {
+        fil: "Paano napunta sa kanya ang pera o gamit?",
+        en: "How did the money or item end up with them?",
+        hil: "Paano nag-abot sa iya ang kuwarta ukon butang?",
+      },
+      help: {
+        fil: "Ito ang pinakamahalagang tanong para sa ganitong kaso.",
+        en: "This is the most important question for this kind of case.",
+        hil: "Amo ini ang pinakaimportante nga pamangkot para sa sini nga klase sang kaso.",
+      },
+      why: {
+        fil: "Hindi krimen ang simpleng hindi pagbabayad ng utang. Nagiging estafa ito kapag may panlilinlang, o inabuso ang tiwala sa perang ipinagkatiwala para sa tiyak na layunin.",
+        en: "Simply not paying a debt is not a crime. It becomes estafa when there is deceit, or when trust is abused over money entrusted for a specific purpose.",
+        hil: "Indi krimen ang simple nga indi pagbayad sang utang. Nangin estafa ini kon may pagpangdaya, ukon gin-abuso ang pagsalig sa kuwarta nga ginsalig para sa tiyak nga katuyuan.",
+      },
+      summaryLabel: { fil: "Paano naibigay", en: "How it was given", hil: "Paano ginhatag" },
       choices: [
-        { value: "loan", label: "Pautang", hint: "Nangako siyang babayaran" },
-        { value: "trust", label: "Ipinagkatiwala para sa tiyak na layunin", hint: "hal. pambili, ipapadala, ibebenta para sa akin" },
-        { value: "deceit", label: "Nagbigay ako dahil sa kasinungalingan", hint: "hal. pekeng pangalan, negosyo, o ari-arian" },
-        { value: "check", label: "Nagbayad siya ng tsekeng tumalbog" },
+        {
+          value: "loan",
+          label: { fil: "Pautang", en: "A loan", hil: "Pautang" },
+          hint: { fil: "Nangako siyang babayaran", en: "They promised to pay it back", hil: "Nagpromisa sia nga bayaran" },
+        },
+        {
+          value: "trust",
+          label: {
+            fil: "Ipinagkatiwala para sa tiyak na layunin",
+            en: "Entrusted for a specific purpose",
+            hil: "Ginsalig para sa tiyak nga katuyuan",
+          },
+          hint: {
+            fil: "hal. pambili, ipapadala, ibebenta para sa akin",
+            en: "e.g. to buy, send, or sell something for me",
+            hil: "pananglitan, ipamakal, ipadala, ibaligya para sa akon",
+          },
+        },
+        {
+          value: "deceit",
+          label: {
+            fil: "Nagbigay ako dahil sa kasinungalingan",
+            en: "I gave it because of a lie",
+            hil: "Naghatag ako tungod sa kabutigan",
+          },
+          hint: {
+            fil: "hal. pekeng pangalan, negosyo, o ari-arian",
+            en: "e.g. a fake name, business, or property",
+            hil: "pananglitan, peke nga ngalan, negosyo, ukon propiedad",
+          },
+        },
+        {
+          value: "check",
+          label: {
+            fil: "Nagbayad siya ng tsekeng tumalbog",
+            en: "They paid with a check that bounced",
+            hil: "Nagbayad sia sang tseke nga nag-bounce",
+          },
+        },
       ],
     },
     {
       id: "amount",
-      title: "Magkano ang halagang sangkot?",
-      help: "Ang kabuuang halagang hindi naibalik.",
-      why: "Ang halaga ang nagtatakda ng saklaw ng parusa sa Art. 315, ayon sa mga halagang itinakda ng RA 10951.",
-      summaryLabel: "Halaga",
+      title: {
+        fil: "Magkano ang halagang sangkot?",
+        en: "How much money is involved?",
+        hil: "Pila ang kantidad nga nadalahig?",
+      },
+      help: {
+        fil: "Ang kabuuang halagang hindi naibalik.",
+        en: "The total amount that wasn't returned.",
+        hil: "Ang kabug-osan nga kantidad nga wala nabalik.",
+      },
+      why: {
+        fil: "Ang halaga ang nagtatakda ng saklaw ng parusa sa Art. 315, ayon sa mga halagang itinakda ng RA 10951.",
+        en: "The amount sets the penalty range under Art. 315, using the amounts in RA 10951.",
+        hil: "Ang kantidad ang nagatakda sang sakop sang silot sa Art. 315, suno sa mga kantidad nga gintakda sang RA 10951.",
+      },
+      summaryLabel: { fil: "Halaga", en: "Amount", hil: "Kantidad" },
       // Not asked for a bounced check (out of scope) or a loan (a civil matter whatever the amount).
       when: (a) => a.mode !== "check" && a.mode !== "loan",
       choices: [
-        ...estafaBrackets.map((b) => ({ value: b.value, label: b.label })),
-        { value: "gt4.4m", label: "Higit ₱4,400,000" },
-        { value: "unknown", label: "Hindi ko alam" },
+        ...estafaBrackets.map(bracketChoice),
+        { value: "gt4.4m", label: { fil: "Higit ₱4,400,000", en: "Over ₱4,400,000", hil: "Labaw sa ₱4,400,000" } },
+        { value: "unknown", label: dontKnow },
       ],
     },
     {
       id: "demand",
-      title: "Nasingil mo na ba siya?",
-      help: "Kasama ang text, chat, o sulat.",
-      why: "Hindi nito binabago ang saklaw ng parusa, pero ang paniningil — lalo na kung nakasulat — ay mahalagang ebidensya na hindi niya ibinalik ang pera o gamit.",
-      summaryLabel: "Paniningil",
+      title: { fil: "Nasingil mo na ba siya?", en: "Have you asked them to pay or return it?", hil: "Ginsingil mo na bala sia?" },
+      help: {
+        fil: "Kasama ang text, chat, o sulat.",
+        en: "A text, chat, or letter counts.",
+        hil: "Lakip ang text, chat, ukon sulat.",
+      },
+      why: {
+        fil: "Hindi nito binabago ang saklaw ng parusa, pero ang paniningil — lalo na kung nakasulat — ay mahalagang ebidensya na hindi niya ibinalik ang pera o gamit.",
+        en: "It doesn't change the penalty range, but a demand — especially in writing — is important evidence that they didn't return the money or item.",
+        hil: "Indi ini nagabag-o sang sakop sang silot, pero ang pagsingil — labi na kon nasulat — importante nga ebidensya nga wala niya ginbalik ang kuwarta ukon butang.",
+      },
+      summaryLabel: { fil: "Paniningil", en: "Demand", hil: "Pagsingil" },
       choices: [
-        { value: "written", label: "Oo, nakasulat", hint: "Text, chat, email, o sulat" },
-        { value: "verbal", label: "Oo, pasalita lang" },
-        { value: "none", label: "Hindi pa" },
+        {
+          value: "written",
+          label: { fil: "Oo, nakasulat", en: "Yes, in writing", hil: "Huo, nasulat" },
+          hint: { fil: "Text, chat, email, o sulat", en: "Text, chat, email, or letter", hil: "Text, chat, email, ukon sulat" },
+        },
+        { value: "verbal", label: { fil: "Oo, pasalita lang", en: "Yes, only by word of mouth", hil: "Huo, sa hambal lang" } },
+        { value: "none", label: notYet },
       ],
     },
     {
@@ -512,37 +947,65 @@ const noise: Offense = {
   questions: [
     {
       id: "frequency",
-      title: "Gaano kadalas ito nangyayari?",
-      help: "Piliin ang pinakamalapit.",
-      why: "Ang paulit-ulit na ingay ay mas madaling patunayan at idulog sa barangay.",
-      summaryLabel: "Dalas",
+      title: {
+        fil: "Gaano kadalas ito nangyayari?",
+        en: "How often does it happen?",
+        hil: "Daw ano ka sagad ini nagakatabo?",
+      },
+      help: pickClosest,
+      why: {
+        fil: "Ang paulit-ulit na ingay ay mas madaling patunayan at idulog sa barangay.",
+        en: "Repeated noise is easier to prove and to bring to the barangay.",
+        hil: "Ang gahod nga liwat-liwat mas mahapos pamatud-an kag idangop sa barangay.",
+      },
+      summaryLabel: { fil: "Dalas", en: "How often", hil: "Kasagad" },
       choices: [
-        { value: "once", label: "Isang beses lang" },
-        { value: "sometimes", label: "Paminsan-minsan" },
-        { value: "nightly", label: "Halos gabi-gabi" },
+        { value: "once", label: { fil: "Isang beses lang", en: "Just once", hil: "Isa lang ka beses" } },
+        { value: "sometimes", label: { fil: "Paminsan-minsan", en: "Now and then", hil: "Kon kaisa" } },
+        { value: "nightly", label: { fil: "Halos gabi-gabi", en: "Almost every night", hil: "Halos gab-i-gab-i" } },
       ],
     },
     {
       id: "time",
-      title: "Anong oras karaniwang nangyayari?",
-      help: "Kung iba-iba, piliin ang pinakamadalas.",
-      why: "Karaniwang may itinakdang oras ang mga ordinansa sa ingay, lalo na sa gabi.",
-      summaryLabel: "Oras",
+      title: {
+        fil: "Anong oras karaniwang nangyayari?",
+        en: "What time does it usually happen?",
+        hil: "Ano nga oras ini sagad nagakatabo?",
+      },
+      help: {
+        fil: "Kung iba-iba, piliin ang pinakamadalas.",
+        en: "If it varies, pick the most common.",
+        hil: "Kon lain-lain, pilia ang pinakasagad.",
+      },
+      why: {
+        fil: "Karaniwang may itinakdang oras ang mga ordinansa sa ingay, lalo na sa gabi.",
+        en: "Noise ordinances usually set specific hours, especially at night.",
+        hil: "Sagad may gintakda nga oras ang mga ordinansa sa gahod, labi na sa gab-i.",
+      },
+      summaryLabel: { fil: "Oras", en: "Time", hil: "Oras" },
       choices: [
-        { value: "day", label: "Sa araw" },
-        { value: "evening", label: "Gabi, bago maghatinggabi" },
-        { value: "late", label: "Lampas hatinggabi" },
+        { value: "day", label: { fil: "Sa araw", en: "During the day", hil: "Sa adlaw" } },
+        { value: "evening", label: { fil: "Gabi, bago maghatinggabi", en: "Evening, before midnight", hil: "Gab-i, antes magtungang-gab-i" } },
+        { value: "late", label: { fil: "Lampas hatinggabi", en: "After midnight", hil: "Lapas sa tungang-gab-i" } },
       ],
     },
     {
       id: "talked",
-      title: "Nakausap mo na ba sila tungkol dito?",
-      help: "Kahit pasalita lang.",
-      why: "Karaniwang itinatanong ito sa barangay, at nakatutulong sa mas mabilis na pag-aayos.",
-      summaryLabel: "Nakausap na",
+      title: {
+        fil: "Nakausap mo na ba sila tungkol dito?",
+        en: "Have you talked to them about it?",
+        hil: "Nahambalan mo na bala sila parte sini?",
+      },
+      help: { fil: "Kahit pasalita lang.", en: "Even just in person.", hil: "Bisan sa hambal lang." },
+      why: {
+        fil: "Karaniwang itinatanong ito sa barangay, at nakatutulong sa mas mabilis na pag-aayos.",
+        en: "The barangay usually asks about this, and it helps settle things faster.",
+        hil: "Sagad ini ginapamangkot sa barangay, kag nagabulig agod mas madasig ang pag-areglo.",
+      },
+      summaryLabel: { fil: "Nakausap na", en: "Talked already", hil: "Nahambalan na" },
       choices: [
-        { value: "no", label: "Hindi pa" },
-        { value: "yes", label: "Oo, pero walang nagbago" },
+        { value: "no", label: notYet },
+        { value: "yes", label: { fil: "Oo, pero walang nagbago", en: "Yes, but nothing changed", hil: "Huo, pero wala sing nagbag-o" } },
       ],
     },
     sameCity,
@@ -610,25 +1073,3 @@ export function splitPenaltyTerms(name: string): (string | { term: PenaltyTerm; 
     });
 }
 
-// Bracket labels and penalty names are written once, in Filipino. Other languages swap only the
-// Filipino connecting words; amounts, penalty terms and periods are never retyped. The swaps are
-// drafts, not yet reviewed by a native Hiligaynon speaker.
-const bracketWords: Record<Exclude<Lang, "fil">, [RegExp, string][]> = {
-  en: [
-    [/\bbuong saklaw\b/g, "full range"],
-    [/\bpababa\b/g, "or less"],
-    [/\bhanggang\b/g, "to"],
-    [/\bat\b/g, "and"],
-  ],
-  hil: [
-    [/\bbuong saklaw\b/g, "bug-os nga sakop"],
-    [/\bpababa\b/g, "pakubos"],
-    [/\bhanggang\b/g, "tubtob sa"],
-    [/\bat\b/g, "kag"],
-  ],
-};
-
-export function localizeBracketText(text: string, lang: Lang): string {
-  if (lang === "fil") return text;
-  return bracketWords[lang].reduce((out, [from, to]) => out.replace(from, to), text);
-}
