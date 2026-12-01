@@ -2,17 +2,15 @@
 
 import Link from "next/link";
 import { useT } from "./i18n";
-import { primaryButton, secondaryButton } from "./ui";
+import { container, page, PageHeader, primaryButton, secondaryButton } from "./ui";
 
 export function NotFoundView() {
   const t = useT();
   return (
-    <div className="flex flex-1 items-center justify-center px-page py-page">
-      <div className="max-w-md text-center">
-        <p className="font-mono text-[13px] text-subtle">404</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink">{t.notFound.title}</h1>
-        <p className="mt-2 text-[15px] text-muted">{t.notFound.body}</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
+    <div className={page}>
+      <div className={container}>
+        <PageHeader kicker="404" title={t.notFound.title} lead={t.notFound.body} />
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
           <Link href="/" className={primaryButton}>
             {t.notFound.backHome}
           </Link>

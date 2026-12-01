@@ -7,9 +7,8 @@ import { classify } from "./_lib/assessment/classify";
 import { clearAssessment, writeScenario } from "./_lib/assessment/storage";
 import type { OffenseId } from "./_lib/assessment/types";
 import { useT } from "./i18n";
-import { ArrowRight, Info, lawsHref, Phone, site, Speaker, Spinner, Wallet } from "./ui";
+import { ArrowRight, container, Info, lawsHref, Phone, site, Speaker, Spinner, Wallet } from "./ui";
 
-const container = "mx-auto w-full max-w-[1600px] px-6 md:px-10 lg:px-16";
 
 const isOffense = (v: unknown): v is OffenseId | null => v === null || v === "theft" || v === "estafa" || v === "noise";
 
@@ -62,7 +61,7 @@ export default function Home() {
       <div className={`py-10 ${container}`}>
         <ExampleCards />
 
-        <aside className="mt-8 flex gap-4 rounded-xl border border-[#51432C] bg-[#242017] p-5">
+        <aside className="mt-8 flex gap-4 rounded-xl border border-gold-line bg-gold-surface p-5">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-nav-accent" />
           <div>
             <p className="text-lg font-semibold text-nav-accent">{t.guide.reminder}</p>
@@ -151,7 +150,7 @@ function ScenarioForm() {
             placeholder={t.home.placeholder}
             className="block w-full resize-none scroll-mt-24 bg-transparent text-lg leading-relaxed text-nav-bg placeholder:text-[#666666] focus:outline-none"
           />
-          <p className="mt-2 text-[13px] text-nav-line">Revised Penal Code · {site.coverage.city}</p>
+          <p className="mt-2 text-sm text-nav-line">Revised Penal Code · {site.coverage.city}</p>
         </div>
         <button
           type="submit"
@@ -232,7 +231,7 @@ function ExampleCards() {
                 className="flex h-full w-full flex-col rounded-xl border border-nav-line bg-nav-hover p-5 text-left transition-colors duration-150 hover:border-nav-accent disabled:cursor-wait"
               >
                 <span className="flex items-center gap-4">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#30291E] text-nav-accent">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gold-soft text-nav-accent">
                     {pending === text ? <Spinner /> : <Icon className="h-5 w-5" />}
                   </span>
                   <span className="font-display text-xl font-bold text-nav-text">{label}</span>

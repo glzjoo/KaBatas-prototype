@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { passphraseMatches } from "./passphrase";
 import { ReviewForm } from "./review-form";
 import { reviewSheet, type SheetSection } from "./sheet";
+import { container, eyebrow, h2Class, page, titleClass } from "../ui";
 
 export const metadata: Metadata = {
   title: "Legal review — KaBatas",
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
  */
 export default function ReviewPage({ searchParams }: PageProps<"/review">) {
   return (
-    <Suspense fallback={<p className="mx-auto w-full max-w-[1600px] flex-1 px-6 py-10 text-sm text-nav-muted md:px-10 lg:px-16">Loading…</p>}>
+    <Suspense fallback={<p className={`${container} flex-1 py-10 text-sm text-nav-muted`}>Loading…</p>}>
       <Review searchParams={searchParams} />
     </Suspense>
   );
@@ -29,11 +30,11 @@ async function Review({ searchParams }: Pick<PageProps<"/review">, "searchParams
   const notesEnabled = Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
 
   return (
-    <div className="flex-1 bg-nav-bg py-10 text-nav-text md:py-12 [&_:focus-visible]:outline-nav-accent!">
-      <div className="mx-auto w-full max-w-[1600px] space-y-12 px-6 md:px-10 lg:px-16">
+    <div className={page}>
+      <div className={`${container} space-y-12`}>
         <header className="space-y-3">
-          <p className="text-sm font-medium uppercase tracking-wider text-nav-accent">KaBatas · legal review</p>
-          <h1 className="font-display text-[32px] font-bold leading-tight md:text-5xl">
+          <p className={eyebrow}>KaBatas · legal review</p>
+          <h1 className={titleClass}>
             Please check our penalty data against the law
           </h1>
           <p className="max-w-2xl text-[15px] leading-relaxed text-nav-muted md:text-base">
@@ -55,21 +56,21 @@ function Section({ section, k, notesEnabled }: { section: SheetSection; k: strin
   return (
     <section aria-labelledby={`${section.id}-title`} className="space-y-5 border-t border-nav-line pt-10">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={`${section.id}-title`} className="font-display text-2xl font-bold leading-tight">
+        <h2 id={`${section.id}-title`} className={h2Class}>
           {section.name.en} / {section.name.fil} <span className="font-mono text-sm font-normal text-nav-muted">{section.ref}</span>
         </h2>
-        <span className="rounded-full border border-[#51432C] bg-[#242017] px-3 py-1 text-xs font-medium text-nav-accent">Not yet reviewed by counsel</span>
+        <span className="rounded-full border border-gold-line bg-gold-surface px-3 py-1 text-xs font-medium text-nav-accent">Not yet reviewed by counsel</span>
       </div>
       <p className="max-w-2xl text-[15px] leading-relaxed text-nav-muted">{section.definition.en}</p>
 
       {section.status === "pending-data" ? (
-        <p className="rounded-xl border border-dashed border-[#777777] px-5 py-4 text-sm leading-relaxed text-nav-muted">
+        <p className="rounded-xl border border-dashed border-nav-line-strong px-5 py-4 text-sm leading-relaxed text-nav-muted">
           No penalty data yet: we don&apos;t have the verified text of this ordinance, so the app shows no fine or penalty.
         </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-nav-line bg-nav-hover">
-          <table className="w-full min-w-[40rem] text-left text-sm">
-            <thead className="bg-[#202020] text-xs uppercase tracking-wider text-nav-muted">
+          <table className="w-full min-w-[52rem] text-left text-sm">
+            <thead className="bg-nav-raised text-xs uppercase tracking-wider text-nav-muted">
               <tr className="border-b border-nav-line">
                 <th className="px-4 py-3 font-medium">Amount</th>
                 <th className="px-4 py-3 font-medium">Provision</th>
@@ -80,7 +81,7 @@ function Section({ section, k, notesEnabled }: { section: SheetSection; k: strin
             </thead>
             <tbody>
               {section.rows.map((r) => (
-                <tr key={r.value} className="border-b border-nav-line align-top transition-colors duration-150 last:border-0 hover:bg-[#202020]">
+                <tr key={r.value} className="border-b border-nav-line align-top transition-colors duration-150 last:border-0 hover:bg-nav-raised">
                   <td className="whitespace-nowrap px-4 py-3.5 font-medium text-nav-text">{r.label}</td>
                   <td className="whitespace-nowrap px-4 py-3.5 font-mono text-xs text-nav-accent">{r.clause}</td>
                   <td className="px-4 py-3.5 leading-relaxed text-nav-text">{r.penaltyName}</td>

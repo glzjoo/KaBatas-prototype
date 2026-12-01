@@ -1,17 +1,6 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #faf8f4;
-  --surface: #ffffff;
-
-  --ink: #16202f;
-  --muted: #4d5767;
-  --subtle: #606979;
-  --navy: #1b3358;
-  --navy-deep: #12243f;
-
-  --line: #e6e1d7;
-  --line-strong: #cfc7b8;
   --danger: #a1322b;
 
   --nav-bg: #0a0a0a;
@@ -20,6 +9,13 @@
   --nav-muted: #bdbdbd;
   --nav-accent: #d4af67;
   --nav-hover: #181818;
+  --nav-raised: #202020;
+  --nav-inset: #333333;
+  --nav-line-strong: #777777;
+  --gold-line: #51432c;
+  --gold-surface: #242017;
+  --gold-soft: #30291e;
+  --gold-selected: #27231c;
 }
 
 html[data-lang-pending] body {
@@ -27,15 +23,6 @@ html[data-lang-pending] body {
 }
 
 @theme inline {
-  --color-paper: var(--paper);
-  --color-surface: var(--surface);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-subtle: var(--subtle);
-  --color-navy: var(--navy);
-  --color-navy-deep: var(--navy-deep);
-  --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
   --color-danger: var(--danger);
   --color-nav-bg: var(--nav-bg);
   --color-nav-line: var(--nav-line);
@@ -43,6 +30,13 @@ html[data-lang-pending] body {
   --color-nav-muted: var(--nav-muted);
   --color-nav-accent: var(--nav-accent);
   --color-nav-hover: var(--nav-hover);
+  --color-nav-raised: var(--nav-raised);
+  --color-nav-inset: var(--nav-inset);
+  --color-nav-line-strong: var(--nav-line-strong);
+  --color-gold-line: var(--gold-line);
+  --color-gold-surface: var(--gold-surface);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-selected: var(--gold-selected);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
@@ -78,18 +72,14 @@ html {
 }
 
 body {
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--nav-bg);
+  color: var(--nav-text);
   font-family: var(--font-sans);
 }
 
 :focus-visible {
-  outline: 2px solid var(--navy);
+  outline: 2px solid var(--nav-accent);
   outline-offset: 2px;
-}
-
-.navbar :focus-visible {
-  outline-color: var(--nav-accent);
 }
 
 ::view-transition-group(.page-fade) {

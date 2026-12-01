@@ -8,7 +8,7 @@ import { toQuery } from "./_lib/assessment/params";
 import { clearAssessment, readDraft, readResult, subscribeAssessment } from "./_lib/assessment/storage";
 import { NavLogo } from "./components/BrandIntro";
 import { useT } from "./i18n";
-import { Close, lawsHref, Menu, site } from "./ui";
+import { Close, container, lawsHref, Menu, site } from "./ui";
 
 type NavItem = {
   id: string;
@@ -173,16 +173,14 @@ function Navbar() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const t = useT();
-  const pathname = usePathname();
-  const dark = pathname === "/" || ["/assessment", "/results", "/batas", "/gabay", "/settings", "/review"].some((p) => pathname.startsWith(p));
   return (
     <div className="flex min-h-dvh flex-col">
       <Navbar />
-      <main className={`relative flex flex-1 flex-col ${dark ? "bg-nav-bg" : "bg-paper"}`}>
+      <main className="relative flex flex-1 flex-col bg-nav-bg">
         <ViewTransition default="page-fade">{children}</ViewTransition>
 
-        <footer className={dark ? "mx-auto w-full max-w-[1600px] px-6 md:px-10 lg:px-16" : "px-page pb-6"}>
-          <p className={dark ? "border-t border-nav-line py-6 text-center text-xs text-nav-muted" : "text-center text-xs text-subtle"}>
+        <footer className={container}>
+          <p className="border-t border-nav-line py-6 text-center text-sm text-nav-muted">
             {t.site.footer}
           </p>
         </footer>

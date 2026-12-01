@@ -8,7 +8,7 @@ import { toQuery } from "../_lib/assessment/params";
 import { readDraft, readScenario, subscribeAssessment, writeDraft, type Draft } from "../_lib/assessment/storage";
 import type { Offense, OffenseId, Via } from "../_lib/assessment/types";
 import { useLanguage, useT } from "../i18n";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, Spinner } from "../ui";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, container, h2Class, page, PageHeader, primaryButton, secondaryButton, Spinner } from "../ui";
 
 type Mode = "loading" | "flow" | "pick" | "empty";
 
@@ -67,11 +67,11 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
     return (
       <Frame>
         <div className="mx-auto max-w-md py-10 text-center">
-          <h1 className="text-2xl font-semibold tracking-tight text-nav-text">{t.assessment.emptyTitle}</h1>
-          <p className="mt-2 text-[15px] leading-relaxed text-nav-muted">{t.assessment.emptyBody}</p>
+          <h1 className={h2Class}>{t.assessment.emptyTitle}</h1>
+          <p className="mt-3 text-base leading-relaxed text-nav-muted">{t.assessment.emptyBody}</p>
           <Link
             href="/"
-            className="mt-6 inline-flex h-10 items-center gap-2 rounded-xl bg-nav-accent px-4 text-sm font-medium text-nav-bg hover:opacity-90"
+            className={`${primaryButton} mt-6`}
           >
             {t.home.describe} <ArrowRight />
           </Link>
@@ -160,7 +160,7 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
 
       {step === 0 && scenario && (
         <div className="mt-6 flex justify-end">
-          <p className="max-w-[75%] rounded-lg bg-[#333333] px-4 py-3 text-[15px] leading-relaxed text-nav-text">
+          <p className="max-w-[75%] rounded-lg bg-nav-inset px-4 py-3 text-[15px] leading-relaxed text-nav-text">
             {scenario}
           </p>
         </div>
@@ -187,7 +187,7 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
               <label
                 key={c.value}
                 className={`flex w-full cursor-pointer items-start gap-3 rounded-lg border px-4 py-3.5 transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-nav-accent ${
-                  checked ? "border-nav-accent bg-[#27231C]" : "border-nav-line bg-[#202020] hover:border-[#777777]"
+                  checked ? "border-nav-accent bg-gold-selected" : "border-nav-line bg-nav-raised hover:border-nav-line-strong"
                 }`}
               >
                 <input
@@ -201,14 +201,14 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
                 <span
                   aria-hidden="true"
                   className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-150 ${
-                    checked ? "border-nav-accent bg-nav-accent text-nav-bg" : "border-[#777777]"
+                    checked ? "border-nav-accent bg-nav-accent text-nav-bg" : "border-nav-line-strong"
                   }`}
                 >
                   {checked && <Check className="h-3 w-3" />}
                 </span>
                 <span>
                   <span className="block text-[15px] font-medium text-nav-text">{c.label}</span>
-                  {c.hint && <span className="mt-1 block max-w-2xl text-[13px] leading-snug text-nav-muted">{c.hint}</span>}
+                  {c.hint && <span className="mt-1 block max-w-2xl text-sm leading-snug text-nav-muted">{c.hint}</span>}
                 </span>
               </label>
             );
@@ -221,7 +221,7 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
           {t.assessment.whyAsked}
           <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
         </summary>
-        <div className="mt-3 rounded-lg border border-nav-line bg-[#202020] px-4 py-3">
+        <div className="mt-3 rounded-lg border border-nav-line bg-nav-raised px-4 py-3">
           <p className="max-w-2xl text-sm leading-relaxed text-nav-muted">{q.why}</p>
         </div>
       </details>
@@ -231,19 +231,19 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
           type="button"
           onClick={() => goTo(step - 1)}
           disabled={step === 0 || submitting}
-          className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-nav-line bg-transparent px-5 py-3 text-sm font-medium text-nav-text transition-colors duration-150 enabled:hover:border-[#777777] disabled:cursor-not-allowed disabled:opacity-50"
+          className={`${secondaryButton} shrink-0 px-5`}
         >
           <ArrowLeft /> {t.assessment.back}
         </button>
         <div className="flex flex-1 items-center justify-end gap-3 sm:flex-none">
           {!selected && (
-            <span className="hidden text-[13px] text-nav-muted sm:inline">{t.assessment.pickToContinue}</span>
+            <span className="hidden text-sm text-nav-muted sm:inline">{t.assessment.pickToContinue}</span>
           )}
           <button
             type="button"
             onClick={next}
             disabled={!selected || submitting}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-nav-accent px-6 py-3 text-sm font-semibold text-nav-bg transition-opacity duration-150 enabled:hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+            className={`${primaryButton} flex-1 sm:flex-none`}
           >
             {submitting ? (
               <>
@@ -291,13 +291,11 @@ export function AssessmentSkeleton() {
 function Frame({ children, aside, subtitle }: { children: ReactNode; aside?: ReactNode; subtitle?: string }) {
   const t = useT();
   return (
-    <div className="flex-1 bg-nav-bg py-10 text-nav-text md:py-12">
-      <div className="mx-auto w-full max-w-[1600px] px-6 md:px-10 lg:px-16">
+    <div className={page}>
+      <div className={container}>
         {aside && (
           <div className="mb-8">
-            <p className="text-sm font-medium uppercase tracking-wider text-nav-accent">{t.nav.currentAssessment}</p>
-            <h1 className="mt-3 font-display text-[32px] font-bold leading-tight md:text-5xl">{t.guide.steps[1].title}.</h1>
-            {subtitle && <p className="mt-2 text-nav-muted">{subtitle}</p>}
+            <PageHeader kicker={t.nav.currentAssessment} title={`${t.guide.steps[1].title}.`} lead={subtitle} />
           </div>
         )}
         <div className={`grid grid-cols-1 items-start gap-6 ${aside ? "lg:grid-cols-[1fr_420px]" : ""}`}>
@@ -333,13 +331,13 @@ function Summary({
 
       {scenario && (
         <div>
-          <p className="text-[13px] text-nav-muted">{t.assessment.youDescribed}</p>
+          <p className="text-sm text-nav-muted">{t.assessment.youDescribed}</p>
           <p className="mt-1 line-clamp-4 leading-relaxed text-nav-text">{scenario}</p>
         </div>
       )}
 
       <div>
-        <p className="text-[13px] text-nav-muted">{t.assessment.possibleOffense}</p>
+        <p className="text-sm text-nav-muted">{t.assessment.possibleOffense}</p>
         <p className="mt-1 font-display text-2xl font-bold text-nav-text">{offense.name[lang]}</p>
         <p className="mt-1 text-sm font-medium text-nav-accent">
           {offense.ref} ·{" "}
@@ -347,13 +345,13 @@ function Summary({
             {t.assessment.change}
           </button>
         </p>
-        <p className="mt-2 text-[13px] text-nav-muted">
+        <p className="mt-2 text-sm text-nav-muted">
           {via === "keyword" ? t.assessment.viaKeyword : t.assessment.viaManual}
         </p>
       </div>
 
       <div>
-        <p className="text-[13px] text-nav-muted">{t.assessment.answers}</p>
+        <p className="text-sm text-nav-muted">{t.assessment.answers}</p>
         <ol className="mt-2 space-y-1">
           {items.map((it) => (
             <li key={it.label}>
@@ -361,8 +359,8 @@ function Summary({
                 type="button"
                 onClick={it.onEdit}
                 aria-current={it.current ? "step" : undefined}
-                className={`-mx-2 flex w-[calc(100%+1rem)] items-baseline justify-between gap-3 rounded-lg px-2 py-1.5 text-left transition-colors duration-150 hover:bg-[#202020] ${
-                  it.current ? "bg-[#202020]" : ""
+                className={`-mx-2 flex w-[calc(100%+1rem)] items-baseline justify-between gap-3 rounded-lg px-2 py-1.5 text-left transition-colors duration-150 hover:bg-nav-raised ${
+                  it.current ? "bg-nav-raised" : ""
                 }`}
               >
                 <span className="text-nav-muted">{it.label}</span>
@@ -398,15 +396,15 @@ function OffensePicker({
 
   return (
     <div className="mx-auto w-full max-w-content">
-      <h1 className="text-2xl font-semibold leading-snug tracking-tight text-nav-text sm:text-[28px]">
+      <h1 className={h2Class}>
         {reason === "unsupported" ? t.assessment.unsupportedTitle : t.assessment.pickTitle}
       </h1>
-      <p className="mt-2 text-[15px] leading-relaxed text-nav-muted">
+      <p className="mt-3 text-base leading-relaxed text-nav-muted">
         {reason === "unsupported" ? t.assessment.unsupportedBody : t.assessment.pickBody}
       </p>
 
       {scenario && reason === "unsupported" && (
-        <p className="mt-6 rounded-xl bg-[#333333] px-4 py-3 text-[15px] leading-relaxed text-nav-text">{scenario}</p>
+        <p className="mt-6 rounded-xl bg-nav-inset px-4 py-3 text-[15px] leading-relaxed text-nav-text">{scenario}</p>
       )}
 
       <ul className="mt-6 space-y-2">
@@ -415,7 +413,7 @@ function OffensePicker({
             <button
               type="button"
               onClick={() => onPick(o.id)}
-              className={`flex w-full items-center justify-between gap-4 rounded-xl border bg-[#202020] px-inset py-3 text-left sm:px-5 sm:py-4 transition-colors hover:border-nav-accent ${
+              className={`flex w-full items-center justify-between gap-4 rounded-xl border bg-nav-raised px-inset py-3 text-left sm:px-5 sm:py-4 transition-colors hover:border-nav-accent ${
                 current === o.id ? "border-nav-accent" : "border-nav-line"
               }`}
             >
@@ -423,7 +421,7 @@ function OffensePicker({
                 <span className="block text-[15px] font-medium text-nav-text">
                   {o.name[lang]} <span className="font-mono text-xs font-normal text-nav-muted">{o.ref}</span>
                 </span>
-                <span className="mt-1 block text-[13px] text-nav-muted">{o.description}</span>
+                <span className="mt-1 block text-sm text-nav-muted">{o.description}</span>
               </span>
               <ArrowRight className="h-4 w-4 shrink-0 text-nav-muted" />
             </button>
@@ -434,7 +432,7 @@ function OffensePicker({
             type="button"
             onClick={() => setNone(true)}
             aria-expanded={none}
-            className="w-full rounded-xl border border-dashed border-[#777777] px-inset py-3 text-left sm:px-5 sm:py-4 text-[15px] text-nav-muted transition-colors hover:border-nav-accent hover:text-nav-text"
+            className="w-full rounded-xl border border-dashed border-nav-line-strong px-inset py-3 text-left sm:px-5 sm:py-4 text-[15px] text-nav-muted transition-colors hover:border-nav-accent hover:text-nav-text"
           >
             {t.assessment.noneOfThese}
           </button>
@@ -442,7 +440,7 @@ function OffensePicker({
       </ul>
 
       {none && (
-        <div role="status" className="mt-4 rounded-xl border border-nav-line border-l-2 border-l-nav-accent bg-[#202020] p-inset">
+        <div role="status" className="mt-4 rounded-xl border border-nav-line border-l-2 border-l-nav-accent bg-nav-raised p-inset">
           <p className="text-[15px] font-medium text-nav-text">{t.assessment.notCoveredTitle}</p>
           <p className="mt-1 text-sm leading-relaxed text-nav-muted">
             {t.assessment.notCovered.before}{" "}
@@ -463,14 +461,14 @@ function OffensePicker({
           <button
             type="button"
             onClick={onCancel}
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-nav-line bg-[#202020] px-4 text-sm font-medium text-nav-text hover:border-[#777777]"
+            className={secondaryButton}
           >
             <ArrowLeft /> {t.assessment.backToQuestions}
           </button>
         ) : (
           <Link
             href="/"
-            className="inline-flex h-10 items-center gap-2 rounded-xl border border-nav-line bg-[#202020] px-4 text-sm font-medium text-nav-text hover:border-[#777777]"
+            className={secondaryButton}
           >
             <ArrowLeft /> {t.assessment.editDescription}
           </Link>

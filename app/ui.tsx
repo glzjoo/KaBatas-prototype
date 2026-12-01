@@ -20,11 +20,29 @@ export const lawsHref = {
   page: "/batas",
 };
 
-export const primaryButton =
-  "inline-flex h-10 items-center gap-2 rounded-xl bg-navy px-4 text-sm font-medium text-white transition-colors hover:bg-navy-deep";
+/* Shared page styles: every page uses the same frame, header, headings and buttons. */
+export const page = "flex-1 bg-nav-bg py-10 text-nav-text md:py-14 [&_:focus-visible]:outline-nav-accent!";
+export const container = "mx-auto w-full max-w-[1600px] px-6 md:px-10 lg:px-16";
+export const eyebrow = "text-sm font-medium uppercase tracking-wider text-nav-accent";
+export const titleClass = "text-balance font-display text-[32px] font-bold leading-tight md:text-5xl";
+export const leadClass = "max-w-2xl text-base leading-relaxed text-nav-muted md:text-lg";
+export const subheadClass = "text-sm font-medium uppercase tracking-wider text-nav-muted";
+export const h2Class = "font-display text-2xl font-bold leading-tight text-nav-text md:text-[28px]";
 
-export const secondaryButton =
-  "inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-line-strong";
+const button =
+  "inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 text-sm transition duration-150 disabled:cursor-not-allowed disabled:opacity-50";
+export const primaryButton = `${button} bg-nav-accent font-semibold text-nav-bg not-disabled:hover:opacity-90`;
+export const secondaryButton = `${button} border border-nav-line bg-nav-raised font-medium text-nav-text not-disabled:hover:border-nav-line-strong`;
+
+export function PageHeader({ kicker, title, lead }: { kicker?: string; title: string; lead?: string }) {
+  return (
+    <header>
+      {kicker && <p className={`${eyebrow} mb-3`}>{kicker}</p>}
+      <h1 className={`${titleClass} max-w-4xl`}>{title}</h1>
+      {lead && <p className={`${leadClass} mt-4`}>{lead}</p>}
+    </header>
+  );
+}
 
 type IconProps = SVGProps<SVGSVGElement>;
 
