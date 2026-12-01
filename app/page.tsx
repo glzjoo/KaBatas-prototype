@@ -42,7 +42,7 @@ export default function Home() {
   const split = t.home.intro.indexOf(". ") + 1;
   return (
     <div className="flex flex-1 flex-col bg-nav-bg text-nav-text">
-      <section className="relative bg-[url(/hero-courtroom.jpg)] bg-cover bg-center">
+      <section className="relative bg-[url(/courtroom.jpg)] bg-cover bg-center">
         <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
         <div className={`relative py-12 md:py-16 ${container}`}>
           <p className="flex items-center gap-4 text-sm font-medium uppercase tracking-wider text-nav-accent">
