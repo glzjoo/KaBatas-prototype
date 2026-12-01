@@ -2,11 +2,8 @@ import type { SVGProps } from "react";
 import { sources } from "./_lib/assessment/offenses";
 import type { OffenseId, Source } from "./_lib/assessment/types";
 
-// Copy shown to users (disclaimer, how-it-works steps) is in app/_lib/i18n/messages.ts.
 export const site = {
-  // ISO date; shown with formatDate() in the selected language.
   lastUpdated: "2026-11-18",
-  // Flip only once a lawyer or law student has actually signed off on the offense data.
   lawyerReviewed: false,
   coverage: {
     city: "Iloilo City",
@@ -16,23 +13,36 @@ export const site = {
 export const offenseSources: Record<OffenseId, Source[]> = {
   theft: [sources.ra10951, sources.rpc],
   estafa: [sources.ra10951, sources.rpc],
-  noise: [], // ordinance text not yet verified
+  noise: [],
 };
 
 export const lawsHref = {
   page: "/batas",
-  howItWorks: "/batas#paano",
-  coverage: "/batas#saklaw",
-  review: "/batas#pagsusuri",
-  about: "/batas#tungkol",
-  offense: (id: OffenseId) => `/batas#${id}`,
 };
 
-export const primaryButton =
-  "inline-flex h-10 items-center gap-2 rounded-xl bg-navy px-4 text-sm font-medium text-white transition-colors hover:bg-navy-deep";
+/* Shared page styles: every page uses the same frame, header, headings and buttons. */
+export const page = "flex-1 bg-nav-bg py-10 text-nav-text md:py-14 [&_:focus-visible]:outline-nav-accent!";
+export const container = "mx-auto w-full max-w-[1600px] px-6 md:px-10 lg:px-16";
+export const eyebrow = "text-sm font-medium uppercase tracking-wider text-nav-accent";
+export const titleClass = "text-balance font-display text-[32px] font-bold leading-tight md:text-5xl";
+export const leadClass = "max-w-2xl text-base leading-relaxed text-nav-muted md:text-lg";
+export const subheadClass = "text-sm font-medium uppercase tracking-wider text-nav-muted";
+export const h2Class = "font-display text-2xl font-bold leading-tight text-nav-text md:text-[28px]";
 
-export const secondaryButton =
-  "inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-4 text-sm font-medium text-ink transition-colors hover:border-line-strong";
+const button =
+  "inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 text-sm transition duration-150 disabled:cursor-not-allowed disabled:opacity-50";
+export const primaryButton = `${button} bg-nav-accent font-semibold text-nav-bg not-disabled:hover:opacity-90`;
+export const secondaryButton = `${button} border border-nav-line bg-nav-raised font-medium text-nav-text not-disabled:hover:border-nav-line-strong`;
+
+export function PageHeader({ kicker, title, lead }: { kicker?: string; title: string; lead?: string }) {
+  return (
+    <header>
+      {kicker && <p className={`${eyebrow} mb-3`}>{kicker}</p>}
+      <h1 className={`${titleClass} max-w-4xl`}>{title}</h1>
+      {lead && <p className={`${leadClass} mt-4`}>{lead}</p>}
+    </header>
+  );
+}
 
 type IconProps = SVGProps<SVGSVGElement>;
 
@@ -131,13 +141,6 @@ export const Info = (p: IconProps) => (
   <Base {...p}>
     <circle cx="10" cy="10" r="7" />
     <path d="M10 9v4.5M10 6.5v.01" />
-  </Base>
-);
-
-export const Sidebar = (p: IconProps) => (
-  <Base {...p}>
-    <rect x="3" y="4" width="14" height="12" rx="1.5" />
-    <path d="M8 4v12" />
   </Base>
 );
 

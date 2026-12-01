@@ -14,7 +14,6 @@ export default function ResultsPage({ searchParams }: PageProps<"/results">) {
   );
 }
 
-// Computed on the server; the client view never recalculates.
 async function Results({ searchParams }: Pick<PageProps<"/results">, "searchParams">) {
   const input = fromQuery(await searchParams);
 

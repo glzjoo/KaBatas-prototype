@@ -17,13 +17,11 @@ export default function AssessmentPage({ searchParams }: PageProps<"/assessment"
 async function Assessment({ searchParams }: Pick<PageProps<"/assessment">, "searchParams">) {
   const sp = await searchParams;
 
-  // URL: ?o=offense&answers, or ?u=1 when unmatched; &n gives each story a fresh flow. Never the story.
   const fromResults = fromQuery(sp);
   const unsupported = !fromResults && sp.u === "1";
   const step = Number(typeof sp.step === "string" ? sp.step : 0);
   const initial: Draft | null = fromResults ? { ...fromResults, step: Number.isFinite(step) ? step : 0 } : null;
 
-  // Kept-mounted pages would otherwise revive the old flow state.
   const n = typeof sp.n === "string" ? sp.n : "";
   const flowKey = `${fromResults ? toQuery(fromResults) : unsupported ? "unsupported" : "resume"}:${n}`;
 

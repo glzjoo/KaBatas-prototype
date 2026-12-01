@@ -4,8 +4,6 @@ import { useId, useState, type FormEvent } from "react";
 import type { OffenseId } from "../_lib/assessment/types";
 import { primaryButton, secondaryButton } from "../ui";
 
-const disabled = "disabled:cursor-not-allowed disabled:opacity-50";
-
 type Verdict = "correct" | "needs_change";
 type State =
   | { kind: "idle" }
@@ -47,12 +45,12 @@ export function ReviewForm({ offenseId, k, enabled }: { offenseId: OffenseId; k:
 
   if (state.kind === "saved") {
     return (
-      <div role="status" className="rounded-xl border border-line bg-paper p-4 text-sm">
-        <p className="font-medium text-ink">
+      <div role="status" className="rounded-xl border border-nav-line border-l-2 border-l-nav-accent bg-nav-raised p-4 text-sm">
+        <p className="font-medium text-nav-text">
           Recorded: {state.verdict === "correct" ? "Correct" : "Needs change"}. Thank you.
         </p>
-        {state.note && <p className="mt-2 whitespace-pre-wrap text-muted">“{state.note}”</p>}
-        <button type="button" onClick={() => setState({ kind: "idle" })} className="mt-3 text-[13px] text-navy hover:underline">
+        {state.note && <p className="mt-2 whitespace-pre-wrap text-nav-muted">“{state.note}”</p>}
+        <button type="button" onClick={() => setState({ kind: "idle" })} className="mt-3 text-sm font-semibold text-nav-accent hover:underline">
           Add another note
         </button>
       </div>
@@ -63,12 +61,12 @@ export function ReviewForm({ offenseId, k, enabled }: { offenseId: OffenseId; k:
   return (
     <form className="space-y-3" onSubmit={(e) => submit("correct", e)} noValidate>
       {!enabled && (
-        <p className="rounded-lg bg-paper px-3 py-2 text-[13px] text-muted">
+        <p className="rounded-lg border border-nav-line bg-nav-raised px-3 py-2 text-sm text-nav-muted">
           Saving notes isn&apos;t set up yet; you can still read everything on this page.
         </p>
       )}
       <div>
-        <label htmlFor={`${id}-name`} className="block text-[13px] font-medium text-ink">
+        <label htmlFor={`${id}-name`} className="block text-sm font-medium text-nav-text">
           Your name
         </label>
         <input
@@ -77,11 +75,11 @@ export function ReviewForm({ offenseId, k, enabled }: { offenseId: OffenseId; k:
           onChange={(e) => setReviewer(e.target.value)}
           maxLength={100}
           autoComplete="name"
-          className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-navy/60 focus:outline-none"
+          className="mt-1.5 w-full rounded-lg border border-nav-line bg-nav-raised px-3 py-2.5 text-sm text-nav-text placeholder:text-nav-muted transition-colors focus:border-nav-accent focus:outline-none"
         />
       </div>
       <div>
-        <label htmlFor={`${id}-note`} className="block text-[13px] font-medium text-ink">
+        <label htmlFor={`${id}-note`} className="block text-sm font-medium text-nav-text">
           Note (what is wrong, and the correct value or reading)
         </label>
         <textarea
@@ -90,11 +88,11 @@ export function ReviewForm({ offenseId, k, enabled }: { offenseId: OffenseId; k:
           onChange={(e) => setNote(e.target.value)}
           maxLength={2000}
           rows={3}
-          className="mt-1 w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-navy/60 focus:outline-none"
+          className="mt-1.5 w-full rounded-lg border border-nav-line bg-nav-raised px-3 py-2.5 text-sm text-nav-text placeholder:text-nav-muted transition-colors focus:border-nav-accent focus:outline-none"
         />
       </div>
       {state.kind === "error" && (
-        <p role="alert" className="text-[13px] font-medium text-danger">
+        <p role="alert" className="border-l-2 border-danger pl-3 text-sm font-medium text-nav-text">
           {state.message}
         </p>
       )}
@@ -102,7 +100,7 @@ export function ReviewForm({ offenseId, k, enabled }: { offenseId: OffenseId; k:
         <button
           type="submit"
           disabled={!enabled || saving}
-          className={`${primaryButton} ${disabled}`}
+          className={primaryButton}
         >
           Correct
         </button>
@@ -110,7 +108,7 @@ export function ReviewForm({ offenseId, k, enabled }: { offenseId: OffenseId; k:
           type="button"
           onClick={(e) => submit("needs_change", e)}
           disabled={!enabled || saving}
-          className={`${secondaryButton} ${disabled}`}
+          className={secondaryButton}
         >
           Needs change
         </button>

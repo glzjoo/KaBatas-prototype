@@ -4,18 +4,19 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { formatDuration, formatRange } from "../_lib/assessment/engine";
 import { nextStepsFor, roles, type Role } from "../_lib/assessment/next-steps";
-import { assistance, glossary, offenses, splitPenaltyTerms } from "../_lib/assessment/offenses";
+import { assistance, glossary, localizeBracketText, offenses, splitPenaltyTerms } from "../_lib/assessment/offenses";
 import { readScenario, writeResult } from "../_lib/assessment/storage";
 import type { Lang, NextStep, Result } from "../_lib/assessment/types";
 import { langs, messages } from "../_lib/i18n/messages";
-import { lawTextRefs, sourceFor, type LawTextRef } from "../_lib/law-text";
+import { lawTextRefs } from "../_lib/law-text";
+import { FullText } from "../components/FullText";
 import { useLanguage, useT } from "../i18n";
 import { useStartNew } from "../shell";
-import { Check, ChevronDown, External, Info, primaryButton, secondaryButton, site } from "../ui";
+import { Check, container, External, eyebrow, h2Class, Info, lawsHref, page, primaryButton, secondaryButton, leadClass, site, subheadClass, titleClass } from "../ui";
+
 
 export function ResultsView({ result: r, query, editHref }: { result: Result; query: string; editHref: string }) {
   const { lang: siteLang, t } = useLanguage();
-  // Follows the site language unless changed here for this one explanation.
   const [override, setLang] = useState<Lang | null>(null);
   const lang = override ?? siteLang;
   const languages = langs.map((id) => ({
@@ -28,88 +29,152 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
   useEffect(() => writeResult(query), [query]);
 
   const hasRange = r.status === "penalty" || r.status === "table";
-  const summary = hasRange ? offenses[r.offenseId].definition[lang] : r.statusNote;
+  const definition = hasRange ? offenses[r.offenseId].definition[lang] : r.statusNote;
 
   return (
-    <div className="@container flex-1 px-page py-page">
-      <article className="mx-auto grid w-full max-w-workspace items-start gap-y-section grid-split">
-        <div className="min-w-0">
+    <div className={page}>
+      <article className={container}>
+        <div className="space-y-12">
           <header>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <p className="text-[13px] font-medium text-navy">{t.results.eyebrow}</p>
-              <Segmented label={t.results.explanationLanguage} options={languages} value={lang} onChange={setLang} />
+            <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+              <div className="min-w-0 max-w-full">
+                <p className={eyebrow}>{t.results.classification}</p>
+                <h1 className={`${titleClass} mt-3`}>{r.headline}</h1>
+              </div>
+              <div className="shrink-0 pb-1.5">
+                <Segmented label={t.results.explanationLanguage} options={languages} value={lang} onChange={setLang} />
+              </div>
             </div>
+            <dl className="mt-6 flex flex-col gap-4 border-y border-nav-line py-4 sm:flex-row sm:flex-wrap sm:gap-x-12">
+              <Meta label={t.results.assessedAs}>{r.offenseName[lang]}</Meta>
+              <Meta label={t.results.provisionLabel}>
+                {r.legalBasis.article} — {r.legalBasis.law}
+              </Meta>
+              {r.legalBasis.amendment && <Meta label={t.results.amendedBy}>{r.legalBasis.amendment}</Meta>}
+            </dl>
+            <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:gap-12">
+              <p className="max-w-[65ch] border-l-2 border-nav-accent pl-4 text-[15px] leading-relaxed text-nav-text">
+                <span className="font-semibold text-nav-accent">{t.guide.reminderLead}</span> {t.guide.reminderBody}
+              </p>
+              {!site.lawyerReviewed && (
+                <p className="max-w-[65ch] border-l-2 border-nav-line pl-4 text-sm leading-relaxed text-nav-muted">
+                  <span className="font-medium text-nav-text">{t.results.provisionalLead}</span> {t.results.provisionalBody}
+                </p>
+              )}
+            </div>
+          </header>
 
-            <h1 className="mt-4 max-w-3xl text-balance text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-              {r.headline}
-            </h1>
-            <p lang={hasRange ? lang : "fil"} className="mt-3 max-w-2xl text-[17px] leading-relaxed text-muted">
-              {summary}
-            </p>
-            <p className="mt-3 text-[13px] text-subtle">
+          <Section title={t.results.whatItMeans}>
+            {hasRange ? (
+              <div lang={lang} className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+                <div>
+                  <SubHeading>{t.results.whatLawSays}</SubHeading>
+                  <p className="mt-3 max-w-[65ch] text-[17px] leading-relaxed text-nav-text">{definition}</p>
+                </div>
+                <div>
+                  <SubHeading>{t.results.howItApplies}</SubHeading>
+                  <p className="mt-3 max-w-[65ch] text-[17px] leading-relaxed text-nav-text">{r.explain[lang]}</p>
+                </div>
+              </div>
+            ) : (
+              <div lang={lang}>
+                <SubHeading>{t.results.howItApplies}</SubHeading>
+                <div className="mt-3 grid gap-4 lg:grid-cols-2 lg:gap-12">
+                  {definition && <p className="max-w-[65ch] text-xl font-medium leading-relaxed text-nav-text">{definition}</p>}
+                  <p className="max-w-[65ch] text-[17px] leading-relaxed text-nav-text">{r.explain[lang]}</p>
+                </div>
+              </div>
+            )}
+          </Section>
+
+          <Section title={t.results.whyThis}>
+            <div className="grid gap-8 md:grid-cols-2 lg:gap-12">
+              <div>
+                <SubHeading>{t.results.youSaid}</SubHeading>
+                <ScenarioQuote />
+                <AnswerList answers={r.answersUsed} />
+              </div>
+              <div>
+                <SubHeading>{t.results.ourReading}</SubHeading>
+                <p className="mt-3 text-sm leading-relaxed text-nav-muted">{t.results.ourReadingNote}</p>
+                <p className="mt-3 text-[15px] leading-relaxed text-nav-text">
+                  <span className="text-nav-muted">{t.results.stepOffense}:</span> {r.offenseName[lang]} (
+                  {r.via === "keyword" ? t.results.fromYourWords : t.results.youPicked})
+                </p>
+                <ul className="mt-3 list-disc space-y-2 pl-5 text-[15px] leading-relaxed text-nav-text marker:text-nav-accent">
+                  {r.conditions.map((c) => (
+                    <li key={c}>{c}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+            {hasUncertainty(r.uncertainty) && (
+              <div className="mt-10">
+                <SubHeading>{t.results.stillUnclear}</SubHeading>
+                <UncertaintyPanel u={r.uncertainty} />
+              </div>
+            )}
+          </Section>
+
+          <Section title={t.results.possiblePenalty}>
+            <PenaltySummary r={r} lang={siteLang} />
+            <p className="mt-4 text-sm text-nav-muted">
               <Term definition={glossary.provision}>{t.results.basis}</Term>: <span className="font-mono">{r.provision}</span>
             </p>
+          </Section>
 
-            <ScenarioQuote />
+          <Section title={t.results.lawsRelied}>
+            <LegalSources r={r} />
+            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-nav-muted">
+              {t.results.ruleUsed} <code className="rounded bg-nav-inset px-1.5 py-0.5 font-mono">{r.ruleId}</code>.{" "}
+              {t.results.ruleDeterministic} {t.results.noAI}
+            </p>
+          </Section>
 
-            <div className="mt-6 flex flex-wrap gap-2">
+          <Section title={t.results.nextSteps}>
+            <Segmented label={t.results.whoAreYou} showLabel options={roles} value={role} onChange={setRole} />
+            <div className="mt-4">
+              <Checklist key={role} steps={nextStepsFor(r, role)} />
+            </div>
+            <LegalHelp />
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link href={editHref} className={secondaryButton}>
                 {t.results.editAnswers}
+              </Link>
+              <Link href={lawsHref.page} className={secondaryButton}>
+                {t.nav.laws}
               </Link>
               <button type="button" className={primaryButton} onClick={startNew}>
                 {t.results.newAssessment}
               </button>
             </div>
-
-            {!site.lawyerReviewed && (
-              <p className="mt-6 flex gap-2 border-l-2 border-gold pl-3 text-[13px] leading-relaxed text-muted">
-                <Info className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
-                <span>
-                  <span className="font-medium text-ink">{t.results.provisionalLead}</span> {t.results.provisionalBody}
-                </span>
-              </p>
-            )}
-          </header>
-
-          <div className="mt-section space-y-section">
-            <Section title={t.results.possiblePenalty}>
-              <PenaltySummary r={r} lang={siteLang} />
-              <UncertaintyPanel u={r.uncertainty} />
-            </Section>
-
-            <Section title={t.results.whatItMeans}>
-              <p lang={lang} className="max-w-2xl text-[17px] leading-relaxed text-ink">
-                {r.explain[lang]}
-              </p>
-            </Section>
-
-            <Section title={t.results.nextSteps}>
-              <Segmented label={t.results.whoAreYou} showLabel options={roles} value={role} onChange={setRole} />
-              <div className="mt-4">
-                <Checklist key={role} steps={nextStepsFor(r, role)} />
-              </div>
-              <LegalHelp />
-            </Section>
-          </div>
-        </div>
-
-        <aside aria-label={t.results.basisAside} className="min-w-0 space-y-section">
-          <Section title={t.results.lawsRelied}>
-            <LegalSources r={r} />
           </Section>
-
-          <Reasoning r={r} lang={siteLang} />
-        </aside>
+        </div>
       </article>
     </div>
   );
 }
 
+function SubHeading({ children }: { children: ReactNode }) {
+  return <h3 className={subheadClass}>{children}</h3>;
+}
+
+function Meta({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0">
+      <dt className="text-xs uppercase tracking-wider text-nav-muted">{label}</dt>
+      <dd className="mt-1 text-[15px] text-nav-text">{children}</dd>
+    </div>
+  );
+}
+
+const hasUncertainty = (u: Result["uncertainty"]) => u.missing.length + u.unsupported.length + u.review.length > 0;
+
 function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = useId();
   return (
-    <section aria-labelledby={id}>
-      <h2 id={id} className="mb-4 text-lg font-semibold tracking-tight text-ink">
+    <section aria-labelledby={id} className="border-t border-nav-line pt-10">
+      <h2 id={id} className={`${h2Class} mb-6`}>
         {title}
       </h2>
       {children}
@@ -121,33 +186,28 @@ function PenaltySummary({ r, lang }: { r: Result; lang: Lang }) {
   const t = useT();
   if (r.status === "penalty" && r.penalty) {
     return (
-      <div className="rounded-2xl border border-line bg-surface p-card">
-        <p className="text-[13px] text-subtle">
+      <div>
+        <p className="text-sm text-nav-muted">
           <Term definition={glossary.statutory}>{t.results.statutoryPenalty}</Term> · {t.results.possibleNotCertain}
         </p>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
-            <p className="text-[13px] text-muted">{t.results.minimum}</p>
-            <p className="text-2xl font-semibold tracking-tight text-navy">{formatDuration(r.penalty.min, lang)}</p>
+        <div className="mt-4 grid divide-y divide-nav-line rounded-lg border border-nav-line sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+          <div className="p-5">
+            <p className="text-sm text-nav-muted">{t.results.minimum}</p>
+            <p className="mt-1 font-display text-3xl font-bold leading-tight text-nav-accent md:text-[40px]">{formatDuration(r.penalty.min, lang)}</p>
           </div>
-          <div>
-            <p className="text-[13px] text-muted">{t.results.maximum}</p>
-            <p className="text-2xl font-semibold tracking-tight text-navy">{formatDuration(r.penalty.max, lang)}</p>
+          <div className="p-5">
+            <p className="text-sm text-nav-muted">{t.results.maximum}</p>
+            <p className="mt-1 font-display text-3xl font-bold leading-tight text-nav-accent md:text-[40px]">{formatDuration(r.penalty.max, lang)}</p>
           </div>
         </div>
-        <p className="mt-1 text-sm text-muted">{t.results.ofImprisonment}</p>
+        <p className="mt-2 text-sm text-nav-muted">{t.results.ofImprisonment}</p>
 
-        <p className="mt-4 text-sm text-ink">
-          <span className="text-subtle">{t.results.nameInLaw} </span>
-          <PenaltyName name={r.penalty.name} />
+        <p className="mt-4 text-sm text-nav-text">
+          <span className="text-nav-muted">{t.results.nameInLaw} </span>
+          <PenaltyName name={r.penalty.name} lang={lang} />
         </p>
 
-        <div className="mt-4 border-t border-line pt-4">
-          <p className="text-[13px] text-subtle">{t.results.rangeBasedOnAnswers}</p>
-          <AnswerList answers={r.answersUsed} />
-        </div>
-
-        <p className="mt-4 text-[13px] leading-relaxed text-muted">
+        <p className="mt-4 text-sm leading-relaxed text-nav-muted">
           {t.results.notExactSentence}
         </p>
       </div>
@@ -156,74 +216,66 @@ function PenaltySummary({ r, lang }: { r: Result; lang: Lang }) {
 
   if (r.status === "table" && r.table) {
     return (
-      <div className="overflow-hidden rounded-2xl border border-line bg-surface">
-        <p className="px-card pt-card text-[15px] text-ink">
+      <div className="overflow-hidden rounded-lg border border-nav-line">
+        <p className="px-5 pt-5 text-[15px] text-nav-text">
           {t.results.tableIntro.before} <Term definition={glossary.statutory}>{t.results.tableIntro.term}</Term>
           {t.results.tableIntro.after}
         </p>
-        <ul className="mt-4 divide-y divide-line border-t border-line">
+        <ul className="mt-4 divide-y divide-nav-line border-t border-nav-line">
           {r.table.map((row) => (
-            <li key={row.label} className="grid gap-1 px-card py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
-              <span className="font-mono text-[13px] text-ink">{row.label}</span>
-              <span className="text-sm text-ink">
+            <li key={row.label} className="grid gap-1 px-5 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
+              <span className="font-mono text-sm text-nav-text">{localizeBracketText(row.label, lang)}</span>
+              <span className="text-sm text-nav-text">
                 {formatRange(row.min, row.max, lang)}
-                <span className="block text-[13px] text-muted">
-                  <PenaltyName name={row.penaltyName} />
+                <span className="block text-sm text-nav-muted">
+                  <PenaltyName name={row.penaltyName} lang={lang} />
                 </span>
               </span>
             </li>
           ))}
         </ul>
-        <div className="border-t border-line px-card py-4">
-          <p className="text-[13px] text-subtle">{t.results.basedOnAnswers}</p>
-          <AnswerList answers={r.answersUsed} />
-        </div>
       </div>
     );
   }
 
   const label = t.results.status[r.status as keyof typeof t.results.status];
   return (
-    <div className="rounded-2xl border border-line bg-surface p-card">
-      <p className="text-[15px] font-medium text-ink">{label}</p>
-      <p className="mt-1 text-[15px] leading-relaxed text-muted">
+    <div>
+      <p className="text-[15px] font-medium text-nav-text">{label}</p>
+      <p className="mt-1 text-[15px] leading-relaxed text-nav-muted">
         {r.status === "unsupported"
           ? t.results.statusBody.unsupported
           : r.status === "out-of-scope" || r.status === "pending-data"
             ? t.results.statusBody.noData
             : t.results.statusBody.civil}
       </p>
-      <div className="mt-4 border-t border-line pt-4">
-        <p className="text-[13px] text-subtle">{t.results.basedOnAnswers}</p>
-        <AnswerList answers={r.answersUsed} />
-      </div>
     </div>
   );
 }
 
 function UncertaintyPanel({ u }: { u: Result["uncertainty"] }) {
   const t = useT();
-  if (u.missing.length + u.unsupported.length + u.review.length === 0) return null;
+  if (!hasUncertainty(u)) return null;
   return (
-    <div className="mt-4 divide-y divide-line rounded-2xl border border-line bg-surface">
+    <div className="mt-3 divide-y divide-gold-line rounded-xl border border-gold-line bg-gold-surface">
       {u.missing.length > 0 && (
-        <div className="p-card">
-          <p className="text-[15px] font-medium text-ink">{t.results.conditional}</p>
-          <p className="mt-1 text-[13px] text-muted">{t.results.conditionalBody}</p>
+        <div className="p-5">
+          <p className="font-display text-lg font-bold text-nav-accent">{t.results.conditional}</p>
+          <p className="mt-1 text-sm text-nav-muted">{t.results.conditionalBody}</p>
           <ul className="mt-3 space-y-3">
             {u.missing.map((m) => (
               <li key={m.fact} className="text-sm">
-                <span className="block font-medium text-ink">{m.fact}</span>
-                <span className="block max-w-2xl leading-relaxed text-muted">{m.effect}</span>
+                <span className="block font-medium text-nav-text">{m.fact}</span>
+                <span className="block max-w-2xl leading-relaxed text-nav-muted">{m.effect}</span>
               </li>
             ))}
           </ul>
         </div>
       )}
       {u.unsupported.length > 0 && (
-        <div className="p-card">
-          <p className="text-[15px] font-medium text-ink">{t.results.notComputed}</p>
-          <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-muted marker:text-subtle">
+        <div className="p-5">
+          <p className="font-display text-lg font-bold text-nav-accent">{t.results.notComputed}</p>
+          <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-nav-muted marker:text-nav-muted">
             {u.unsupported.map((x) => (
               <li key={x} className="max-w-2xl">
                 {x}
@@ -233,13 +285,13 @@ function UncertaintyPanel({ u }: { u: Result["uncertainty"] }) {
         </div>
       )}
       {u.review.length > 0 && (
-        <div className="p-card">
-          <p className="flex items-center gap-2 text-[15px] font-medium text-ink">
-            <Info className="h-4 w-4 shrink-0 text-gold" />
+        <div className="p-5">
+          <p className="flex items-center gap-2 font-display text-lg font-bold text-nav-accent">
+            <Info className="h-4 w-4 shrink-0 text-nav-accent" />
             {t.results.needsLawyer}
           </p>
-          <p className="mt-1 text-[13px] text-muted">{t.results.needsLawyerBody}</p>
-          <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-muted marker:text-subtle">
+          <p className="mt-1 text-sm text-nav-muted">{t.results.needsLawyerBody}</p>
+          <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-nav-muted marker:text-nav-muted">
             {u.review.map((x) => (
               <li key={x} className="max-w-2xl">
                 {x}
@@ -254,20 +306,21 @@ function UncertaintyPanel({ u }: { u: Result["uncertainty"] }) {
 
 function AnswerList({ answers }: { answers: Result["answersUsed"] }) {
   return (
-    <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+    <dl className="mt-3 divide-y divide-nav-line border-y border-nav-line text-[15px]">
       {answers.map((a) => (
-        <li key={a.question}>
-          <span className="text-muted">{a.question}:</span> <span className="text-ink">{a.answer}</span>
-        </li>
+        <div key={a.question} className="grid gap-1 py-3">
+          <dt className="text-sm text-nav-muted">{a.question}</dt>
+          <dd className="font-medium text-nav-text">{a.answer}</dd>
+        </div>
       ))}
-    </ul>
+    </dl>
   );
 }
 
-function PenaltyName({ name }: { name: string }) {
+function PenaltyName({ name, lang }: { name: string; lang: Lang }) {
   return (
     <>
-      {splitPenaltyTerms(name).map((part, i) =>
+      {splitPenaltyTerms(localizeBracketText(name, lang)).map((part, i) =>
         typeof part === "string" ? (
           <span key={i}>{part}</span>
         ) : (
@@ -283,27 +336,27 @@ function PenaltyName({ name }: { name: string }) {
 function LegalHelp() {
   const t = useT();
   return (
-    <div className="mt-6 rounded-xl border border-line bg-surface">
-      <p className="border-b border-line px-inset py-2 text-[13px] font-medium text-ink">{t.results.freeLegalHelp}</p>
-      <ul className="divide-y divide-line">
+    <div className="mt-6 overflow-hidden rounded-lg bg-nav-inset">
+      <p className="border-b border-nav-line px-inset py-2 text-sm font-medium text-nav-text">{t.results.freeLegalHelp}</p>
+      <ul className="divide-y divide-nav-line">
         {[assistance.pao, assistance.ibp].map((a) => (
           <li key={a.title} className="flex flex-col gap-1 px-inset py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
             <span>
-              <span className="block text-sm font-medium text-ink">{a.title}</span>
-              <span className="block text-[13px] text-muted">{a.detail}</span>
+              <span className="block text-sm font-medium text-nav-text">{a.title}</span>
+              <span className="block text-sm text-nav-muted">{a.detail}</span>
             </span>
             <a
               href={a.href}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex shrink-0 items-center gap-1 text-sm text-navy hover:underline"
+              className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-nav-accent hover:underline"
             >
               {a.hrefLabel} <External className="h-3.5 w-3.5" />
             </a>
           </li>
         ))}
       </ul>
-      <p className="border-t border-line px-inset py-2 text-xs text-subtle">
+      <p className="border-t border-nav-line px-inset py-2 text-xs text-nav-muted">
         {t.results.officialSitesOnly}
       </p>
     </div>
@@ -316,7 +369,7 @@ function LegalSources({ r }: { r: Result }) {
   const refs = lawTextRefs(article);
   return (
     <>
-      <p className="text-[15px] leading-relaxed text-ink">
+      <p className="text-[15px] leading-relaxed text-nav-text">
         {article} — {law}
         {amendment && (
           <>
@@ -334,159 +387,33 @@ function LegalSources({ r }: { r: Result }) {
         </div>
       )}
       {sources.length > 0 ? (
-        <ul className="mt-4 divide-y divide-line rounded-xl border border-line bg-surface">
+        <ul className="mt-4 divide-y divide-nav-line overflow-hidden rounded-lg bg-nav-inset">
           {sources.map((s) => (
             <li key={s.url}>
               <a
                 href={s.url}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center justify-between gap-4 px-inset py-3 text-sm transition-colors hover:bg-paper"
+                className="flex items-center justify-between gap-4 px-inset py-3 text-sm transition-colors hover:bg-nav-line"
               >
                 <span>
-                  <span className="block font-medium text-navy">{s.title}</span>
-                  <span className="block text-[13px] text-subtle">
+                  <span className="block font-semibold text-nav-accent">{s.title}</span>
+                  <span className="block text-sm text-nav-muted">
                     {t.results.fullTextAt} {s.detail}
                   </span>
                 </span>
-                <External className="h-4 w-4 shrink-0 text-subtle" />
+                <External className="h-4 w-4 shrink-0 text-nav-muted" />
               </a>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-2 text-sm text-muted">{t.results.noSources}</p>
+        <p className="mt-2 text-sm text-nav-muted">{t.results.noSources}</p>
       )}
     </>
   );
 }
 
-type LawText = { sourceUrl: string; chunks: { paragraph: string | null; content: string }[] };
-type FullTextState = { status: "idle" | "loading" | "missing" } | { status: "ready"; text: LawText };
-
-// The stored statute, word for word, fetched only when opened. The request names the article,
-// never the story. With no stored text, only the official source link is shown: no gap is filled.
-function FullText({ lawRef }: { lawRef: LawTextRef }) {
-  const t = useT();
-  const id = useId();
-  const [open, setOpen] = useState(false);
-  const [state, setState] = useState<FullTextState>({ status: "idle" });
-  const source = sourceFor(lawRef);
-
-  async function toggle() {
-    const next = !open;
-    setOpen(next);
-    if (!next || state.status === "ready" || state.status === "loading") return;
-    setState({ status: "loading" });
-    try {
-      const response = await fetch(`/api/law?${new URLSearchParams({ source: lawRef.source, article: lawRef.article })}`);
-      if (!response.ok) throw new Error();
-      setState({ status: "ready", text: (await response.json()) as LawText });
-    } catch {
-      setState({ status: "missing" });
-    }
-  }
-
-  const sourceLink = (href: string) => (
-    <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-navy hover:underline">
-      {source.title} <External className="h-3.5 w-3.5" />
-    </a>
-  );
-
-  return (
-    <div className="rounded-xl border border-line bg-surface">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={toggle}
-        className="flex w-full items-center justify-between gap-4 px-inset py-3 text-left text-sm transition-colors hover:bg-paper"
-      >
-        <span className="font-medium text-navy">
-          {t.results.viewFullText} · Art. {lawRef.article}
-        </span>
-        <ChevronDown className={`h-4 w-4 shrink-0 text-subtle transition-transform ${open ? "rotate-180" : ""}`} />
-      </button>
-      {open && (
-        <div id={id} className="border-t border-line px-inset py-3 text-sm" aria-live="polite">
-          {state.status === "ready" ? (
-            <>
-              <p className="text-xs text-subtle">{t.results.fullTextNote}</p>
-              <div lang="en" className="mt-3 max-h-96 space-y-3 overflow-y-auto whitespace-pre-line leading-relaxed text-ink">
-                {state.text.chunks.map((c, i) => (
-                  <p key={i}>{c.content}</p>
-                ))}
-              </div>
-              <p className="mt-3 text-muted">
-                {t.results.fullTextSource}: {sourceLink(state.text.sourceUrl)}
-              </p>
-            </>
-          ) : state.status === "missing" ? (
-            <p className="text-muted">
-              {t.results.fullTextMissing} {sourceLink(source.url)}
-            </p>
-          ) : (
-            <p className="text-muted">{t.results.fullTextLoading}</p>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Reasoning({ r, lang }: { r: Result; lang: Lang }) {
-  const t = useT();
-  return (
-    <details className="group rounded-2xl border border-line bg-surface">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-card py-4 [&::-webkit-details-marker]:hidden">
-        <span>
-          <span className="block font-semibold text-ink">{t.results.howWeGotThis}</span>
-          <span className="block text-[13px] text-subtle">{t.results.howWeGotThisSub}</span>
-        </span>
-        <ChevronDown className="h-4 w-4 shrink-0 text-subtle transition-transform group-open:rotate-180" />
-      </summary>
-      <ol className="border-t border-line p-card">
-        <Step n={1} title={t.results.stepOffense}>
-          {r.offenseName[lang]} — {r.via === "keyword" ? t.results.fromYourWords : t.results.youPicked}.
-        </Step>
-        <Step n={2} title={t.results.stepAnswers}>
-          <AnswerList answers={r.answersUsed} />
-        </Step>
-        <Step n={3} title={t.results.stepConditions}>
-          <ul className="list-disc space-y-1 pl-4 marker:text-subtle">
-            {r.conditions.map((c) => (
-              <li key={c}>{c}</li>
-            ))}
-          </ul>
-        </Step>
-        <Step n={4} title={t.results.stepRules}>
-          {t.results.ruleUsed} <code className="rounded bg-paper px-1.5 py-0.5 font-mono text-[13px]">{r.ruleId}</code>.{" "}
-          {t.results.ruleDeterministic} <span className="font-medium">{t.results.noAI}</span>
-        </Step>
-        <Step n={5} title={t.results.stepResult} last>
-          {r.penalty ? `${formatRange(r.penalty.min, r.penalty.max, lang)} (${r.penalty.name}).` : r.statusNote}
-        </Step>
-      </ol>
-    </details>
-  );
-}
-
-function Step({ n, title, last, children }: { n: number; title: string; last?: boolean; children: ReactNode }) {
-  return (
-    <li className="relative flex gap-4 pb-6 last:pb-0">
-      {!last && <span aria-hidden="true" className="absolute bottom-1 left-[13px] top-8 w-px bg-line" />}
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line-strong bg-surface text-[13px] font-medium text-navy">
-        {n}
-      </span>
-      <div className="min-w-0 pt-0.5">
-        <p className="text-[15px] font-medium text-ink">{title}</p>
-        <div className="mt-1 text-sm leading-relaxed text-ink">{children}</div>
-      </div>
-    </li>
-  );
-}
-
-// Native radios so arrow keys and screen readers work.
 function Segmented<T extends string>({
   label,
   showLabel,
@@ -503,13 +430,15 @@ function Segmented<T extends string>({
   const name = useId();
   return (
     <fieldset>
-      <legend className={showLabel ? "mb-2 text-[13px] text-subtle" : "sr-only"}>{label}</legend>
-      <div className="inline-flex flex-wrap gap-1 rounded-xl border border-line bg-paper p-1">
+      <legend className={showLabel ? "mb-2 text-sm text-nav-muted" : "sr-only"}>{label}</legend>
+      <div className="inline-flex flex-wrap gap-2">
         {options.map((o) => (
           <label
             key={o.id}
-            className={`cursor-pointer rounded-lg px-3 py-1 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-navy ${
-              value === o.id ? "bg-surface font-medium text-ink shadow-xs" : "text-muted hover:text-ink"
+            className={`cursor-pointer rounded-lg border px-3 py-1.5 text-sm transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-nav-accent ${
+              value === o.id
+                ? "border-nav-accent bg-nav-accent font-semibold text-nav-bg"
+                : "border-nav-line text-nav-muted hover:border-nav-muted hover:text-nav-text"
             }`}
           >
             <input
@@ -562,12 +491,11 @@ function Term({ definition, children }: { definition: string; children: ReactNod
         aria-expanded={open}
         aria-controls={id}
         onClick={() => {
-          // Open toward whichever side has room, so the bubble doesn't run off a phone screen.
           const rect = button.current?.getBoundingClientRect();
           setAlignRight(!!rect && rect.left > window.innerWidth / 2);
           setOpen((o) => !o);
         }}
-        className="cursor-help text-left underline decoration-line-strong decoration-dotted underline-offset-4 hover:decoration-navy"
+        className="cursor-help text-left underline decoration-nav-muted decoration-dotted underline-offset-4 hover:decoration-nav-accent"
       >
         {children}
       </button>
@@ -575,7 +503,7 @@ function Term({ definition, children }: { definition: string; children: ReactNod
         <span
           id={id}
           role="note"
-          className={`absolute top-full z-30 mt-2 block w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-surface p-3 text-left font-sans text-[13px] font-normal leading-relaxed text-ink shadow-[0_8px_24px_-8px_rgb(22_32_47/0.2)] ${
+          className={`absolute top-full z-30 mt-2 block w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-nav-line bg-nav-hover p-3 text-left font-sans text-sm font-normal leading-relaxed text-nav-text shadow-lg ${
             alignRight ? "right-0" : "left-0"
           }`}
         >
@@ -586,7 +514,6 @@ function Term({ definition, children }: { definition: string; children: ReactNod
   );
 }
 
-// Written once before this page, so nothing to subscribe to.
 const subscribeNever = () => () => {};
 
 function ScenarioQuote() {
@@ -594,20 +521,19 @@ function ScenarioQuote() {
   const scenario = useSyncExternalStore(subscribeNever, readScenario, () => null);
   if (!scenario) return null;
   return (
-    <p className="mt-4 max-w-2xl rounded-2xl rounded-bl-md bg-navy-tint px-4 py-3 text-[15px] leading-relaxed text-ink">
-      <span className="sr-only">{t.assessment.youDescribed}: </span>
-      {scenario}
-    </p>
+    <blockquote className="mt-3 rounded-lg bg-nav-raised px-4 py-3 text-[15px] leading-relaxed text-nav-text">
+      <span className="sr-only">{t.assessment.youDescribed}: </span>“{scenario}”
+    </blockquote>
   );
 }
 
 function Checklist({ steps }: { steps: NextStep[] }) {
   const [done, setDone] = useState<Record<number, boolean>>({});
   return (
-    <ul className="divide-y divide-line rounded-2xl border border-line bg-surface">
+    <ul className="divide-y divide-nav-line overflow-hidden rounded-lg border border-nav-line">
       {steps.map((s, i) => (
         <li key={s.title}>
-          <label className="flex cursor-pointer gap-3 px-inset py-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-navy">
+          <label className="flex cursor-pointer gap-3 px-inset py-3 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-nav-accent">
             <input
               type="checkbox"
               checked={!!done[i]}
@@ -617,16 +543,16 @@ function Checklist({ steps }: { steps: NextStep[] }) {
             <span
               aria-hidden="true"
               className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
-                done[i] ? "border-navy bg-navy text-white" : "border-line-strong bg-surface"
+                done[i] ? "border-nav-accent bg-nav-accent text-nav-bg" : "border-nav-muted bg-nav-inset"
               }`}
             >
               {done[i] && <Check className="h-3 w-3" />}
             </span>
             <span>
-              <span className={`block text-[15px] font-medium ${done[i] ? "text-subtle line-through" : "text-ink"}`}>
+              <span className={`block text-[15px] font-medium ${done[i] ? "text-nav-muted line-through" : "text-nav-text"}`}>
                 {s.title}
               </span>
-              <span className="mt-1 block max-w-2xl text-sm leading-relaxed text-muted">{s.detail}</span>
+              <span className="mt-1 block max-w-2xl text-sm leading-relaxed text-nav-muted">{s.detail}</span>
             </span>
           </label>
         </li>
@@ -638,42 +564,64 @@ function Checklist({ steps }: { steps: NextStep[] }) {
 export function ResultsSkeleton() {
   const t = useT();
   return (
-    <div role="status" className="@container flex-1 px-page py-page">
+    <div role="status" className={page}>
       <span className="sr-only">{t.results.calculating}</span>
-      <div className="mx-auto grid w-full max-w-workspace items-start gap-y-section grid-split">
+      <div className={container}>
         <div className="space-y-4">
-          <div className="h-4 w-32 rounded bg-paper-deep motion-safe:animate-pulse" />
-          <div className="h-9 w-1/2 rounded bg-paper-deep motion-safe:animate-pulse" />
-          <div className="h-4 w-3/4 rounded bg-paper-deep motion-safe:animate-pulse" />
-          <div className="h-40 rounded-2xl bg-paper-deep motion-safe:animate-pulse" />
+          <div className="h-4 w-32 rounded bg-nav-line motion-safe:animate-pulse" />
+          <div className="h-9 w-1/2 rounded bg-nav-line motion-safe:animate-pulse" />
+          <div className="h-4 w-3/4 rounded bg-nav-line motion-safe:animate-pulse" />
+          <div className="h-40 rounded-2xl bg-nav-line motion-safe:animate-pulse" />
         </div>
-        <div className="h-48 rounded-2xl bg-paper-deep motion-safe:animate-pulse" />
       </div>
     </div>
   );
 }
 
-// Shown instead of a result: no answers in the URL, or some still missing.
 export function ResultsNotice(props: { kind: "empty" } | { kind: "incomplete"; missing: number; editHref: string }) {
   const t = useT();
-  const { title, body, href, action } =
-    props.kind === "empty"
-      ? { title: t.results.noResultTitle, body: t.results.noResultBody, href: "/", action: t.results.startAssessment }
-      : {
-          title: t.results.incompleteTitle,
-          body: t.results.incompleteBody(props.missing),
-          href: props.editHref,
-          action: t.results.continueAssessment,
-        };
+  const empty = props.kind === "empty";
+  const { title, body, href, action } = empty
+    ? { title: t.results.noResultTitle, body: t.results.noResultBody, href: "/", action: t.results.startAssessment }
+    : {
+        title: t.results.incompleteTitle,
+        body: t.results.incompleteBody(props.missing),
+        href: props.editHref,
+        action: t.results.continueAssessment,
+      };
   return (
-    <div className="flex flex-1 items-center justify-center px-page py-page">
-      <div className="max-w-md text-center">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">{title}</h1>
-        <p className="mt-2 text-[15px] text-muted">{body}</p>
-        <div className="mt-6 flex justify-center">
-          <Link href={href} className={primaryButton}>
+    <div className={page}>
+      <div className={container}>
+        <div className="max-w-3xl">
+          <p className={eyebrow}>{t.results.eyebrow}</p>
+          <h1 className={`${titleClass} mt-3`}>{title}</h1>
+          {empty && <p className={`${leadClass} mt-4`}>{t.results.noResultLead}</p>}
+          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-nav-text">{body}</p>
+          <Link href={href} className={`${primaryButton} mt-6`}>
             {action}
           </Link>
+
+          {empty && (
+            <section aria-labelledby="paano-results" className="mt-12 border-t border-nav-line pt-8">
+              <h2 id="paano-results" className="font-display text-xl font-bold">
+                {t.guide.howItWorks}
+              </h2>
+              <ol className="mt-5 grid gap-5 sm:grid-cols-3">
+                {t.guide.steps.map((s, i) => (
+                  <li key={s.title} className="flex gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-soft text-sm font-semibold text-nav-accent">
+                      {i + 1}
+                    </span>
+                    <span>
+                      <span className="block font-semibold text-nav-text">{s.title}</span>
+                      <span className="mt-1 block text-sm leading-snug text-nav-muted">{s.body}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-6 max-w-2xl text-sm leading-relaxed text-nav-muted">{t.guide.reminderBody}</p>
+            </section>
+          )}
         </div>
       </div>
     </div>
