@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { formatDuration, formatRange } from "../_lib/assessment/engine";
 import { nextStepsFor, roles, type Role } from "../_lib/assessment/next-steps";
-import { assistance, glossary, offenses, splitPenaltyTerms } from "../_lib/assessment/offenses";
+import { assistance, glossary, localizeBracketText, offenses, splitPenaltyTerms } from "../_lib/assessment/offenses";
 import { readScenario, writeResult } from "../_lib/assessment/storage";
 import type { Lang, NextStep, Result } from "../_lib/assessment/types";
 import { langs, messages } from "../_lib/i18n/messages";
@@ -142,7 +142,7 @@ function PenaltySummary({ r, lang }: { r: Result; lang: Lang }) {
 
         <p className="mt-4 text-sm text-nav-text">
           <span className="text-nav-muted">{t.results.nameInLaw} </span>
-          <PenaltyName name={r.penalty.name} />
+          <PenaltyName name={r.penalty.name} lang={lang} />
         </p>
 
         <div className="mt-4 rounded-lg bg-[#333333] px-4 py-3">
@@ -167,11 +167,11 @@ function PenaltySummary({ r, lang }: { r: Result; lang: Lang }) {
         <ul className="mt-4 divide-y divide-nav-line border-t border-nav-line">
           {r.table.map((row) => (
             <li key={row.label} className="grid gap-1 px-5 py-3 sm:grid-cols-[11rem_1fr] sm:gap-4">
-              <span className="font-mono text-[13px] text-nav-text">{row.label}</span>
+              <span className="font-mono text-[13px] text-nav-text">{localizeBracketText(row.label, lang)}</span>
               <span className="text-sm text-nav-text">
                 {formatRange(row.min, row.max, lang)}
                 <span className="block text-[13px] text-nav-muted">
-                  <PenaltyName name={row.penaltyName} />
+                  <PenaltyName name={row.penaltyName} lang={lang} />
                 </span>
               </span>
             </li>
@@ -267,10 +267,10 @@ function AnswerList({ answers }: { answers: Result["answersUsed"] }) {
   );
 }
 
-function PenaltyName({ name }: { name: string }) {
+function PenaltyName({ name, lang }: { name: string; lang: Lang }) {
   return (
     <>
-      {splitPenaltyTerms(name).map((part, i) =>
+      {splitPenaltyTerms(localizeBracketText(name, lang)).map((part, i) =>
         typeof part === "string" ? (
           <span key={i}>{part}</span>
         ) : (
@@ -465,7 +465,7 @@ function Reasoning({ r, lang }: { r: Result; lang: Lang }) {
           {t.results.ruleDeterministic} <span className="font-medium">{t.results.noAI}</span>
         </Step>
         <Step n={5} title={t.results.stepResult} last>
-          {r.penalty ? `${formatRange(r.penalty.min, r.penalty.max, lang)} (${r.penalty.name}).` : r.statusNote}
+          {r.penalty ? `${formatRange(r.penalty.min, r.penalty.max, lang)} (${localizeBracketText(r.penalty.name, lang)}).` : r.statusNote}
         </Step>
       </ol>
     </details>
