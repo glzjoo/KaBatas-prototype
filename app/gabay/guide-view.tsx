@@ -1,90 +1,159 @@
 "use client";
 
+import Link from "next/link";
 import { assistance } from "../_lib/assessment/offenses";
 import { formatDate } from "../_lib/i18n/messages";
 import { useLanguage } from "../i18n";
-import { Check, External, Info, site } from "../ui";
+import {
+  ArrowRight,
+  container,
+  External,
+  h2Class,
+  lawsHref,
+  page,
+  PageHeader,
+  primaryButton,
+  site,
+} from "../ui";
 
-const card = "rounded-xl border border-nav-line bg-nav-hover p-6";
 
 export function GuideView() {
   const { lang, t } = useLanguage();
+  const g = t.guide;
+  const stepLinks = [
+    { href: "/", label: t.nav.newQuestion },
+    null,
+    { href: lawsHref.page, label: t.nav.laws },
+    null,
+    null,
+  ];
+  const toc = [
+    { id: "paano", label: g.howToTitle },
+    { id: "tandaan", label: g.rememberTitle },
+    { id: "tulong", label: t.results.freeLegalHelp },
+    { id: "datos", label: t.laws.dataStatus },
+  ];
+
   return (
-    <div className="flex-1 bg-nav-bg py-10 text-nav-text md:py-12 [&_:focus-visible]:outline-nav-accent!">
-      <div className="mx-auto w-full max-w-[1600px] space-y-8 px-6 md:px-10 lg:px-16">
-        <header>
-          <p className="text-sm font-medium uppercase tracking-wider text-nav-accent">KaBatas</p>
-          <h1 className="mt-3 font-display text-[32px] font-bold leading-tight md:text-5xl">{t.guide.title}</h1>
-        </header>
-
-        <section id="paano" aria-labelledby="paano-title" className={`scroll-mt-24 ${card}`}>
-          <h2 id="paano-title" className="font-display text-2xl font-bold leading-tight md:text-[28px]">
-            {t.guide.howItWorks}
-          </h2>
-          <ol className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {t.guide.steps.map((s, i) => (
-              <li key={s.title} className="flex gap-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#30291E] font-semibold text-nav-accent">
-                  {i + 1}
-                </span>
-                <span>
-                  <span className="block font-semibold text-nav-text">{s.title}</span>
-                  <span className="mt-1 block text-sm leading-snug text-nav-muted">{s.body}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-6 max-w-2xl text-sm leading-relaxed text-nav-muted">{t.laws.rulesNote}</p>
-        </section>
-
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-          <aside
-            id="pagsusuri"
-            aria-label={t.laws.dataStatus}
-            className="scroll-mt-24 rounded-xl border border-[#51432C] bg-[#242017] p-6"
-          >
-            <p className="text-sm font-medium uppercase tracking-wider text-nav-accent">{t.laws.dataStatus}</p>
-            <p className="mt-3 flex items-start gap-3 font-display text-2xl font-bold leading-tight text-nav-text md:text-[28px]">
-              {site.lawyerReviewed ? (
-                <Check className="mt-1.5 h-5 w-5 shrink-0 text-nav-accent" />
-              ) : (
-                <Info className="mt-1.5 h-5 w-5 shrink-0 text-nav-accent" />
-              )}
-              {site.lawyerReviewed ? t.guide.lawyerReviewed : t.guide.notLawyerReviewed}
-            </p>
-            <p className="mt-3 text-sm leading-relaxed text-nav-muted">
-              {site.lawyerReviewed ? t.laws.reviewedBody : t.results.provisionalBody}
-            </p>
-            <p className="mt-4 border-t border-[#51432C] pt-4 font-mono text-xs text-nav-muted">
-              {t.site.lastUpdated}: {formatDate(site.lastUpdated, lang)}
-            </p>
-          </aside>
-
-          <section id="tungkol" aria-labelledby="tungkol-title" className={`scroll-mt-24 ${card}`}>
-            <h2 id="tungkol-title" className="font-display text-xl font-bold text-nav-text">
-              {t.results.freeLegalHelp}
-            </h2>
-            <ul className="mt-4 divide-y divide-nav-line">
-              {[assistance.pao, assistance.ibp].map((a) => (
-                <li key={a.title} className="py-3 first:pt-0">
-                  <span className="block text-sm font-semibold text-nav-text">{a.title}</span>
-                  <span className="mt-0.5 block text-[13px] text-nav-muted">{a.detail}</span>
+    <div className={page}>
+      <div className={`${container} space-y-8`}>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end lg:gap-12">
+          <PageHeader kicker="KaBatas" title={g.title} lead={g.lead} />
+          <nav aria-label={g.onThisPage}>
+            <p className="text-sm text-nav-muted">{g.onThisPage}</p>
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {toc.map((s) => (
+                <li key={s.id}>
                   <a
-                    href={a.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-nav-accent hover:underline"
+                    href={`#${s.id}`}
+                    className="inline-flex rounded-lg border border-nav-line px-3 py-1.5 text-sm text-nav-muted transition-colors duration-150 hover:border-nav-accent hover:text-nav-text"
                   >
-                    {a.hrefLabel} <External className="h-3.5 w-3.5" />
+                    {s.label}
                   </a>
                 </li>
               ))}
             </ul>
-            <p className="mt-4 border-t border-nav-line pt-4 text-[13px] leading-relaxed text-nav-muted">
-              <span className="font-medium text-nav-text">{t.site.disclaimer}.</span> {t.guide.reminderBody}{" "}
-              {t.site.consultLawyer}
-            </p>
+          </nav>
+        </div>
+
+        <section
+          id="paano"
+          aria-labelledby="paano-title"
+          className="grid scroll-mt-24 gap-8 border-t border-nav-line pt-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-12"
+        >
+          <div>
+            <h2 id="paano-title" className={h2Class}>
+              {g.howToTitle}
+            </h2>
+            <div className="mt-5 space-y-3 border-l-2 border-nav-accent pl-4">
+              <p className="text-base font-medium leading-relaxed text-nav-text">{g.noNeedToKnow}</p>
+              <p className="text-[15px] leading-relaxed text-nav-muted">{g.similarDiffers}</p>
+            </div>
+            <Link href="/" className={`${primaryButton} mt-6 w-full sm:w-auto`}>
+              {t.results.startAssessment} <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <ol className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+            {g.howTo.map((s, i) => {
+              const link = stepLinks[i];
+              return (
+                <li key={s.title} className="flex gap-4 border-t border-nav-line pt-5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-soft text-sm font-semibold text-nav-accent">
+                    {i + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="font-display text-lg font-bold leading-snug text-nav-text">{s.title}</h3>
+                    <p className="mt-2 text-base leading-relaxed text-nav-text">{s.body}</p>
+                    <p className="mt-2 text-[15px] leading-relaxed text-nav-muted">{s.tip}</p>
+                    {link && (
+                      <Link href={link.href} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-nav-accent hover:underline">
+                        {link.label} <ArrowRight className="h-3.5 w-3.5" />
+                      </Link>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+
+        <div className="grid gap-8 border-t border-nav-line pt-8 lg:grid-cols-2 lg:gap-12">
+          <section id="tandaan" aria-labelledby="tandaan-title" className="scroll-mt-24">
+            <h2 id="tandaan-title" className={h2Class}>
+              {g.rememberTitle}
+            </h2>
+            <ul className="mt-5 space-y-3 border-l-2 border-nav-accent pl-4">
+              {g.limits.map((l) => (
+                <li key={l} className="text-[17px] leading-relaxed text-nav-text">
+                  {l}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-5 text-[15px] leading-relaxed text-nav-muted">{t.laws.rulesNote}</p>
           </section>
+
+          <div className="space-y-8">
+            <section id="tulong" aria-labelledby="tulong-title" className="scroll-mt-24">
+              <h2 id="tulong-title" className={h2Class}>
+                {t.results.freeLegalHelp}
+              </h2>
+              <ul className="mt-5 divide-y divide-nav-line border-y border-nav-line">
+                {[assistance.pao, assistance.ibp].map((a) => (
+                  <li key={a.title} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+                    <span>
+                      <span className="block text-base font-semibold text-nav-text">{a.title}</span>
+                      <span className="mt-1 block text-[15px] leading-relaxed text-nav-muted">{a.detail}</span>
+                    </span>
+                    <a
+                      href={a.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-nav-accent hover:underline"
+                    >
+                      {a.hrefLabel} <External className="h-3.5 w-3.5" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-sm leading-relaxed text-nav-muted">{t.results.officialSitesOnly}</p>
+            </section>
+
+            <section id="datos" aria-labelledby="datos-title" className="scroll-mt-24 border-t border-nav-line pt-8">
+              <h2 id="datos-title" className={h2Class}>
+                {t.laws.dataStatus}
+              </h2>
+              <p className="mt-4 text-[17px] font-medium text-nav-text">
+                {site.lawyerReviewed ? g.lawyerReviewed : g.notLawyerReviewed}
+              </p>
+              <p className="mt-2 text-[15px] leading-relaxed text-nav-muted">
+                {site.lawyerReviewed ? t.laws.reviewedBody : t.results.provisionalBody}
+              </p>
+              <p className="mt-3 text-sm text-nav-muted">
+                {t.site.lastUpdated}: <span className="text-nav-text">{formatDate(site.lastUpdated, lang)}</span>
+              </p>
+            </section>
+          </div>
         </div>
       </div>
     </div>

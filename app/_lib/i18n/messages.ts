@@ -13,7 +13,6 @@ const fil = {
     disclaimer: "Legal information, hindi legal advice",
     footer: "Legal information lang ito, hindi legal advice. Kumonsulta sa abogado para sa inyong sitwasyon.",
     lastUpdated: "Huling update ng datos",
-    consultLawyer: "Kumonsulta sa abogado para sa inyong sitwasyon.",
   },
   nav: {
     main: "Pangunahing navigation",
@@ -49,6 +48,47 @@ const fil = {
     reminderLead: "Posible, hindi tiyak.",
     reminderBody:
       "Ipinapakita namin ang parusang itinakda ng batas. Ang aktwal na hatol ay nakadepende sa korte, sa ebidensya, at sa mga pangyayari.",
+    lead: "Paano gamitin ang KaBatas, ano ang ibig sabihin ng resulta, at saan hihingi ng tulong. Balikan ito kapag nalito ka.",
+    onThisPage: "Sa pahinang ito",
+    howToTitle: "Paano gamitin ang KaBatas",
+    noNeedToKnow:
+      "Hindi mo kailangang alamin ang pangalan ng paglabag. Ilarawan lang ang nangyari, at tutulungan ka ng mga tanong na tukuyin ang mga pangyayaring mahalaga sa batas.",
+    similarDiffers:
+      "Magkahawig man ang dalawang pangyayari, maaaring magkaiba ang resulta. Halimbawa, kung kinuha ang gamit nang walang pahintulot, maaaring pagnanakaw ito; kung ipinagkatiwala mo ito at hindi ibinalik, maaaring estafa o sibil na usapin.",
+    howTo: [
+      {
+        title: "Ilarawan ang talagang nangyari",
+        body: "Sa pahina ng Tanong, isulat sa sarili mong salita ang nangyari, sa Filipino o English. Hindi mo kailangang pangalanan ang paglabag.",
+        tip: "Isama ang halaga, lugar, at kung may nasaktan. Halimbawa: “Nanakawan ako ng telepono sa jeep, mga ₱15,000.”",
+      },
+      {
+        title: "Sagutin ang mga tanong tungkol sa mga pangyayari",
+        body: "Itatanong ng KaBatas ang mga detalyeng mahalaga sa batas, tulad ng kung may pahintulot ka, paano nakuha ang gamit, sino ang kumuha, at magkano ito. Pindutin ang “Bakit ito tinatanong?” kung gusto mong malaman kung para saan ang tanong.",
+        tip: "Kung hindi mo alam ang sagot, piliin ang “Hindi sigurado” o “Hindi ko alam.” Hindi ito huhulaan ng KaBatas; sasabihin ng resulta kung ano pa ang kulang.",
+      },
+      {
+        title: "Tingnan ang posibleng klasipikasyon",
+        body: "Makikita mo ang posibleng paglabag, kung bakit ito ang lumabas batay sa iyong mga sagot, at ang probisyon ng batas na pinagbatayan nito.",
+        tip: "Kung mas angkop ang ibang paglabag sa mga sagot mo, sasabihin ito ng resulta. Mababasa mo rin ang opisyal na teksto ng batas o ang link sa pinagmulan nito.",
+      },
+      {
+        title: "Unawain ang posibleng parusa at ang mga limitasyon",
+        body: "Ang ipinapakita ay ang saklaw ng parusang itinakda ng batas, hindi ang tiyak na sentensya. Kung may sagot kang “Hindi sigurado,” kondisyonal ang resulta.",
+        tip: "Ang korte ang magpapasya batay sa ebidensya at sa lahat ng pangyayari.",
+      },
+      {
+        title: "Alamin ang susunod na hakbang",
+        body: "Piliin kung sino ka sa sitwasyon para makita ang mga hakbang na para sa iyo, at kung saan may libreng tulong legal.",
+        tip: "Puwede mong baguhin ang iyong mga sagot o magsimula ng bagong pagsusuri anumang oras.",
+      },
+    ],
+    rememberTitle: "Mahalagang tandaan",
+    limits: [
+      "Posibleng klasipikasyon ang resulta, hindi pinal na hatol.",
+      "Hindi kapalit ng abogado ang KaBatas.",
+      "Ang aktwal na kalalabasan ay nakadepende sa mga pangyayari, sa ebidensya, at sa batas na angkop. Ang korte ang magpapasya.",
+      "Para sa totoong kaso, humingi ng tulong sa kwalipikadong abogado, PAO, o IBP.",
+    ],
   },
   home: {
     title: "Ano ang parusa?",
@@ -195,13 +235,18 @@ const fil = {
     rulesNote:
       "Ang saklaw ng parusa ay kinakalkula ng mga nakasulat na patakaran mula sa teksto ng batas, hindi ng AI: pareho ang sagot, pareho ang resulta.",
     covered: "Mga saklaw na kaso",
-    start: "Simulan ang pagsusuri",
     example: "Halimbawa:",
     ordinancePending:
       "Hinihintay pa ang beripikadong teksto ng ordinansa, kaya hindi pa namin ipinapakita ang multa o parusa para rito.",
     about: "Tungkol sa KaBatas",
     dataStatus: "Katayuan ng datos",
     reviewedBody: "Sinuri ng abogado ang mga halaga at parusa sa datos na ito.",
+    searchLabel: "Maghanap ng batas o artikulo",
+    searchPlaceholder: "hal. pagnanakaw, Art. 315, panloloko",
+    noMatch: "Walang tumugma. Subukan ang ibang salita o numero ng artikulo.",
+    exampleNote: "Halimbawa lang ito. Hindi lang ito ang sitwasyong sakop, at maaaring iba ang resulta depende sa mga pangyayari.",
+    provisions: "Basahin ang batas",
+    officialSources: "Mga opisyal na sanggunian",
   },
   notFound: {
     title: "Walang ganitong pahina",
@@ -235,7 +280,6 @@ const en: Messages = {
     disclaimer: "Legal information, not legal advice",
     footer: "This is legal information only, not legal advice. Consult a lawyer about your situation.",
     lastUpdated: "Data last updated",
-    consultLawyer: "Consult a lawyer about your situation.",
   },
   nav: {
     main: "Main navigation",
@@ -271,6 +315,47 @@ const en: Messages = {
     reminderLead: "Possible, not certain.",
     reminderBody:
       "We show the penalty set by law. The actual sentence depends on the court, the evidence, and the circumstances.",
+    lead: "How to use KaBatas, what your result means, and where to get help. Come back here whenever you are unsure.",
+    onThisPage: "On this page",
+    howToTitle: "How to use KaBatas",
+    noNeedToKnow:
+      "You do not need to know the name of the offense. Just describe what happened, and the questions will help identify the circumstances that matter under the law.",
+    similarDiffers:
+      "Two situations can look alike and still lead to different results. For example, if something was taken without permission, it may be theft; if you entrusted it to someone and they did not return it, it may be estafa or a civil matter.",
+    howTo: [
+      {
+        title: "Describe what actually happened",
+        body: "On the Tanong page, write what happened in your own words, in Filipino or English. You do not need to name the offense.",
+        tip: "Include the amount, the place, and whether anyone was hurt. For example: “My phone was stolen on a jeepney, about ₱15,000.”",
+      },
+      {
+        title: "Answer questions about the circumstances",
+        body: "KaBatas asks about the details that matter under the law, such as whether you gave permission, how the property was taken, who took it, and how much it was worth. Tap “Why are we asking this?” to see what a question is for.",
+        tip: "If you don't know an answer, choose “Hindi sigurado” or “Hindi ko alam.” KaBatas will not guess; the result will say what is still missing.",
+      },
+      {
+        title: "Review the possible classification",
+        body: "You will see the possible offense, why it came up based on your answers, and the provision of law it comes from.",
+        tip: "If another offense fits your answers better, the result will say so. You can also read the official text of the law or a link to its source.",
+      },
+      {
+        title: "Understand the possible penalty and the limits",
+        body: "What you see is the penalty range set by law, not the exact sentence. If you answered “Hindi sigurado,” the result is conditional.",
+        tip: "The court decides, based on the evidence and all the circumstances.",
+      },
+      {
+        title: "See your next steps",
+        body: "Choose who you are in the situation to see the steps meant for you, and where to find free legal help.",
+        tip: "You can change your answers or start a new assessment at any time.",
+      },
+    ],
+    rememberTitle: "Important to remember",
+    limits: [
+      "A result is a possible classification, not a final judgment.",
+      "KaBatas does not replace a lawyer.",
+      "The actual outcome depends on the circumstances, the evidence, and the applicable law. The court decides.",
+      "For a real case, get help from a qualified lawyer, PAO, or IBP.",
+    ],
   },
   home: {
     title: "What's the penalty?",
@@ -416,13 +501,18 @@ const en: Messages = {
     rulesNote:
       "The penalty range is computed by written rules taken from the text of the law, not by AI: same answers, same result.",
     covered: "Cases covered",
-    start: "Start the assessment",
     example: "Example:",
     ordinancePending:
       "We're still waiting for the verified text of the ordinance, so we don't show a fine or penalty for it yet.",
     about: "About KaBatas",
     dataStatus: "Data status",
     reviewedBody: "A lawyer has reviewed the amounts and penalties in this data.",
+    searchLabel: "Search laws or articles",
+    searchPlaceholder: "e.g. theft, Art. 315, deceit",
+    noMatch: "Nothing matched. Try another word or an article number.",
+    exampleNote: "This is only an example. It is not the only situation covered, and the result may differ depending on the circumstances.",
+    provisions: "Read the law",
+    officialSources: "Official sources",
   },
   notFound: {
     title: "Page not found",
@@ -454,7 +544,6 @@ const hil: Messages = {
     disclaimer: "Impormasyon legal, indi legal nga laygay",
     footer: "Impormasyon legal lang ini, indi legal nga laygay. Magpakonsulta sa abogado para sa imo kahimtangan.",
     lastUpdated: "Katapusan nga update sang datos",
-    consultLawyer: "Magpakonsulta sa abogado para sa imo kahimtangan.",
   },
   nav: {
     main: "Panguna nga nabigasyon",
@@ -490,6 +579,47 @@ const hil: Messages = {
     reminderLead: "Posible, indi sigurado.",
     reminderBody:
       "Ginapakita namon ang silot nga ginatakda sang layi. Ang matuod nga hukom nagadepende sa korte, sa ebidensya, kag sa mga kahimtangan.",
+    lead: "Paano gamiton ang KaBatas, ano ang buot silingon sang resulta, kag diin makapangayo sang bulig. Balikan ini kon nalibog ka.",
+    onThisPage: "Sa sini nga pahina",
+    howToTitle: "Paano gamiton ang KaBatas",
+    noNeedToKnow:
+      "Indi mo kinahanglan mahibal-an ang ngalan sang paglapas. Isaysay lang ang natabo, kag ang mga pamangkot magabulig sa pagtukoy sang mga natabo nga importante sa layi.",
+    similarDiffers:
+      "Bisan nagakaangay ang duha ka natabo, mahimo nga lain ang resulta. Halimbawa, kon ginkuha ang butang nga wala sing pahanugot, mahimo nga pagpanakaw ini; kon ginsalig mo ini kag wala ginbalik, mahimo nga estafa ukon sibil nga kaso.",
+    howTo: [
+      {
+        title: "Isaysay ang matuod nga natabo",
+        body: "Sa pahina sang Tanong, isulat sa imo kaugalingon nga tinaga ang natabo, sa Filipino ukon English. Indi mo kinahanglan nga ngalanan ang paglapas.",
+        tip: "Ilakip ang bili, lugar, kag kon may napilasan. Halimbawa: “Ginkawatan ako sang telepono sa dyip, mga ₱15,000.”",
+      },
+      {
+        title: "Sabta ang mga pamangkot parte sa mga natabo",
+        body: "Pamangkuton sang KaBatas ang mga detalye nga importante sa layi, pareho sang kon nagtugot ka, paano ginkuha ang butang, sin-o ang nagkuha, kag pila ang bili. Pinduta ang “Ngaa ginapamangkot ini?” kon gusto mo mahibal-an kon para sa ano ang pamangkot.",
+        tip: "Kon indi mo mahibal-an ang sabat, pilia ang “Hindi sigurado” ukon “Hindi ko alam.” Indi ini pagtag-anon sang KaBatas; isiling sang resulta kon ano pa ang kulang.",
+      },
+      {
+        title: "Tan-awa ang posible nga klasipikasyon",
+        body: "Makita mo ang posible nga paglapas, kon ngaa amo ini ang naggwa suno sa imo mga sabat, kag ang probisyon sang layi nga ginbasihan sini.",
+        tip: "Kon mas angay ang iban nga paglapas sa imo mga sabat, isiling ini sang resulta. Mabasa mo man ang opisyal nga teksto sang layi ukon ang link sa ginhalinan sini.",
+      },
+      {
+        title: "Intindiha ang posible nga silot kag ang mga limitasyon",
+        body: "Ang ginapakita amo ang sakop sang silot nga ginatakda sang layi, indi ang eksakto nga sentensya. Kon may sabat ka nga “Hindi sigurado,” kondisyonal ang resulta.",
+        tip: "Ang korte ang magadesisyon suno sa ebidensya kag sa tanan nga natabo.",
+      },
+      {
+        title: "Hibal-a ang masunod nga lakat",
+        body: "Pilia kon sin-o ka sa kahimtangan agod makita ang mga lakat nga para sa imo, kag kon diin may libre nga bulig legal.",
+        tip: "Puwede mo ilisan ang imo mga sabat ukon magsugod sang bag-o nga pagsusi bisan san-o.",
+      },
+    ],
+    rememberTitle: "Importante nga dumdumon",
+    limits: [
+      "Posible nga klasipikasyon ang resulta, indi pinal nga hukom.",
+      "Indi kapuli sang abogado ang KaBatas.",
+      "Ang matuod nga resulta nagadepende sa mga natabo, sa ebidensya, kag sa layi nga nagaaplikar. Ang korte ang magadesisyon.",
+      "Para sa matuod nga kaso, mangayo sang bulig sa kwalipikado nga abogado, PAO, ukon IBP.",
+    ],
   },
   home: {
     title: "Ano ang silot?",
@@ -638,13 +768,18 @@ const hil: Messages = {
     rulesNote:
       "Ang sakop sang silot ginakwenta sang nasulat nga mga pagsulundan halin sa teksto sang layi, indi sang AI: pareho nga sabat, pareho nga resulta.",
     covered: "Mga kaso nga sakop",
-    start: "Sugdan ang pagsusi",
     example: "Pananglitan:",
     ordinancePending:
       "Ginahulat pa namon ang beripikado nga teksto sang ordinansa, gani wala pa namon ginapakita ang multa ukon silot para diri.",
     about: "Nahanungod sa KaBatas",
     dataStatus: "Kahimtangan sang datos",
     reviewedBody: "Ginsusi sang abogado ang mga bili kag silot sa sini nga datos.",
+    searchLabel: "Mangita sang layi ukon artikulo",
+    searchPlaceholder: "pananglitan, pagpanakaw, Art. 315, panglimbong",
+    noMatch: "Wala sing nagtupong. Tilawi ang iban nga tinaga ukon numero sang artikulo.",
+    exampleNote: "Halimbawa lang ini. Indi lang ini ang kahimtangan nga sakop, kag mahimo nga lain ang resulta depende sa mga natabo.",
+    provisions: "Basaha ang layi",
+    officialSources: "Mga opisyal nga ginhalinan",
   },
   notFound: {
     title: "Wala sing amo sini nga panid",
