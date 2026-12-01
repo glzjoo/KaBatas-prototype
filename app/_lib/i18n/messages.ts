@@ -64,7 +64,7 @@ const fil = {
     examples: "Mga halimbawa",
     exampleCards: {
       theft: { label: "Pagnanakaw", text: "Nanakawan ako ng telepono sa jeep." },
-      estafa: { label: "Estafa", text: "Hindi binayaran ang inutang sa akin." },
+      estafa: { label: "Estafa", text: "Niloko ako: ipinagkatiwala ko ang pera pambili, pero ginastos niya." },
       noise: { label: "Ordinansa", text: "Sobrang ingay ng kapitbahay gabi-gabi." },
     },
   },
@@ -281,7 +281,7 @@ const en: Messages = {
     examples: "Examples",
     exampleCards: {
       theft: { label: "Theft", text: "My phone was stolen on the jeepney." },
-      estafa: { label: "Estafa", text: "A friend borrowed money and won't pay back the debt." },
+      estafa: { label: "Estafa", text: "I was scammed: I gave money to buy something for me, but they spent it." },
       noise: { label: "Ordinance", text: "My neighbor is way too noisy every night." },
     },
   },
@@ -495,7 +495,7 @@ const hil: Messages = {
     examples: "Mga pananglitan",
     exampleCards: {
       theft: { label: "Pagpangawat", text: "Ginkawat ang akon telepono sa dyip." },
-      estafa: { label: "Estafa", text: "Wala ginbayaran ang utang sa akon." },
+      estafa: { label: "Estafa", text: "Ginlimbongan ako: ginsalig ko ang kuwarta nga ipamakal, pero gin-gastos niya." },
       noise: { label: "Ordinansa", text: "Magahod gid ang akon kaingod kada gab-i." },
     },
   },
