@@ -332,7 +332,8 @@ describe("sources for Art. 315", () => {
       expect(r.legalBasis.amendment, r.ruleId).toBe("RA 10951 (2017), Sec. 85");
     }
     expect(results.filter((r) => r.legalBasis.article.includes("Art. 315")).length).toBeGreaterThan(0);
-  });
+    // Assesses every theft path (about 54,000), like the invariant walks.
+  }, 60_000);
 });
 
 describe("answers", () => {

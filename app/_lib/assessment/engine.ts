@@ -3,6 +3,7 @@ import {
   assistance,
   cases,
   estafaBrackets,
+  localizeBracketText,
   offenses,
   pruneAnswers,
   sources,
@@ -55,8 +56,8 @@ const barangayMissing = (a: Answers) => (a.sameCity === "unknown" ? [sameCityUnk
 function penaltyExplanation(name: LocalizedText, b: Bracket, article: string): LocalizedText {
   return {
     fil: `Batay sa mga sagot mo, ang nangyari ay maaaring ituring na ${name.fil.toLowerCase()} (${article}). Dahil ang halaga ay ${b.label}, ang parusang itinakda ng batas ay ${formatRange(b.min, b.max, "fil")} na pagkakakulong. ${notGuaranteed.fil}`,
-    en: `Based on your answers, this may be considered ${name.en.toLowerCase()} (${article}). Because the amount is ${b.label}, the penalty set by law is ${formatRange(b.min, b.max, "en")} of imprisonment. ${notGuaranteed.en}`,
-    hil: `Pasad sa imo mga sabat, ang natabo mahimo nga isipon nga ${name.hil.toLowerCase()} (${article}). Tungod kay ang balor ${b.label}, ang silot nga ginatakda sang layi amo ang ${formatRange(b.min, b.max, "hil")} nga pagkapriso. ${notGuaranteed.hil}`,
+    en: `Based on your answers, this may be considered ${name.en.toLowerCase()} (${article}). Because the amount is ${localizeBracketText(b.label, "en")}, the penalty set by law is ${formatRange(b.min, b.max, "en")} of imprisonment. ${notGuaranteed.en}`,
+    hil: `Pasad sa imo mga sabat, ang natabo mahimo nga isipon nga ${name.hil.toLowerCase()} (${article}). Tungod kay ang balor ${localizeBracketText(b.label, "hil")}, ang silot nga ginatakda sang layi amo ang ${formatRange(b.min, b.max, "hil")} nga pagkapriso. ${notGuaranteed.hil}`,
   };
 }
 
@@ -590,8 +591,8 @@ function simpleTheft({ a, missing, review, conditions, caseRefs }: TheftCase, br
     penalty: { name: bracket.penaltyName, min: bracket.min, max: bracket.max, condition: `Halagang ${bracket.label}` },
     explain: {
       fil: `Batay sa mga sagot mo, maaaring pagnanakaw ito (Art. 308): kinuha ang gamit ng iba nang walang pahintulot, at walang dahas, pananakot, o pagsira para makapasok. Dahil ang halaga ay ${bracket.label}, ang parusang itinakda ng ${bracket.clause} (ayon sa RA 10951) ay ${range("fil")} na pagkakakulong. ${conditional ? conditionalNote.fil : ""} ${notGuaranteed.fil}`,
-      en: `Based on your answers, this may be theft (Art. 308): someone else's property was taken without consent, and without violence, intimidation, or force to get in. Because the value is ${bracket.label}, the penalty set by ${bracket.clause} (as amended by RA 10951) is ${range("en")} of imprisonment. ${conditional ? conditionalNote.en : ""} ${notGuaranteed.en}`,
-      hil: `Pasad sa imo mga sabat, mahimo nga pagpanakaw ini (Art. 308): ginkuha ang butang sang iban nga wala sing pahanugot, kag wala sing kusog, pagpahadlok, ukon pagguba agod makasulod. Tungod kay ang balor ${bracket.label}, ang silot nga ginatakda sang ${bracket.clause} (suno sa RA 10951) amo ang ${range("hil")} nga pagkapriso. ${conditional ? conditionalNote.hil : ""} ${notGuaranteed.hil}`,
+      en: `Based on your answers, this may be theft (Art. 308): someone else's property was taken without consent, and without violence, intimidation, or force to get in. Because the value is ${localizeBracketText(bracket.label, "en")}, the penalty set by ${bracket.clause} (as amended by RA 10951) is ${range("en")} of imprisonment. ${conditional ? conditionalNote.en : ""} ${notGuaranteed.en}`,
+      hil: `Pasad sa imo mga sabat, mahimo nga pagpanakaw ini (Art. 308): ginkuha ang butang sang iban nga wala sing pahanugot, kag wala sing kusog, pagpahadlok, ukon pagguba agod makasulod. Tungod kay ang balor ${localizeBracketText(bracket.label, "hil")}, ang silot nga ginatakda sang ${bracket.clause} (suno sa RA 10951) amo ang ${range("hil")} nga pagkapriso. ${conditional ? conditionalNote.hil : ""} ${notGuaranteed.hil}`,
     },
     conditions: [...conditions, `Halagang ${bracket.label} → ${bracket.clause}.`, ...(barangay ? [barangayCondition] : [])],
     legalBasis: theftBasis(`Art. 308 (kahulugan), ${bracket.clause} (parusa)`, [...caseRefs, ...(barangay ? [sources.lgc] : [])]),
