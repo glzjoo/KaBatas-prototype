@@ -369,7 +369,7 @@ function LegalSources({ r }: { r: Result }) {
 }
 
 type LawText = { sourceUrl: string; chunks: { paragraph: string | null; content: string }[] };
-type FullTextState = { status: "idle" | "loading" | "missing" } | { status: "ready"; text: LawText };
+type FullTextState = { status: "idle" | "loading" | "missing" | "unavailable" } | { status: "ready"; text: LawText };
 
 function FullText({ lawRef }: { lawRef: LawTextRef }) {
   const t = useT();
@@ -385,10 +385,11 @@ function FullText({ lawRef }: { lawRef: LawTextRef }) {
     setState({ status: "loading" });
     try {
       const response = await fetch(`/api/law?${new URLSearchParams({ source: lawRef.source, article: lawRef.article })}`);
+      if (response.status === 404) return setState({ status: "missing" });
       if (!response.ok) throw new Error();
       setState({ status: "ready", text: (await response.json()) as LawText });
     } catch {
-      setState({ status: "missing" });
+      setState({ status: "unavailable" });
     }
   }
 
@@ -426,9 +427,9 @@ function FullText({ lawRef }: { lawRef: LawTextRef }) {
                 {t.results.fullTextSource}: {sourceLink(state.text.sourceUrl)}
               </p>
             </>
-          ) : state.status === "missing" ? (
+          ) : state.status === "missing" || state.status === "unavailable" ? (
             <p className="text-nav-muted">
-              {t.results.fullTextMissing} {sourceLink(source.url)}
+              {state.status === "missing" ? t.results.fullTextMissing : t.results.fullTextUnavailable} {sourceLink(source.url)}
             </p>
           ) : (
             <p className="text-nav-muted">{t.results.fullTextLoading}</p>
