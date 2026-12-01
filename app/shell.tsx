@@ -174,7 +174,7 @@ function Navbar() {
 export function AppShell({ children }: { children: ReactNode }) {
   const t = useT();
   const pathname = usePathname();
-  const dark = pathname === "/" || ["/assessment", "/results", "/batas", "/gabay", "/settings"].some((p) => pathname.startsWith(p));
+  const dark = pathname === "/" || ["/assessment", "/results", "/batas", "/gabay", "/settings", "/review"].some((p) => pathname.startsWith(p));
   return (
     <div className="flex min-h-dvh flex-col">
       <Navbar />
