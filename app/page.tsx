@@ -104,6 +104,14 @@ function ScenarioForm() {
     [],
   );
 
+  // Grow with the text up to the CSS max height, then scroll inside.
+  useLayoutEffect(() => {
+    const el = input.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (pending) return;
@@ -127,46 +135,46 @@ function ScenarioForm() {
   return (
     <form ref={form} onSubmit={onSubmit} noValidate>
       <div
-        className={`flex flex-col gap-4 rounded-xl border-2 bg-nav-text p-5 transition-colors md:flex-row md:items-center ${
+        className={`rounded-[10px] border-2 bg-[#d9d4cb] transition-colors duration-200 ${
           error ? "border-danger" : "border-transparent focus-within:border-nav-accent"
         }`}
       >
-        <div className="min-w-0 flex-1">
-          <label htmlFor="q" className="sr-only">
-            {t.home.describe}
-          </label>
-          <textarea
-            ref={input}
-            id="q"
-            rows={2}
-            value={value}
-            onChange={(e) => {
-              setValue(e.target.value);
-              if (error) setError(null);
-            }}
-            onKeyDown={onKeyDown}
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? errorId : hintId}
-            placeholder={t.home.placeholder}
-            className="block w-full resize-none scroll-mt-24 bg-transparent text-lg leading-relaxed text-nav-bg placeholder:text-[#666666] focus:outline-none"
-          />
-          <p className="mt-2 text-sm text-nav-line">Revised Penal Code · {site.coverage.city}</p>
+        <label htmlFor="q" className="sr-only">
+          {t.home.describe}
+        </label>
+        <textarea
+          ref={input}
+          id="q"
+          rows={2}
+          value={value}
+          onChange={(e) => {
+            setValue(e.target.value);
+            if (error) setError(null);
+          }}
+          onKeyDown={onKeyDown}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : hintId}
+          placeholder={t.home.placeholder}
+          className="block max-h-60 min-h-20 w-full resize-none scroll-mt-24 overflow-y-auto bg-transparent px-5 pt-4 pb-2 text-base leading-relaxed text-nav-bg placeholder:text-[#666666] focus-visible:outline-none! sm:text-lg"
+        />
+        <div className="flex items-center justify-between gap-3 border-t border-nav-bg/10 px-5 py-2.5">
+          <p className="min-w-0 text-sm leading-snug text-[#555555]">Revised Penal Code · {site.coverage.city}</p>
+          <button
+            type="submit"
+            disabled={pending}
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-nav-accent px-5 text-sm font-semibold text-nav-bg transition duration-150 hover:brightness-110 active:scale-[0.97] disabled:cursor-wait disabled:opacity-80 disabled:hover:brightness-100"
+          >
+            {pending ? (
+              <>
+                <Spinner /> {t.home.submitting}
+              </>
+            ) : (
+              <>
+                {t.home.submit} <ArrowRight className="h-4 w-4" />
+              </>
+            )}
+          </button>
         </div>
-        <button
-          type="submit"
-          disabled={pending}
-          className="flex h-12 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-nav-accent px-8 font-semibold text-nav-bg transition-opacity duration-150 hover:opacity-90 disabled:cursor-wait disabled:opacity-80 md:w-auto"
-        >
-          {pending ? (
-            <>
-              <Spinner /> {t.home.submitting}
-            </>
-          ) : (
-            <>
-              {t.home.submit} <ArrowRight className="h-4 w-4" />
-            </>
-          )}
-        </button>
       </div>
 
       <div className="mt-3 min-h-5 text-sm" aria-live="polite">
@@ -175,8 +183,8 @@ function ScenarioForm() {
             {error}
           </p>
         ) : (
-          <p id={hintId} className="text-nav-text">
-            {t.home.hint} <span className="hidden text-nav-muted sm:inline">{t.home.keyHint}</span>
+          <p id={hintId} className="text-nav-muted">
+            {t.home.hint} <span className="hidden text-nav-muted/70 sm:inline">{t.home.keyHint}</span>
           </p>
         )}
       </div>

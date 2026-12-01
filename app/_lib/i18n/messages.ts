@@ -95,7 +95,7 @@ const fil = {
     intro:
       "Ilarawan ang nangyari sa simpleng salita. Ibibigay namin ang posibleng parusa, ang sipi sa batas, at ang susunod mong hakbang.",
     describe: "Ilarawan ang nangyari",
-    placeholder: "Ilarawan ang nangyari… hal. nanakaw ang cellphone ko, ₱15,000",
+    placeholder: "Ikuwento ang nangyari. Halimbawa: May kumuha ng cellphone ko sa jeep habang nakaupo ako, mga ₱15,000 ang halaga.",
     emptyError: "Isulat muna ang nangyari bago magtanong.",
     submit: "Tanungin",
     submitting: "Sinusuri",
@@ -362,7 +362,7 @@ const en: Messages = {
     intro:
       "Describe what happened in plain words. We'll give you the possible penalty, the provision of law, and your next step.",
     describe: "Describe what happened",
-    placeholder: "Describe what happened… e.g. my phone was stolen, ₱15,000",
+    placeholder: "Tell us what happened. For example: Someone took my phone on a jeepney while I was seated, worth about ₱15,000.",
     emptyError: "Write what happened before asking.",
     submit: "Ask",
     submitting: "Checking",
@@ -626,7 +626,7 @@ const hil: Messages = {
     intro:
       "Ilaragway ang natabo sa simple nga mga tinaga. Ihatag namon ang posible nga silot, ang sitas sang layi, kag ang masunod mo nga tikang.",
     describe: "Ilaragway ang natabo",
-    placeholder: "Ilaragway ang natabo… pananglitan, ginkawat ang cellphone ko, ₱15,000",
+    placeholder: "Isaysay ang natabo. Halimbawa: May nagkuha sang cellphone ko sa dyip samtang nagapungko ako, mga ₱15,000 ang bili.",
     emptyError: "Isulat anay ang natabo antes mamangkot.",
     submit: "Pamangkot",
     submitting: "Ginasusi",
