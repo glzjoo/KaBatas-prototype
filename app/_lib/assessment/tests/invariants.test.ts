@@ -68,6 +68,22 @@ describe(`every reachable answer set (theft ${counts.theft}, estafa ${counts.est
     expectNone(failures, "results with missing or broken text");
   }, 60_000);
 
+  // Bracket labels are written in Filipino; English and Hiligaynon must show them through
+  // localizeBracketText, never raw (“Because the amount is ₱40,000 pababa”).
+  it("never shows a Filipino bracket label in an English or Hiligaynon explanation", () => {
+    const failures = check(({ result: r }) =>
+      (["en", "hil"] as const).map((l) => {
+        const m = r.explain[l].match(/\b(pababa|hanggang|buong saklaw)\b/);
+        return m ? `explain.${l} has “${m[0]}”` : false;
+      }),
+    );
+    expectNone(failures, "explanations with Filipino bracket words");
+    const lowest = results.find((c) => c.offense === "estafa" && c.answers.amount === "le40k" && c.result.status === "penalty")!;
+    expect(lowest.result.explain.en).toContain("₱40,000 or less");
+    expect(lowest.result.explain.hil).toContain("₱40,000 pakubos");
+    expect(lowest.result.explain.fil).toContain("₱40,000 pababa");
+  }, 60_000);
+
   it("has a penalty only when status is penalty, and a table only when status is table", () => {
     const failures = check(({ result: r }) => [
       (r.penalty !== undefined) !== (r.status === "penalty") && `status ${r.status} with penalty=${!!r.penalty}`,
