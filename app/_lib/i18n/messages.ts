@@ -284,7 +284,7 @@ const en: Messages = {
   nav: {
     main: "Main navigation",
     home: "KaBatas — home",
-    newQuestion: "Chat",
+    newQuestion: "Question",
     currentAssessment: "Assessment",
     results: "Results",
     noResultYet: "No results yet. Finish the assessment first.",
