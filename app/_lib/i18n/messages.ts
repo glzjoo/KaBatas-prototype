@@ -180,6 +180,8 @@ const fil = {
     calculating: "Kinakalkula ang resulta…",
     noResultTitle: "Walang resultang maipapakita",
     noResultBody: "Kailangan munang sagutin ang mga tanong ng pagsusuri.",
+    noResultLead:
+      "Dito lalabas ang posibleng klasipikasyon ng nangyari, ang parusang itinakda ng batas, ang pinagbatayang batas, at ang mga susunod mong hakbang.",
     startAssessment: "Magsimula ng pagsusuri",
     incompleteTitle: "Kulang pa ang mga sagot",
     incompleteBody: (n: number) => `May ${n} tanong pang kailangang sagutin bago makalkula ang resulta.`,
@@ -399,6 +401,8 @@ const en: Messages = {
     calculating: "Calculating the result…",
     noResultTitle: "No result to show",
     noResultBody: "You need to answer the assessment questions first.",
+    noResultLead:
+      "This is where you will see the possible classification of what happened, the penalty set by law, the law it comes from, and your next steps.",
     startAssessment: "Start an assessment",
     incompleteTitle: "Some answers are missing",
     incompleteBody: (n) =>
@@ -619,6 +623,8 @@ const hil: Messages = {
     calculating: "Ginakwenta ang resulta…",
     noResultTitle: "Wala sing resulta nga mapakita",
     noResultBody: "Kinahanglan sabton anay ang mga pamangkot sang pagsusi.",
+    noResultLead:
+      "Diri magguwa ang posible nga klasipikasyon sang natabo, ang silot nga ginatakda sang layi, ang layi nga ginbasihan, kag ang imo masunod nga mga lakat.",
     startAssessment: "Magsugod sang pagsusi",
     incompleteTitle: "Kulang pa ang mga sabat",
     incompleteBody: (n) => `May ${n} pa ka pamangkot nga kinahanglan sabton antes makwenta ang resulta.`,

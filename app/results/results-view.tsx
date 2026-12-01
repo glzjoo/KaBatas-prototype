@@ -648,24 +648,48 @@ export function ResultsSkeleton() {
 
 export function ResultsNotice(props: { kind: "empty" } | { kind: "incomplete"; missing: number; editHref: string }) {
   const t = useT();
-  const { title, body, href, action } =
-    props.kind === "empty"
-      ? { title: t.results.noResultTitle, body: t.results.noResultBody, href: "/", action: t.results.startAssessment }
-      : {
-          title: t.results.incompleteTitle,
-          body: t.results.incompleteBody(props.missing),
-          href: props.editHref,
-          action: t.results.continueAssessment,
-        };
+  const empty = props.kind === "empty";
+  const { title, body, href, action } = empty
+    ? { title: t.results.noResultTitle, body: t.results.noResultBody, href: "/", action: t.results.startAssessment }
+    : {
+        title: t.results.incompleteTitle,
+        body: t.results.incompleteBody(props.missing),
+        href: props.editHref,
+        action: t.results.continueAssessment,
+      };
   return (
-    <div className="flex flex-1 items-center justify-center bg-nav-bg px-6 py-10 text-nav-text md:px-10 lg:px-16 [&_:focus-visible]:outline-nav-accent!">
-      <div className="max-w-md text-center">
-        <h1 className="font-display text-2xl font-bold text-nav-text">{title}</h1>
-        <p className="mt-2 text-[15px] text-nav-muted">{body}</p>
-        <div className="mt-6 flex justify-center">
-          <Link href={href} className={goldButton}>
+    <div className="flex-1 bg-nav-bg py-10 text-nav-text md:py-16 [&_:focus-visible]:outline-nav-accent!">
+      <div className="mx-auto w-full max-w-[1600px] px-6 md:px-10 lg:px-16">
+        <div className="max-w-3xl">
+          <p className="text-sm font-medium uppercase tracking-wider text-nav-accent">{t.results.eyebrow}</p>
+          <h1 className="mt-3 font-display text-[32px] font-bold leading-tight md:text-5xl">{title}</h1>
+          {empty && <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-nav-muted">{t.results.noResultLead}</p>}
+          <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-nav-text">{body}</p>
+          <Link href={href} className={`${goldButton} mt-6`}>
             {action}
           </Link>
+
+          {empty && (
+            <section aria-labelledby="paano-results" className="mt-12 border-t border-nav-line pt-8">
+              <h2 id="paano-results" className="font-display text-xl font-bold">
+                {t.guide.howItWorks}
+              </h2>
+              <ol className="mt-5 grid gap-5 sm:grid-cols-3">
+                {t.guide.steps.map((s, i) => (
+                  <li key={s.title} className="flex gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#30291E] text-sm font-semibold text-nav-accent">
+                      {i + 1}
+                    </span>
+                    <span>
+                      <span className="block font-semibold text-nav-text">{s.title}</span>
+                      <span className="mt-1 block text-sm leading-snug text-nav-muted">{s.body}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+              <p className="mt-6 max-w-2xl text-sm leading-relaxed text-nav-muted">{t.guide.reminderBody}</p>
+            </section>
+          )}
         </div>
       </div>
     </div>
