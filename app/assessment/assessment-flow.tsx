@@ -120,8 +120,8 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
       offense={offense}
       via={draft.via}
       items={questions.map((x, i) => ({
-        label: x.summaryLabel,
-        answer: x.choices.find((c) => c.value === draft.answers[x.id])?.label,
+        label: x.summaryLabel[lang],
+        answer: x.choices.find((c) => c.value === draft.answers[x.id])?.label[lang],
         current: i === step,
         onEdit: () => goTo(i),
       }))}
@@ -173,11 +173,11 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
             tabIndex={-1}
             className="max-w-3xl font-display text-2xl font-bold leading-tight text-nav-text focus:outline-none md:text-[32px]"
           >
-            {q.title}
+            {q.title[lang]}
           </h2>
         </legend>
         <p id={`${q.id}-help`} className="mt-2 max-w-2xl text-[15px] leading-relaxed text-nav-muted">
-          {q.help}
+          {q.help[lang]}
         </p>
 
         <div className="mt-6 flex flex-col gap-3">
@@ -207,8 +207,8 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
                   {checked && <Check className="h-3 w-3" />}
                 </span>
                 <span>
-                  <span className="block text-[15px] font-medium text-nav-text">{c.label}</span>
-                  {c.hint && <span className="mt-1 block max-w-2xl text-sm leading-snug text-nav-muted">{c.hint}</span>}
+                  <span className="block text-[15px] font-medium text-nav-text">{c.label[lang]}</span>
+                  {c.hint && <span className="mt-1 block max-w-2xl text-sm leading-snug text-nav-muted">{c.hint[lang]}</span>}
                 </span>
               </label>
             );
@@ -222,7 +222,7 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
           <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
         </summary>
         <div className="mt-3 rounded-lg border border-nav-line bg-nav-raised px-4 py-3">
-          <p className="max-w-2xl text-sm leading-relaxed text-nav-muted">{q.why}</p>
+          <p className="max-w-2xl text-sm leading-relaxed text-nav-muted">{q.why[lang]}</p>
         </div>
       </details>
 
