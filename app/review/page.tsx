@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { reviewDocHtml } from "./docs";
 import { passphraseMatches } from "./passphrase";
 import { ReviewForm } from "./review-form";
 import { reviewSheet, type SheetSection } from "./sheet";
@@ -40,7 +41,7 @@ async function Review({ searchParams }: Pick<PageProps<"/review">, "searchParams
           <p className="max-w-2xl text-[15px] leading-relaxed text-nav-muted md:text-base">
             Below is every penalty bracket the app can show, exactly as our code holds it, with the provision it
             comes from. We are asking three things: are the brackets and penalties right under RA 10951; is the
-            provision on each one right; and are our interpretations (linked under each offense) fair. We are not
+            provision on each one right; and are our interpretations (listed under each offense) fair. We are not
             asking you to vouch for the app or to advise anyone.
           </p>
         </header>
@@ -97,7 +98,7 @@ function Section({ section, k, notesEnabled }: { section: SheetSection; k: strin
         </div>
       )}
 
-      {(section.sources.length > 0 || section.reviewDoc) && (
+      {section.sources.length > 0 && (
         <ul className="space-y-2 text-sm">
           {section.sources.map((s) => (
             <li key={s.url}>
@@ -107,20 +108,34 @@ function Section({ section, k, notesEnabled }: { section: SheetSection; k: strin
               <span className="text-nav-muted">· {s.detail}</span>
             </li>
           ))}
-          {section.reviewDoc && (
-            <li>
-              <a href={section.reviewDoc} className="font-semibold text-nav-accent hover:underline" target="_blank" rel="noreferrer">
-                Our interpretations and open questions for review
-              </a>
-            </li>
-          )}
         </ul>
       )}
+
+      {section.reviewDoc && <ReviewDoc path={section.reviewDoc} />}
 
       <div className="rounded-xl border border-nav-line bg-nav-hover p-5 md:p-6">
         <p className="mb-4 font-display text-lg font-bold">Your verdict on {section.name.en}</p>
         <ReviewForm offenseId={section.id} k={k} enabled={notesEnabled} />
       </div>
     </section>
+  );
+}
+
+function ReviewDoc({ path }: { path: string }) {
+  const html = reviewDocHtml(path);
+  return (
+    <details className="group rounded-xl border border-nav-line bg-nav-hover">
+      <summary className="cursor-pointer list-none px-5 py-4 font-semibold text-nav-accent hover:underline md:px-6">
+        Our interpretations and open questions for review
+        <span className="ml-2 inline-block transition-transform group-open:rotate-90" aria-hidden>
+          ›
+        </span>
+      </summary>
+      {html ? (
+        <div className="review-doc border-t border-nav-line px-5 py-5 md:px-6" dangerouslySetInnerHTML={{ __html: html }} />
+      ) : (
+        <p className="border-t border-nav-line px-5 py-4 text-sm text-nav-muted md:px-6">This list could not be loaded. Please ask the team for {path}.</p>
+      )}
+    </details>
   );
 }

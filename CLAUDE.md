@@ -27,7 +27,7 @@ Code 99: CSS Hackathon 2027, Track 1 (AI & Automation). Demo Day: Dec 12, 2026.
   URL, a log, analytics, or a request to any server except the classifier call, if one exists.
 - Every result screen says this is legal information, not legal advice, and that the
   court decides.
-- No secrets in `NEXT_PUBLIC_` variables. The repo is public.
+- No secrets in `NEXT_PUBLIC_` variables. Treat the repo as public, even while it is private.
 
 ## Layout
 

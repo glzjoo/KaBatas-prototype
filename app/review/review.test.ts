@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatRange } from "../_lib/assessment/engine";
 import { estafaBrackets, sources, theftBrackets } from "../_lib/assessment/offenses";
+import { reviewDocHtml } from "./docs";
 import { MIN_PASSPHRASE_LENGTH, passphraseMatches } from "./passphrase";
 import { reviewSheet } from "./sheet";
 
@@ -55,8 +56,22 @@ describe("reviewSheet", () => {
     expect(section("estafa").sources).toEqual([sources.ra10951]);
   });
 
-  it("links each offense's legal-review document", () => {
-    expect(section("theft").reviewDoc).toMatch(/docs\/legal-review\/theft\.md$/);
-    expect(section("estafa").reviewDoc).toMatch(/docs\/legal-review\/estafa\.md$/);
+  it("points each offense at its legal-review document", () => {
+    expect(section("theft").reviewDoc).toBe("theft.md");
+    expect(section("estafa").reviewDoc).toBe("estafa.md");
+  });
+
+  // The repo is private, so the lawyer reads these on the page, not on GitHub.
+  it.each(["theft", "estafa"] as const)("renders the %s legal-review document as HTML", (id) => {
+    const html = reviewDocHtml(section(id).reviewDoc!);
+    expect(html).toBeTruthy();
+    expect(html).toContain("<table>");
+    expect(html).toContain("<h2");
+    expect(html).not.toContain("github.com/glzjoo");
+  });
+
+  it("returns null for a missing document or a path outside the folder", () => {
+    expect(reviewDocHtml("nope.md")).toBeNull();
+    expect(reviewDocHtml("../../.env.local")).toBeNull();
   });
 });

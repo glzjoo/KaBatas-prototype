@@ -4,11 +4,9 @@ import type { Bracket, LocalizedText, OffenseId, Source } from "../_lib/assessme
 
 /*
  * What the lawyer reviews, taken straight from offenses.ts: no copy, no rewording. The
- * interpretations awaiting review live in docs/legal-review/<offense>.md and are linked, not
- * retyped, so there is one source for each.
+ * interpretations awaiting review live in docs/legal-review/<offense>.md and are shown from that
+ * file, not retyped, so there is one source for each.
  */
-
-export const REVIEW_DOCS_URL = "https://github.com/glzjoo/KaBatas-prototype/blob/main/docs/legal-review";
 
 export type SheetRow = {
   value: string;
@@ -29,6 +27,7 @@ export type SheetSection = {
   status: "brackets" | "pending-data";
   rows: SheetRow[];
   sources: Source[];
+  /** File in docs/legal-review/ shown under the section (app/review/docs.ts). */
   reviewDoc?: string;
 };
 
@@ -52,7 +51,7 @@ export function reviewSheet(): SheetSection[] {
       rows: theftBrackets.map(row),
       // Art. 309 as amended (RA 10951), Art. 310 (BP 71), Arts. 308 and 332 (Act 3815).
       sources: [sources.ra10951, sources.bp71, sources.rpc],
-      reviewDoc: `${REVIEW_DOCS_URL}/theft.md`,
+      reviewDoc: "theft.md",
     },
     {
       ...base(estafa),
@@ -60,7 +59,7 @@ export function reviewSheet(): SheetSection[] {
       rows: estafaBrackets.map(row),
       // RA 10951, Sec. 85 re-enacts all of Art. 315.
       sources: [sources.ra10951],
-      reviewDoc: `${REVIEW_DOCS_URL}/estafa.md`,
+      reviewDoc: "estafa.md",
     },
     { ...base(noise), status: "pending-data", rows: [], sources: [] },
   ];
