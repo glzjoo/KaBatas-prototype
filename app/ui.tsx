@@ -28,6 +28,9 @@ export const titleClass = "text-balance font-display text-[32px] font-extrabold 
 export const leadClass = "max-w-2xl text-base leading-relaxed text-nav-muted md:text-lg";
 export const subheadClass = "text-sm font-semibold uppercase tracking-wider text-nav-muted";
 export const h2Class = "font-display text-2xl font-bold leading-tight tracking-[-0.02em] text-nav-text md:text-[28px]";
+/* Card surfaces (Laws, Guide): canvas < card < inset. */
+export const surfaceCard = "rounded-2xl border border-surface-card-line bg-surface-card shadow-card";
+export const surfaceInset = "rounded-xl border border-surface-inset-line bg-surface-inset";
 
 const button =
   "inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 text-sm transition duration-150 disabled:cursor-not-allowed disabled:opacity-50";

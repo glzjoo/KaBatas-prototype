@@ -21,6 +21,8 @@ import {
   site,
   Speaker,
   subheadClass,
+  surfaceCard,
+  surfaceInset,
   Wallet,
 } from "../ui";
 
@@ -34,9 +36,8 @@ const relatedArticles: Record<OffenseId, string> = {
   noise: "",
 };
 
-/* Surfaces: canvas < card < inset. */
-const card = "rounded-2xl border border-surface-card-line bg-surface-card shadow-card";
-const inset = "rounded-xl border border-surface-inset-line bg-surface-inset";
+const card = surfaceCard;
+const inset = surfaceInset;
 
 type Filter = OffenseId | "all";
 
