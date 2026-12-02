@@ -23,6 +23,19 @@
   --nav-card-hover: #202022;
   --nav-hover-line: rgb(255 255 255 / 0.14);
   --nav-divider: rgb(255 255 255 / 0.08);
+
+  /* Laws page surfaces: filled charcoal steps with low-contrast dark grey borders. */
+  --canvas: #0b0b0c;
+  --surface-card: #151516;
+  --surface-card-line: #262628;
+  --surface-divider: #1c1c1e;
+  --surface-inset: #1e1e20;
+  --surface-inset-line: #2e2e30;
+  --surface-bar: #1f1f21;
+  --surface-bar-hover: #262629;
+  --surface-pill: #1c1c1e;
+  --surface-pill-text: #d4d4d8;
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 10px 28px rgb(0 0 0 / 0.45);
 }
 
 html[data-lang-pending] body {
@@ -51,6 +64,17 @@ html[data-lang-pending] body {
   --color-nav-card-hover: var(--nav-card-hover);
   --color-nav-hover-line: var(--nav-hover-line);
   --color-nav-divider: var(--nav-divider);
+  --color-canvas: var(--canvas);
+  --color-surface-card: var(--surface-card);
+  --color-surface-card-line: var(--surface-card-line);
+  --color-surface-inset: var(--surface-inset);
+  --color-surface-inset-line: var(--surface-inset-line);
+  --color-surface-divider: var(--surface-divider);
+  --color-surface-bar: var(--surface-bar);
+  --color-surface-bar-hover: var(--surface-bar-hover);
+  --color-surface-pill: var(--surface-pill);
+  --color-surface-pill-text: var(--surface-pill-text);
+  --shadow-card: var(--card-shadow);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;

@@ -9,7 +9,13 @@ import { ChevronDown, External } from "../ui";
 type LawText = { sourceUrl: string; chunks: { paragraph: string | null; content: string }[] };
 type FullTextState = { status: "idle" | "loading" | "missing" | "unavailable" } | { status: "ready"; text: LawText };
 
-export function FullText({ lawRef }: { lawRef: LawTextRef }) {
+/* "default" is the results page; "card" sits on the Laws page's charcoal cards. */
+const tones = {
+  default: { box: "rounded-lg bg-nav-inset", hover: "hover:bg-nav-line", line: "border-nav-line" },
+  card: { box: "rounded-xl border border-surface-inset-line bg-surface-bar", hover: "hover:bg-surface-bar-hover", line: "border-surface-inset-line" },
+};
+
+export function FullText({ lawRef, tone = "default" }: { lawRef: LawTextRef; tone?: keyof typeof tones }) {
   const t = useT();
   const id = useId();
   const [open, setOpen] = useState(false);
@@ -38,13 +44,13 @@ export function FullText({ lawRef }: { lawRef: LawTextRef }) {
   );
 
   return (
-    <div className="overflow-hidden rounded-lg bg-nav-inset">
+    <div className={`overflow-hidden ${tones[tone].box}`}>
       <button
         type="button"
         aria-expanded={open}
         aria-controls={id}
         onClick={toggle}
-        className="flex w-full items-center justify-between gap-4 px-inset py-3 text-left text-sm transition-colors hover:bg-nav-line"
+        className={`flex w-full items-center justify-between gap-4 px-inset py-3 text-left text-sm transition-colors ${tones[tone].hover}`}
       >
         <span className="font-semibold text-nav-accent">
           {t.results.viewFullText} · Art. {lawRef.article}
@@ -52,7 +58,7 @@ export function FullText({ lawRef }: { lawRef: LawTextRef }) {
         <ChevronDown className={`h-4 w-4 shrink-0 text-nav-muted transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div id={id} className="border-t border-nav-line px-inset py-4 text-base" aria-live="polite">
+        <div id={id} className={`border-t px-inset py-4 text-base ${tones[tone].line}`} aria-live="polite">
           {state.status === "ready" ? (
             <>
               <p className="text-sm text-nav-muted">{t.results.fullTextNote}</p>

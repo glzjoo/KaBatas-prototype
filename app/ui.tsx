@@ -185,6 +185,13 @@ export const Scale = (p: IconProps) => (
   </Base>
 );
 
+export const Search = (p: IconProps) => (
+  <Base {...p}>
+    <circle cx="8.75" cy="8.75" r="5.25" />
+    <path d="m12.75 12.75 4 4" />
+  </Base>
+);
+
 export const Close = (p: IconProps) => (
   <Base {...p}>
     <path d="M5 5l10 10M15 5 5 15" />
