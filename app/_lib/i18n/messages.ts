@@ -74,7 +74,6 @@ const fil = {
       {
         title: "Unawain ang posibleng parusa at ang mga limitasyon",
         body: "Ang ipinapakita ay ang saklaw ng parusang itinakda ng batas, hindi ang tiyak na sentensya. Kung may sagot kang “Hindi sigurado,” kondisyonal ang resulta.",
-        tip: "Ang korte ang magpapasya batay sa ebidensya at sa lahat ng pangyayari.",
       },
       {
         title: "Alamin ang susunod na hakbang",
@@ -82,6 +81,7 @@ const fil = {
         tip: "Puwede mong baguhin ang iyong mga sagot o magsimula ng bagong pagsusuri anumang oras.",
       },
     ],
+    moreDetails: "Higit pang detalye",
     rememberTitle: "Mahalagang tandaan",
     limits: [
       "Posibleng klasipikasyon ang resulta, hindi pinal na hatol.",
@@ -348,7 +348,6 @@ const en: Messages = {
       {
         title: "Understand the possible penalty and the limits",
         body: "What you see is the penalty range set by law, not the exact sentence. If you answered “Hindi sigurado,” the result is conditional.",
-        tip: "The court decides, based on the evidence and all the circumstances.",
       },
       {
         title: "See your next steps",
@@ -356,6 +355,7 @@ const en: Messages = {
         tip: "You can change your answers or start a new assessment at any time.",
       },
     ],
+    moreDetails: "More details",
     rememberTitle: "Important to remember",
     limits: [
       "A result is a possible classification, not a final judgment.",
@@ -619,7 +619,6 @@ const hil: Messages = {
       {
         title: "Intindiha ang posible nga silot kag ang mga limitasyon",
         body: "Ang ginapakita amo ang sakop sang silot nga ginatakda sang layi, indi ang eksakto nga sentensya. Kon may sabat ka nga “Hindi sigurado,” kondisyonal ang resulta.",
-        tip: "Ang korte ang magadesisyon suno sa ebidensya kag sa tanan nga natabo.",
       },
       {
         title: "Hibal-a ang masunod nga lakat",
@@ -627,6 +626,7 @@ const hil: Messages = {
         tip: "Puwede mo ilisan ang imo mga sabat ukon magsugod sang bag-o nga pagsusi bisan san-o.",
       },
     ],
+    moreDetails: "Dugang nga detalye",
     rememberTitle: "Importante nga dumdumon",
     limits: [
       "Posible nga klasipikasyon ang resulta, indi pinal nga hukom.",

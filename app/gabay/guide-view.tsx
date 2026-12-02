@@ -6,6 +6,7 @@ import { formatDate } from "../_lib/i18n/messages";
 import { useLanguage } from "../i18n";
 import {
   ArrowRight,
+  ChevronDown,
   container,
   External,
   h2Class,
@@ -14,147 +15,133 @@ import {
   PageHeader,
   primaryButton,
   site,
+  surfaceCard,
+  surfaceInset,
 } from "../ui";
 
 
 export function GuideView() {
   const { lang, t } = useLanguage();
   const g = t.guide;
-  const stepLinks = [
-    { href: "/", label: t.nav.newQuestion },
-    null,
-    { href: lawsHref.page, label: t.nav.laws },
-    null,
-    null,
-  ];
-  const toc = [
-    { id: "paano", label: g.howToTitle },
-    { id: "tandaan", label: g.rememberTitle },
-    { id: "tulong", label: t.results.freeLegalHelp },
-    { id: "datos", label: t.laws.dataStatus },
-  ];
+  // The three short steps, each with the detailed steps it covers folded underneath.
+  const steps = g.steps.map((step, i) => ({
+    ...step,
+    details: i < 2 ? [g.howTo[i]] : g.howTo.slice(2),
+    link: [{ href: "/", label: t.nav.newQuestion }, null, { href: lawsHref.page, label: t.nav.laws }][i],
+  }));
 
   return (
-    <div className={page}>
-      <div className={`${container} space-y-8`}>
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end lg:gap-12">
-          <PageHeader kicker="KaBatas" title={g.title} lead={g.lead} />
-          <nav aria-label={g.onThisPage}>
-            <p className="text-sm text-nav-muted">{g.onThisPage}</p>
-            <ul className="mt-2 flex flex-wrap gap-2">
-              {toc.map((s) => (
-                <li key={s.id}>
-                  <a
-                    href={`#${s.id}`}
-                    className="inline-flex rounded-lg border border-nav-line px-3 py-1.5 text-sm text-nav-muted transition-colors duration-150 hover:border-nav-accent hover:text-nav-text"
-                  >
-                    {s.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
+    <div className={`${page} bg-canvas!`}>
+      <div className={`${container} space-y-10`}>
+        <PageHeader kicker="KaBatas" title={g.title} lead={g.lead} />
 
-        <section
-          id="paano"
-          aria-labelledby="paano-title"
-          className="grid scroll-mt-24 gap-8 border-t border-nav-line pt-8 lg:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] lg:gap-12"
-        >
-          <div>
+        <section id="paano" aria-labelledby="paano-title" className="scroll-mt-24 space-y-5 border-t border-surface-divider pt-10">
+          <div className="max-w-3xl">
             <h2 id="paano-title" className={h2Class}>
               {g.howToTitle}
             </h2>
-            <div className="mt-5 space-y-3 border-l-2 border-nav-accent pl-4">
-              <p className="text-base font-medium leading-relaxed text-nav-text">{g.noNeedToKnow}</p>
-              <p className="text-base leading-relaxed text-nav-muted">{g.similarDiffers}</p>
-            </div>
-            <Link href="/" className={`${primaryButton} mt-6 w-full sm:w-auto`}>
-              {t.results.startAssessment} <ArrowRight className="h-4 w-4" />
-            </Link>
+            <p className="mt-3 text-base leading-relaxed text-nav-muted">{g.similarDiffers}</p>
           </div>
-
-          <ol className="grid gap-x-10 gap-y-6 md:grid-cols-2">
-            {g.howTo.map((s, i) => {
-              const link = stepLinks[i];
-              return (
-                <li key={s.title} className="flex gap-4 border-t border-nav-line pt-5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold-soft text-sm font-semibold text-nav-accent">
-                    {i + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <h3 className="font-display text-lg font-bold leading-snug text-nav-text">{s.title}</h3>
-                    <p className="mt-2 text-base leading-relaxed text-nav-text">{s.body}</p>
-                    <p className="mt-2 text-base leading-relaxed text-nav-muted">{s.tip}</p>
-                    {link && (
-                      <Link href={link.href} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-nav-accent hover:underline">
-                        {link.label} <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                    )}
+          <ol className="grid items-start gap-4 md:grid-cols-3">
+            {steps.map((step, i) => (
+              <li key={step.title} className={`${surfaceCard} p-5 md:p-6`}>
+                <span className="flex h-9 w-9 items-center justify-center rounded-full border border-gold-line bg-gold-soft text-sm font-semibold text-nav-accent">
+                  {i + 1}
+                </span>
+                <h3 className="mt-4 font-display text-xl font-bold leading-snug text-nav-text">{step.title}</h3>
+                <p className="mt-1 text-base leading-relaxed text-nav-muted">{step.body}</p>
+                {step.link && (
+                  <Link href={step.link.href} className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-nav-accent hover:underline">
+                    {step.link.label} <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                )}
+                <details className="group mt-4 border-t border-surface-divider pt-3">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium text-nav-muted hover:text-nav-text [&::-webkit-details-marker]:hidden">
+                    {g.moreDetails}
+                    <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    {step.details.map((d) => (
+                      <div key={d.title} className={`${surfaceInset} px-4 py-3`}>
+                        {step.details.length > 1 && <p className="text-sm font-semibold text-nav-text">{d.title}</p>}
+                        <p className="text-sm leading-relaxed text-nav-text">{d.body}</p>
+                        {"tip" in d && <p className="mt-1 text-sm leading-relaxed text-nav-muted">{d.tip}</p>}
+                      </div>
+                    ))}
                   </div>
-                </li>
-              );
-            })}
+                </details>
+              </li>
+            ))}
           </ol>
         </section>
 
-        <div className="grid gap-8 border-t border-nav-line pt-8 lg:grid-cols-2 lg:gap-12">
-          <section id="tandaan" aria-labelledby="tandaan-title" className="scroll-mt-24">
+        <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-6">
+          <section id="tandaan" aria-labelledby="tandaan-title" className="scroll-mt-24 space-y-4">
             <h2 id="tandaan-title" className={h2Class}>
               {g.rememberTitle}
             </h2>
-            <ul className="mt-5 space-y-3 border-l-2 border-nav-accent pl-4">
+            <ul className={`${surfaceCard} space-y-3 p-5 md:p-6`}>
               {g.limits.map((l) => (
-                <li key={l} className="text-[17px] leading-relaxed text-nav-text">
+                <li key={l} className="flex gap-3 text-base leading-relaxed text-nav-text">
+                  <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-nav-accent" />
                   {l}
                 </li>
               ))}
             </ul>
-            <p className="mt-5 text-base leading-relaxed text-nav-muted">{t.laws.rulesNote}</p>
           </section>
 
-          <div className="space-y-8">
-            <section id="tulong" aria-labelledby="tulong-title" className="scroll-mt-24">
-              <h2 id="tulong-title" className={h2Class}>
-                {t.results.freeLegalHelp}
-              </h2>
-              <ul className="mt-5 divide-y divide-nav-line border-y border-nav-line">
-                {[assistance.pao, assistance.ibp].map((a) => (
-                  <li key={a.title} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
-                    <span>
-                      <span className="block text-base font-semibold text-nav-text">{a.title}</span>
-                      <span className="mt-1 block text-base leading-relaxed text-nav-muted">{a.detail}</span>
+          <section id="tulong" aria-labelledby="tulong-title" className="scroll-mt-24 space-y-4">
+            <h2 id="tulong-title" className={h2Class}>
+              {t.results.freeLegalHelp}
+            </h2>
+            <div className={`${surfaceCard} space-y-3 p-5 md:p-6`}>
+              {[assistance.pao, assistance.ibp].map((a) => (
+                <a
+                  key={a.title}
+                  href={a.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`${surfaceInset} group flex items-start justify-between gap-4 px-4 py-3 transition-colors hover:bg-surface-bar-hover`}
+                >
+                  <span>
+                    <span className="block text-base font-semibold text-nav-text">{a.title}</span>
+                    <span className="mt-0.5 block text-sm leading-relaxed text-nav-muted">{a.detail}</span>
+                    <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-nav-accent group-hover:underline">
+                      {a.hrefLabel}
                     </span>
-                    <a
-                      href={a.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-nav-accent hover:underline"
-                    >
-                      {a.hrefLabel} <External className="h-3.5 w-3.5" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 text-sm leading-relaxed text-nav-muted">{t.results.officialSitesOnly}</p>
-            </section>
-
-            <section id="datos" aria-labelledby="datos-title" className="scroll-mt-24 border-t border-nav-line pt-8">
-              <h2 id="datos-title" className={h2Class}>
-                {t.laws.dataStatus}
-              </h2>
-              <p className="mt-4 text-[17px] font-medium text-nav-text">
-                {site.lawyerReviewed ? g.lawyerReviewed : g.notLawyerReviewed}
-              </p>
-              <p className="mt-2 text-base leading-relaxed text-nav-muted">
-                {site.lawyerReviewed ? t.laws.reviewedBody : t.results.provisionalBody}
-              </p>
-              <p className="mt-3 text-sm text-nav-muted">
-                {t.site.lastUpdated}: <span className="text-nav-text">{formatDate(site.lastUpdated, lang)}</span>
-              </p>
-            </section>
-          </div>
+                  </span>
+                  <External className="mt-1 h-4 w-4 shrink-0 text-nav-muted transition-colors group-hover:text-nav-accent" />
+                </a>
+              ))}
+              <p className="text-xs leading-relaxed text-nav-muted">{t.results.officialSitesOnly}</p>
+            </div>
+          </section>
         </div>
+
+        <section id="datos" aria-labelledby="datos-title" className="scroll-mt-24 space-y-4">
+          <h2 id="datos-title" className={h2Class}>
+            {t.laws.dataStatus}
+          </h2>
+          <div className={`${surfaceCard} p-5 md:p-6`}>
+            <p className="flex items-center gap-2 text-base font-semibold text-nav-text">
+              <span aria-hidden className={`h-2 w-2 rounded-full ${site.lawyerReviewed ? "bg-nav-accent" : "bg-nav-muted"}`} />
+              {site.lawyerReviewed ? g.lawyerReviewed : g.notLawyerReviewed}
+            </p>
+            <p className="mt-2 max-w-3xl text-base leading-relaxed text-nav-muted">
+              {site.lawyerReviewed ? t.laws.reviewedBody : t.results.provisionalBody} {t.laws.rulesNote}
+            </p>
+            <p className="mt-4 border-t border-surface-divider pt-3 text-sm text-nav-muted">
+              {t.site.lastUpdated}: <span className="text-nav-text">{formatDate(site.lastUpdated, lang)}</span>
+            </p>
+          </div>
+        </section>
+
+        <aside className={`${surfaceCard} flex flex-col gap-4 border-l-[3px] border-l-nav-accent p-5 md:flex-row md:items-center md:justify-between md:gap-8 md:p-6`}>
+          <p className="max-w-2xl text-base leading-relaxed text-nav-text">{g.noNeedToKnow}</p>
+          <Link href="/" className={`${primaryButton} h-11 shrink-0 self-start border border-nav-accent px-5 text-canvas! md:self-auto`}>
+            {t.results.startAssessment} <ArrowRight className="h-4 w-4" />
+          </Link>
+        </aside>
       </div>
     </div>
   );
