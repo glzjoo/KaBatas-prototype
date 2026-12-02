@@ -53,7 +53,15 @@ export function FullText({ lawRef, tone = "default" }: { lawRef: LawTextRef; ton
         className={`flex w-full items-center justify-between gap-4 px-inset py-3 text-left text-sm transition-colors ${tones[tone].hover}`}
       >
         <span className="font-semibold text-nav-accent">
-          {t.results.viewFullText} · Art. {lawRef.article}
+          {tone === "card" ? (
+            <>
+              <span className="sr-only">{t.results.viewFullText} · </span>Art. {lawRef.article}
+            </>
+          ) : (
+            <>
+              {t.results.viewFullText} · Art. {lawRef.article}
+            </>
+          )}
         </span>
         <ChevronDown className={`h-4 w-4 shrink-0 text-nav-muted transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
