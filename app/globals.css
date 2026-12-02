@@ -53,8 +53,12 @@ html[data-lang-pending] body {
   --color-nav-divider: var(--nav-divider);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Body copy: 16px / 1.65 everywhere leading-relaxed is used. */
+  --text-base--line-height: 1.65;
+  --leading-relaxed: 1.65;
 
   --spacing-gutter: 1rem;
   --spacing-gutter-sm: 1.5rem;
@@ -89,6 +93,22 @@ body {
   background: var(--nav-bg);
   color: var(--nav-text);
   font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+}
+
+/* Headings: Manrope, slightly tight. Utilities still override (base layer). */
+@layer base {
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  h1, h2, h3, h4 {
+    font-weight: 700;
+    text-wrap: balance;
+  }
 }
 
 :focus-visible {
@@ -151,12 +171,12 @@ body {
 /* Legal-review checklist rendered from docs/legal-review/*.md on /review. */
 .review-doc {
   color: var(--nav-text);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.65;
   max-width: 52rem;
 }
 .review-doc > * + * { margin-top: 0.9rem; }
-.review-doc h2 { margin-top: 2rem; font-size: 1.15rem; font-weight: 700; }
+.review-doc h2 { margin-top: 2rem; font-size: 1.2rem; font-weight: 700; }
 .review-doc h3 { margin-top: 1.5rem; font-size: 1rem; font-weight: 700; }
 .review-doc p, .review-doc li { color: var(--nav-muted); }
 .review-doc strong { color: var(--nav-text); }
@@ -165,7 +185,7 @@ body {
 .review-doc ol { list-style: decimal; padding-left: 1.6rem; }
 .review-doc li + li, .review-doc li > * + * { margin-top: 0.5rem; }
 .review-doc code {
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-family: var(--font-mono);
   font-size: 0.85em;
   overflow-wrap: anywhere;
   color: var(--nav-text);

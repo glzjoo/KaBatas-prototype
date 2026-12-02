@@ -160,7 +160,7 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
 
       {step === 0 && scenario && (
         <div className="mt-6 flex justify-end">
-          <p className="max-w-[75%] rounded-lg bg-nav-inset px-4 py-3 text-[15px] leading-relaxed text-nav-text">
+          <p className="max-w-[75%] rounded-lg bg-nav-inset px-4 py-3 text-base leading-relaxed text-nav-text">
             {scenario}
           </p>
         </div>
@@ -176,7 +176,7 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
             {q.title[lang]}
           </h2>
         </legend>
-        <p id={`${q.id}-help`} className="mt-2 max-w-2xl text-[15px] leading-relaxed text-nav-muted">
+        <p id={`${q.id}-help`} className="mt-2 max-w-2xl text-base leading-relaxed text-nav-muted">
           {q.help[lang]}
         </p>
 
@@ -207,7 +207,7 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
                   {checked && <Check className="h-3 w-3" />}
                 </span>
                 <span>
-                  <span className="block text-[15px] font-medium text-nav-text">{c.label[lang]}</span>
+                  <span className="block text-base font-medium text-nav-text">{c.label[lang]}</span>
                   {c.hint && <span className="mt-1 block max-w-2xl text-sm leading-snug text-nav-muted">{c.hint[lang]}</span>}
                 </span>
               </label>
@@ -373,7 +373,7 @@ function Summary({
         </ol>
       </div>
 
-      <p className="text-xs leading-relaxed text-nav-muted">{t.site.disclaimer}.</p>
+      <p className="text-sm leading-relaxed text-nav-muted">{t.site.disclaimer}.</p>
     </div>
   );
 }
@@ -404,7 +404,7 @@ function OffensePicker({
       </p>
 
       {scenario && reason === "unsupported" && (
-        <p className="mt-6 rounded-xl bg-nav-inset px-4 py-3 text-[15px] leading-relaxed text-nav-text">{scenario}</p>
+        <p className="mt-6 rounded-xl bg-nav-inset px-4 py-3 text-base leading-relaxed text-nav-text">{scenario}</p>
       )}
 
       <ul className="mt-6 space-y-2">
@@ -418,7 +418,7 @@ function OffensePicker({
               }`}
             >
               <span>
-                <span className="block text-[15px] font-medium text-nav-text">
+                <span className="block text-base font-medium text-nav-text">
                   {o.name[lang]} <span className="font-mono text-xs font-normal text-nav-muted">{o.ref}</span>
                 </span>
                 <span className="mt-1 block text-sm text-nav-muted">{o.description}</span>
@@ -432,7 +432,7 @@ function OffensePicker({
             type="button"
             onClick={() => setNone(true)}
             aria-expanded={none}
-            className="w-full rounded-xl border border-dashed border-nav-line-strong px-inset py-3 text-left sm:px-5 sm:py-4 text-[15px] text-nav-muted transition-colors hover:border-nav-accent hover:text-nav-text"
+            className="w-full rounded-xl border border-dashed border-nav-line-strong px-inset py-3 text-left sm:px-5 sm:py-4 text-base text-nav-muted transition-colors hover:border-nav-accent hover:text-nav-text"
           >
             {t.assessment.noneOfThese}
           </button>
@@ -441,7 +441,7 @@ function OffensePicker({
 
       {none && (
         <div role="status" className="mt-4 rounded-xl border border-nav-line border-l-2 border-l-nav-accent bg-nav-raised p-inset">
-          <p className="text-[15px] font-medium text-nav-text">{t.assessment.notCoveredTitle}</p>
+          <p className="text-base font-medium text-nav-text">{t.assessment.notCoveredTitle}</p>
           <p className="mt-1 text-sm leading-relaxed text-nav-muted">
             {t.assessment.notCovered.before}{" "}
             <a href="https://www.pao.gov.ph" target="_blank" rel="noreferrer" className="text-nav-accent underline">

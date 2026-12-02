@@ -67,7 +67,7 @@ export function GuideView() {
             </h2>
             <div className="mt-5 space-y-3 border-l-2 border-nav-accent pl-4">
               <p className="text-base font-medium leading-relaxed text-nav-text">{g.noNeedToKnow}</p>
-              <p className="text-[15px] leading-relaxed text-nav-muted">{g.similarDiffers}</p>
+              <p className="text-base leading-relaxed text-nav-muted">{g.similarDiffers}</p>
             </div>
             <Link href="/" className={`${primaryButton} mt-6 w-full sm:w-auto`}>
               {t.results.startAssessment} <ArrowRight className="h-4 w-4" />
@@ -85,7 +85,7 @@ export function GuideView() {
                   <div className="min-w-0">
                     <h3 className="font-display text-lg font-bold leading-snug text-nav-text">{s.title}</h3>
                     <p className="mt-2 text-base leading-relaxed text-nav-text">{s.body}</p>
-                    <p className="mt-2 text-[15px] leading-relaxed text-nav-muted">{s.tip}</p>
+                    <p className="mt-2 text-base leading-relaxed text-nav-muted">{s.tip}</p>
                     {link && (
                       <Link href={link.href} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-nav-accent hover:underline">
                         {link.label} <ArrowRight className="h-3.5 w-3.5" />
@@ -110,7 +110,7 @@ export function GuideView() {
                 </li>
               ))}
             </ul>
-            <p className="mt-5 text-[15px] leading-relaxed text-nav-muted">{t.laws.rulesNote}</p>
+            <p className="mt-5 text-base leading-relaxed text-nav-muted">{t.laws.rulesNote}</p>
           </section>
 
           <div className="space-y-8">
@@ -123,7 +123,7 @@ export function GuideView() {
                   <li key={a.title} className="flex flex-col gap-2 py-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
                     <span>
                       <span className="block text-base font-semibold text-nav-text">{a.title}</span>
-                      <span className="mt-1 block text-[15px] leading-relaxed text-nav-muted">{a.detail}</span>
+                      <span className="mt-1 block text-base leading-relaxed text-nav-muted">{a.detail}</span>
                     </span>
                     <a
                       href={a.href}
@@ -146,7 +146,7 @@ export function GuideView() {
               <p className="mt-4 text-[17px] font-medium text-nav-text">
                 {site.lawyerReviewed ? g.lawyerReviewed : g.notLawyerReviewed}
               </p>
-              <p className="mt-2 text-[15px] leading-relaxed text-nav-muted">
+              <p className="mt-2 text-base leading-relaxed text-nav-muted">
                 {site.lawyerReviewed ? t.laws.reviewedBody : t.results.provisionalBody}
               </p>
               <p className="mt-3 text-sm text-nav-muted">

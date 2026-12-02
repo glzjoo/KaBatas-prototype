@@ -110,7 +110,7 @@ export function LawsView() {
             )}
           </div>
 
-          <p aria-live="polite" className={shown.length ? "sr-only" : "mt-6 text-[15px] text-nav-muted"}>
+          <p aria-live="polite" className={shown.length ? "sr-only" : "mt-6 text-base text-nav-muted"}>
             {shown.length ? "" : t.laws.noMatch}
           </p>
 
@@ -141,7 +141,7 @@ export function LawsView() {
                       <h4 className={`${subheadClass} mt-6`}>{t.results.whatLawSays}</h4>
                       <p className="mt-2 text-[17px] leading-relaxed text-nav-text">{o.definition[lang]}</p>
                       <div className="mt-4 rounded-lg bg-nav-raised px-4 py-3">
-                        <p className="text-[15px] leading-relaxed text-nav-text">
+                        <p className="text-base leading-relaxed text-nav-text">
                           <span className="font-medium">{t.laws.example}</span> {o.description}
                         </p>
                         <p className="mt-1 text-sm leading-relaxed text-nav-muted">{t.laws.exampleNote}</p>
@@ -178,7 +178,7 @@ export function LawsView() {
                             ))}
                           </ul>
                         ) : (
-                          <p className="mt-2 flex gap-2 text-[15px] leading-relaxed text-nav-muted">
+                          <p className="mt-2 flex gap-2 text-base leading-relaxed text-nav-muted">
                             <Info className="mt-1 h-4 w-4 shrink-0 text-nav-accent" />
                             {t.laws.ordinancePending}
                           </p>

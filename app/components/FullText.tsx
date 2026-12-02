@@ -52,10 +52,10 @@ export function FullText({ lawRef }: { lawRef: LawTextRef }) {
         <ChevronDown className={`h-4 w-4 shrink-0 text-nav-muted transition-transform ${open ? "rotate-180" : ""}`} />
       </button>
       {open && (
-        <div id={id} className="border-t border-nav-line px-inset py-3 text-sm" aria-live="polite">
+        <div id={id} className="border-t border-nav-line px-inset py-4 text-base" aria-live="polite">
           {state.status === "ready" ? (
             <>
-              <p className="text-xs text-nav-muted">{t.results.fullTextNote}</p>
+              <p className="text-sm text-nav-muted">{t.results.fullTextNote}</p>
               <div lang="en" className="mt-3 max-h-96 space-y-3 overflow-y-auto whitespace-pre-line leading-relaxed text-nav-text">
                 {state.text.chunks.map((c, i) => (
                   <p key={i}>{c.content}</p>
