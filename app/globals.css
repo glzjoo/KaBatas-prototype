@@ -3,11 +3,11 @@
 :root {
   --danger: #a1322b;
 
-  --nav-bg: #0a0a0a;
+  --nav-bg: #090909;
   --nav-line: #404040;
-  --nav-text: #f8f8f8;
-  --nav-muted: #bdbdbd;
-  --nav-accent: #d4af67;
+  --nav-text: #f4f4f5;
+  --nav-muted: #a1a1aa;
+  --nav-accent: #e3bc67;
   --nav-hover: #181818;
   --nav-raised: #202020;
   --nav-inset: #333333;
@@ -16,6 +16,13 @@
   --gold-surface: #242017;
   --gold-soft: #30291e;
   --gold-selected: #27231c;
+  --nav-card: #121213;
+  --nav-card-line: rgb(255 255 255 / 0.12);
+  --nav-card-inset: #19191b;
+  --nav-inset-line: rgb(255 255 255 / 0.09);
+  --nav-card-hover: #202022;
+  --nav-hover-line: rgb(255 255 255 / 0.14);
+  --nav-divider: rgb(255 255 255 / 0.08);
 }
 
 html[data-lang-pending] body {
@@ -37,6 +44,13 @@ html[data-lang-pending] body {
   --color-gold-surface: var(--gold-surface);
   --color-gold-soft: var(--gold-soft);
   --color-gold-selected: var(--gold-selected);
+  --color-nav-card: var(--nav-card);
+  --color-nav-card-line: var(--nav-card-line);
+  --color-nav-card-inset: var(--nav-card-inset);
+  --color-nav-inset-line: var(--nav-inset-line);
+  --color-nav-card-hover: var(--nav-card-hover);
+  --color-nav-hover-line: var(--nav-hover-line);
+  --color-nav-divider: var(--nav-divider);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
