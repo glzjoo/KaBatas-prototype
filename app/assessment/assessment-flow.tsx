@@ -8,7 +8,7 @@ import { toQuery } from "../_lib/assessment/params";
 import { readDraft, readScenario, subscribeAssessment, writeDraft, type Draft } from "../_lib/assessment/storage";
 import type { Offense, OffenseId, Via } from "../_lib/assessment/types";
 import { useLanguage, useT } from "../i18n";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, container, h2Class, page, PageHeader, primaryButton, secondaryButton, Spinner } from "../ui";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, container, h2Class, page, primaryButton, secondaryButton, Spinner } from "../ui";
 
 type Mode = "loading" | "flow" | "pick" | "empty";
 
@@ -133,14 +133,22 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
   );
 
   return (
-    <Frame aside={summary} subtitle={`${offense.name[lang]} · ${offense.ref}`}>
-      <div>
-        <div className="flex items-center justify-between gap-3 text-sm">
-          <span className="font-bold text-nav-accent">
-            {t.assessment.questionOf(step + 1, questions.length)}
+    <Frame
+      aside={summary}
+      asideLabel={
+        <>
+          <span className="min-w-0 truncate">
+            <span className="font-semibold text-nav-text">{offense.name[lang]}</span>{" "}
+            <span className="text-nav-accent">{offense.ref}</span>
           </span>
-          <span className="text-nav-muted">{offense.name[lang]}</span>
-        </div>
+          <span className="shrink-0 text-nav-muted">
+            {t.assessment.answers} {questions.filter((x) => draft.answers[x.id]).length}/{questions.length}
+          </span>
+        </>
+      }
+    >
+      <div>
+        <p className="text-sm font-bold text-nav-accent">{t.assessment.questionOf(step + 1, questions.length)}</p>
         <div
           className="mt-2 flex gap-2"
           role="progressbar"
@@ -166,7 +174,7 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
         </div>
       )}
 
-      <fieldset className="mt-8" aria-describedby={`${q.id}-help`}>
+      <fieldset className="mt-6" aria-describedby={`${q.id}-help`}>
         <legend className="contents">
           <h2
             ref={heading}
@@ -226,7 +234,7 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
         </div>
       </details>
 
-      <div className="mt-8 flex items-center justify-between gap-3">
+      <div className="mt-6 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => goTo(step - 1)}
@@ -288,20 +296,29 @@ export function AssessmentSkeleton() {
   );
 }
 
-function Frame({ children, aside, subtitle }: { children: ReactNode; aside?: ReactNode; subtitle?: string }) {
+function Frame({ children, aside, asideLabel }: { children: ReactNode; aside?: ReactNode; asideLabel?: ReactNode }) {
   const t = useT();
   return (
     <div className={page}>
       <div className={container}>
-        {aside && (
-          <div className="mb-8">
-            <PageHeader kicker={t.nav.currentAssessment} title={`${t.guide.steps[1].title}.`} lead={subtitle} />
-          </div>
-        )}
-        <div className={`grid grid-cols-1 items-start gap-6 ${aside ? "lg:grid-cols-[1fr_420px]" : ""}`}>
-          <div className="min-w-0 rounded-xl border border-nav-line bg-nav-hover p-6">{children}</div>
+        {aside && <h1 className="sr-only">{t.guide.steps[1].title}</h1>}
+        <div className={`grid grid-cols-1 items-start gap-4 lg:gap-6 ${aside ? "lg:grid-cols-[1fr_420px]" : ""}`}>
+          {aside && asideLabel && (
+            <details className="group rounded-xl border border-nav-line bg-nav-hover lg:hidden">
+              <summary
+                aria-label={t.assessment.summary}
+                className="flex cursor-pointer list-none items-center gap-3 px-5 py-3.5 text-sm [&::-webkit-details-marker]:hidden"
+              >
+                <span className="flex min-w-0 flex-1 items-center justify-between gap-3">{asideLabel}</span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-nav-muted transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="border-t border-nav-line px-5 py-4">{aside}</div>
+            </details>
+          )}
+          <div className="min-w-0 rounded-xl border border-nav-line bg-nav-hover p-5 sm:p-6">{children}</div>
           {aside && (
-            <aside aria-label={t.assessment.summary} className="rounded-xl border border-nav-line bg-nav-hover p-6 lg:sticky lg:top-24">
+            <aside aria-label={t.assessment.summary} className="hidden rounded-xl border border-nav-line bg-nav-hover p-6 lg:sticky lg:top-24 lg:block">
+              <h2 className="mb-5 font-display text-2xl font-bold text-nav-text">{t.assessment.summary}</h2>
               {aside}
             </aside>
           )}
@@ -327,7 +344,6 @@ function Summary({
   const { lang, t } = useLanguage();
   return (
     <div className="divide-y divide-nav-line text-sm [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
-      <h2 className="font-display text-2xl font-bold text-nav-text">{t.assessment.summary}</h2>
 
       {scenario && (
         <div>
@@ -373,7 +389,6 @@ function Summary({
         </ol>
       </div>
 
-      <p className="text-sm leading-relaxed text-nav-muted">{t.site.disclaimer}.</p>
     </div>
   );
 }
