@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { formatDuration, formatRange } from "../_lib/assessment/engine";
+import { formatRange } from "../_lib/assessment/engine";
 import { nextStepsFor, roles, type Role } from "../_lib/assessment/next-steps";
 import { assistance, glossary, localizeBracketText, offenses, splitPenaltyTerms } from "../_lib/assessment/offenses";
 import { readScenario, writeResult } from "../_lib/assessment/storage";
@@ -16,9 +16,7 @@ import { ChevronDown, container, External, eyebrow, h2Class, Info, page, primary
 
 
 export function ResultsView({ result: r, query, editHref }: { result: Result; query: string; editHref: string }) {
-  const { lang: siteLang, t } = useLanguage();
-  const [override, setLang] = useState<Lang | null>(null);
-  const lang = override ?? siteLang;
+  const { lang, setLang, t } = useLanguage();
   const languages = langs.map((id) => ({
     id,
     label: id === "hil" ? `${messages.hil.meta.languageName} (${t.results.draft})` : messages[id].meta.languageName,
@@ -33,67 +31,85 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
 
   return (
     <div className={page}>
-      <article className={`${container} space-y-10 lg:space-y-12`}>
-        <header className="space-y-5">
-          <div className="flex flex-wrap items-center gap-3">
+      <article data-rule={r.ruleId} className={`${container} space-y-8`}>
+        {/* 1. The answer. */}
+        <header className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <p className={eyebrow}>{t.results.classification}</p>
-            <span className="rounded-full border border-gold-line bg-gold-surface px-2.5 py-0.5 text-xs font-medium text-nav-accent">
-              {t.guide.reminderLead.replace(/\.$/, "")}
-            </span>
+            <Segmented quiet label={t.results.explanationLanguage} options={languages} value={lang} onChange={setLang} />
           </div>
-          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-8">
-            <h1 className="min-w-0 text-balance font-display text-[32px] font-bold leading-tight tracking-tight md:flex-1 md:text-[40px]">{r.headline}</h1>
-            <div className="shrink-0 md:pb-1.5">
-              <Segmented quiet label={t.results.explanationLanguage} options={languages} value={lang} onChange={setLang} />
-            </div>
-          </div>
-
-          <dl className={`${card} grid p-0! divide-y divide-nav-card-line sm:grid-cols-3 sm:divide-x sm:divide-y-0`}>
-            <Meta label={t.results.assessedAs}>{r.offenseName[lang]}</Meta>
-            <Meta label={t.results.provisionLabel}>
-              {r.legalBasis.article} — {r.legalBasis.law}
-            </Meta>
-            {r.legalBasis.amendment && <Meta label={t.results.amendedBy}>{r.legalBasis.amendment}</Meta>}
-          </dl>
-
-          <div className="grid gap-4 rounded-xl border border-nav-card-line border-l-[3px] border-l-nav-accent bg-[linear-gradient(90deg,rgb(227_188_103/0.08)_0%,var(--nav-card)_42%)] px-5 py-[18px] md:grid-cols-2 md:gap-8">
-            <p className="text-base leading-relaxed text-nav-text">
-              <span className="font-semibold text-nav-accent">{t.guide.reminderLead}</span> {t.guide.reminderBody}
-            </p>
-            {!site.lawyerReviewed && (
-              <p className="text-base leading-relaxed text-nav-muted">
-                <span className="font-semibold text-nav-text">{t.results.provisionalLead}</span> {t.results.provisionalBody}
-              </p>
-            )}
-          </div>
+          <h1 className="text-balance font-display text-[32px] font-bold leading-tight tracking-tight md:text-[40px]">{r.headline}</h1>
+          <p className="text-base text-nav-muted">{r.provision}</p>
         </header>
 
+        <div className={card}>
+          <PenaltySummary r={r} lang={lang} />
+          <p className="mt-5 border-t border-nav-divider pt-4 text-sm leading-relaxed text-nav-muted">
+            {hasRange ? (
+              <>
+                <span className="font-semibold text-nav-text">{t.guide.reminderLead}</span> {t.guide.reminderBody}{" "}
+              </>
+            ) : (
+              <>{t.results.courtDecides} </>
+            )}
+            {!site.lawyerReviewed && (
+              <>
+                <span className="font-semibold text-nav-text">{t.results.provisionalLead}</span> {t.results.provisionalBody}
+              </>
+            )}
+          </p>
+        </div>
+
+        {/* 2. What could still change it. */}
+        {hasUncertainty(r.uncertainty) && (
+          <Section title={t.results.stillUnclear}>
+            <UncertaintyPanel u={r.uncertainty} />
+          </Section>
+        )}
+
+        {/* 3. In plain words. */}
         <Section title={t.results.whatItMeans}>
-          <div lang={lang} className={`${card} grid gap-7 lg:grid-cols-[1fr_1.2fr]`}>
-            <div>
-              <SubHeading>{hasRange ? t.results.whatLawSays : t.results.howItApplies}</SubHeading>
-              {definition && <p className="mt-3 text-lg font-semibold leading-relaxed text-nav-text">{definition}</p>}
-            </div>
-            <div className="lg:border-l lg:border-nav-divider lg:pl-7">
-              {hasRange && <SubHeading>{t.results.howItApplies}</SubHeading>}
-              <p className={`${hasRange ? "mt-3" : ""} text-base leading-relaxed text-nav-text md:text-[17px]`}>
-                <WithRefs text={r.explain[lang]} />
-              </p>
-            </div>
+          <div
+            lang={lang}
+            className={`${card} grid gap-6 py-5! ${definition ? "md:grid-cols-[minmax(0,0.85fr)_1px_minmax(0,1.35fr)] md:items-center" : ""}`}
+          >
+            {definition && (
+              <>
+                <p className="text-balance font-display text-xl font-bold leading-snug text-nav-text md:text-2xl">{definition}</p>
+                <span aria-hidden className="h-px bg-surface-card-line md:h-auto md:self-stretch" />
+              </>
+            )}
+            <p className="text-base leading-relaxed text-nav-text md:text-[17px]">
+              <WithRefs text={r.explain[lang]} />
+            </p>
           </div>
         </Section>
 
-        <Section title={t.results.whyThis}>
-          <div className="grid gap-5 lg:grid-cols-[0.95fr_1.25fr]">
-            <div className={card}>
+        {/* 4. What to do. */}
+        <Section title={t.results.nextSteps}>
+          <div className={card}>
+            <Segmented label={t.results.whoAreYou} showLabel options={roles} value={role} onChange={setRole} />
+            <NumberedSteps key={role} steps={nextStepsFor(r, role)} />
+            <LegalHelp />
+          </div>
+        </Section>
+
+        {/* 5. Everything behind the result, folded away. */}
+        <details className={`${card} group p-0!`}>
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 [&::-webkit-details-marker]:hidden">
+            <span className="font-display text-lg font-bold text-nav-text">{t.results.howWeGotIt}</span>
+            <ChevronDown className="h-5 w-5 shrink-0 text-nav-muted transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="space-y-8 border-t border-nav-divider px-6 py-6">
+            <div>
               <SubHeading>{t.results.youSaid}</SubHeading>
               <ScenarioQuote />
-              <AnswerList answers={r.answersUsed} lang={siteLang} />
+              <AnswerList answers={r.answersUsed} lang={lang} />
             </div>
-            <div className={card}>
+            <div>
               <SubHeading>{t.results.ourReading}</SubHeading>
               <p className="mt-2 text-sm leading-relaxed text-nav-muted">{t.results.ourReadingNote}</p>
-              <ol className="mt-5 space-y-3">
+              <ol className="mt-4 space-y-3">
                 <ReadingStep n={1} title={t.results.stepOffense}>
                   {r.offenseName[lang]}{" "}
                   <span className="text-nav-muted">({r.via === "keyword" ? t.results.fromYourWords : t.results.youPicked})</span>
@@ -107,50 +123,17 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
                 </ReadingStep>
               </ol>
             </div>
-          </div>
-          {hasUncertainty(r.uncertainty) && (
-            <div className="mt-6">
-              <SubHeading>{t.results.stillUnclear}</SubHeading>
-              <UncertaintyPanel u={r.uncertainty} />
+            <div>
+              <SubHeading>{t.results.lawsRelied}</SubHeading>
+              <div className="mt-3">
+                <LegalSources r={r} />
+              </div>
+              <p className="mt-4 text-sm leading-relaxed text-nav-muted">{t.results.rulePlain}</p>
             </div>
-          )}
-        </Section>
-
-        <Section title={t.results.possiblePenalty}>
-          <div className={card}>
-            <PenaltySummary r={r} lang={siteLang} />
-            <p className={`mt-5 ${inset} px-4 py-3 text-sm text-nav-muted`}>
-              <Term definition={glossary.provision}>{t.results.basis}</Term>: <span className="text-nav-text">{r.provision}</span>
-            </p>
           </div>
-        </Section>
+        </details>
 
-        <Section title={t.results.lawsRelied}>
-          <div className={card}>
-            <LegalSources r={r} />
-            <p className="mt-5 text-sm leading-relaxed text-nav-muted">{t.results.rulePlain}</p>
-            <details className="group mt-3">
-              <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 rounded text-sm font-medium text-nav-muted hover:text-nav-text [&::-webkit-details-marker]:hidden">
-                {t.results.technicalDetails}
-                <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
-              </summary>
-              <p className={`mt-2 ${inset} px-4 py-3 text-sm leading-relaxed text-nav-muted`}>
-                {t.results.ruleUsed} <code className="rounded bg-nav-inset px-1.5 py-0.5 font-mono text-nav-text">{r.ruleId}</code>.{" "}
-                {t.results.ruleDeterministic}
-              </p>
-            </details>
-          </div>
-        </Section>
-
-        <Section title={t.results.nextSteps}>
-          <div className={card}>
-            <Segmented label={t.results.whoAreYou} showLabel options={roles} value={role} onChange={setRole} />
-            <NumberedSteps key={role} steps={nextStepsFor(r, role)} />
-            <LegalHelp />
-          </div>
-        </Section>
-
-        <div className="flex flex-col gap-3 border-t border-nav-divider pt-8 sm:flex-row sm:justify-end">
+        <div className="flex flex-col-reverse gap-3 border-t border-nav-divider pt-6 sm:flex-row sm:justify-end">
           <Link href={editHref} className={secondaryButton}>
             {t.results.editAnswers}
           </Link>
@@ -168,15 +151,6 @@ const inset = "rounded-[10px] border border-nav-inset-line bg-nav-card-inset";
 
 function SubHeading({ children }: { children: ReactNode }) {
   return <h3 className={subheadClass}>{children}</h3>;
-}
-
-function Meta({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="min-w-0 px-5 py-4 md:px-6">
-      <dt className="text-xs uppercase tracking-wider text-nav-muted">{label}</dt>
-      <dd className="mt-1 text-base text-nav-text">{children}</dd>
-    </div>
-  );
 }
 
 function ReadingStep({ n, title, children }: { n: number; title: string; children: ReactNode }) {
@@ -230,27 +204,15 @@ function PenaltySummary({ r, lang }: { r: Result; lang: Lang }) {
     return (
       <div>
         <p className="text-sm text-nav-muted">
-          <Term definition={glossary.statutory}>{t.results.statutoryPenalty}</Term> · {t.results.possibleNotCertain}
+          <Term definition={glossary.statutory}>{t.results.statutoryPenalty}</Term>
         </p>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <div className={`${inset} p-5`}>
-            <p className="text-sm text-nav-muted">{t.results.minimum}</p>
-            <p className="mt-1 font-display text-3xl font-bold leading-tight text-nav-accent md:text-[40px]">{formatDuration(r.penalty.min, lang)}</p>
-          </div>
-          <div className={`${inset} p-5`}>
-            <p className="text-sm text-nav-muted">{t.results.maximum}</p>
-            <p className="mt-1 font-display text-3xl font-bold leading-tight text-nav-accent md:text-[40px]">{formatDuration(r.penalty.max, lang)}</p>
-          </div>
-        </div>
-        <p className="mt-2 text-sm text-nav-muted">{t.results.ofImprisonment}</p>
-
+        <p className="mt-2 text-balance font-display text-[28px] font-bold leading-tight text-nav-accent md:text-[36px]">
+          {formatRange(r.penalty.min, r.penalty.max, lang)}
+        </p>
+        <p className="mt-1 text-base text-nav-muted">{t.results.ofImprisonment}</p>
         <p className="mt-4 text-sm text-nav-text">
           <span className="text-nav-muted">{t.results.nameInLaw} </span>
           <PenaltyName name={r.penalty.name} lang={lang} />
-        </p>
-
-        <p className="mt-4 text-sm leading-relaxed text-nav-muted">
-          {t.results.notExactSentence}
         </p>
       </div>
     );
@@ -283,7 +245,7 @@ function PenaltySummary({ r, lang }: { r: Result; lang: Lang }) {
   const label = t.results.status[r.status as keyof typeof t.results.status];
   return (
     <div>
-      <p className="font-display text-xl font-bold text-nav-text">{label}</p>
+      <p className="font-display text-[28px] font-bold leading-tight text-nav-accent md:text-[32px]">{label}</p>
       <p className="mt-2 max-w-[65ch] text-base leading-relaxed text-nav-muted">
         {r.status === "unsupported"
           ? t.results.statusBody.unsupported
@@ -332,8 +294,7 @@ function UncertaintyPanel({ u }: { u: Result["uncertainty"] }) {
             <Info className="h-4 w-4 shrink-0 text-nav-accent" />
             {t.results.needsLawyer}
           </p>
-          <p className="mt-1 text-sm text-nav-muted">{t.results.needsLawyerBody}</p>
-          <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-nav-muted marker:text-nav-muted">
+          <ul className="mt-2 list-disc space-y-1 pl-4 text-base leading-relaxed text-nav-text marker:text-nav-accent">
             {u.review.map((x) => (
               <li key={x} className="max-w-2xl">
                 {x}
@@ -378,11 +339,11 @@ function PenaltyName({ name, lang }: { name: string; lang: Lang }) {
 function LegalHelp() {
   const t = useT();
   return (
-    <div className={`mt-6 overflow-hidden ${inset}`}>
-      <p className="border-b border-nav-inset-line px-inset py-2.5 text-sm font-semibold text-nav-text">{t.results.freeLegalHelp}</p>
-      <ul className="divide-y divide-nav-inset-line">
+    <div className={`mt-6 ${inset} px-inset py-4`}>
+      <p className="text-sm font-semibold text-nav-text">{t.results.freeLegalHelp}</p>
+      <ul className="mt-3 space-y-3">
         {[assistance.pao, assistance.ibp].map((a) => (
-          <li key={a.title} className="flex flex-col gap-1 px-inset py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+          <li key={a.title} className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
             <span>
               <span className="block text-sm font-medium text-nav-text">{a.title}</span>
               <span className="block text-sm text-nav-muted">{a.detail}</span>
@@ -398,9 +359,7 @@ function LegalHelp() {
           </li>
         ))}
       </ul>
-      <p className="border-t border-nav-inset-line px-inset py-2.5 text-sm text-nav-muted">
-        {t.results.officialSitesOnly}
-      </p>
+      <p className="mt-4 text-xs leading-relaxed text-nav-muted">{t.results.officialSitesOnly}</p>
     </div>
   );
 }
