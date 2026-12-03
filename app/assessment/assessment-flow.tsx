@@ -306,7 +306,6 @@ function Frame({ children, aside, asideLabel }: { children: ReactNode; aside?: R
           {aside && asideLabel && (
             <details className="group rounded-xl border border-nav-line bg-nav-hover lg:hidden">
               <summary
-                aria-label={t.assessment.summary}
                 className="flex cursor-pointer list-none items-center gap-3 px-5 py-3.5 text-sm [&::-webkit-details-marker]:hidden"
               >
                 <span className="flex min-w-0 flex-1 items-center justify-between gap-3">{asideLabel}</span>

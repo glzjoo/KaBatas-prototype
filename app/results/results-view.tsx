@@ -95,7 +95,7 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
         </Section>
 
         {/* 5. Everything behind the result, folded away. */}
-        <details className={`${card} group p-0!`}>
+        <details open className={`${card} group p-0!`}>
           <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 [&::-webkit-details-marker]:hidden">
             <span className="font-display text-lg font-bold text-nav-text">{t.results.howWeGotIt}</span>
             <ChevronDown className="h-5 w-5 shrink-0 text-nav-muted transition-transform group-open:rotate-180" />
@@ -294,6 +294,7 @@ function UncertaintyPanel({ u }: { u: Result["uncertainty"] }) {
             <Info className="h-4 w-4 shrink-0 text-nav-accent" />
             {t.results.needsLawyer}
           </p>
+          <p className="mt-1 text-sm text-nav-muted">{t.results.needsLawyerBody}</p>
           <ul className="mt-2 list-disc space-y-1 pl-4 text-base leading-relaxed text-nav-text marker:text-nav-accent">
             {u.review.map((x) => (
               <li key={x} className="max-w-2xl">
@@ -383,7 +384,7 @@ function LegalSources({ r }: { r: Result }) {
       {refs.length > 0 && (
         <div className="mt-4 space-y-2">
           {refs.map((ref) => (
-            <FullText key={`${ref.source}-${ref.article}`} lawRef={ref} />
+            <FullText key={`${ref.source}-${ref.article}`} lawRef={ref} tone="card" />
           ))}
         </div>
       )}
