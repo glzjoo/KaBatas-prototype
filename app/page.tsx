@@ -68,7 +68,7 @@ export default function Home() {
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-nav-accent" />
           <div>
             <p className="text-lg font-semibold text-nav-accent">{t.guide.reminder}</p>
-            <p className="mt-1 text-[15px] leading-relaxed text-nav-muted">
+            <p className="mt-1 text-base leading-relaxed text-nav-muted">
               {t.guide.reminderLead} {t.guide.reminderBody}
             </p>
           </div>
@@ -247,7 +247,7 @@ function ExampleCards() {
                   </span>
                   <span className="font-display text-xl font-bold text-nav-text">{label}</span>
                 </span>
-                <span className="mt-6 block text-[15px] leading-snug text-nav-muted">{text}</span>
+                <span className="mt-6 block text-base leading-snug text-nav-muted">{text}</span>
                 <span className="mt-auto flex items-center justify-between pt-6 text-sm font-medium text-nav-accent">
                   {citation}
                   <ArrowRight className="h-5 w-5" />

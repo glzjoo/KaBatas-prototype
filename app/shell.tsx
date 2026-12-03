@@ -117,14 +117,13 @@ function Navbar() {
   }, [menuOpen]);
 
   return (
-    <header className="navbar sticky top-0 z-40 shrink-0 border-b border-nav-line bg-nav-bg">
+    <header className="navbar sticky top-0 z-40 shrink-0 border-b border-white/[0.09] bg-nav-bg/88 backdrop-blur-md">
       <div className="mx-auto grid h-[76px] max-w-[1600px] grid-cols-[1fr_auto] items-center gap-6 px-6 md:grid-cols-[1fr_auto_1fr] md:px-10 lg:px-16">
         <div className="flex items-center gap-5 justify-self-start">
           <Link href="/" aria-label={t.nav.home}>
             <NavLogo />
           </Link>
-          <span className="hidden h-8 w-px bg-nav-line lg:block" />
-          <span className="hidden whitespace-nowrap text-sm text-nav-muted lg:inline">
+          <span className="hidden whitespace-nowrap rounded-full border border-nav-line px-3 py-1 text-xs text-nav-muted lg:inline">
             {t.site.country} · {site.coverage.city}
           </span>
         </div>

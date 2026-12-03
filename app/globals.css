@@ -3,11 +3,11 @@
 :root {
   --danger: #a1322b;
 
-  --nav-bg: #0a0a0a;
+  --nav-bg: #090909;
   --nav-line: #404040;
-  --nav-text: #f8f8f8;
-  --nav-muted: #bdbdbd;
-  --nav-accent: #d4af67;
+  --nav-text: #f4f4f5;
+  --nav-muted: #a1a1aa;
+  --nav-accent: #e3bc67;
   --nav-hover: #181818;
   --nav-raised: #202020;
   --nav-inset: #333333;
@@ -16,6 +16,26 @@
   --gold-surface: #242017;
   --gold-soft: #30291e;
   --gold-selected: #27231c;
+  --nav-card: #121213;
+  --nav-card-line: rgb(255 255 255 / 0.12);
+  --nav-card-inset: #19191b;
+  --nav-inset-line: rgb(255 255 255 / 0.09);
+  --nav-card-hover: #202022;
+  --nav-hover-line: rgb(255 255 255 / 0.14);
+  --nav-divider: rgb(255 255 255 / 0.08);
+
+  /* Laws page surfaces: filled charcoal steps with low-contrast dark grey borders. */
+  --canvas: #0b0b0c;
+  --surface-card: #151516;
+  --surface-card-line: #262628;
+  --surface-divider: #1c1c1e;
+  --surface-inset: #1e1e20;
+  --surface-inset-line: #2e2e30;
+  --surface-bar: #1f1f21;
+  --surface-bar-hover: #262629;
+  --surface-pill: #1c1c1e;
+  --surface-pill-text: #d4d4d8;
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 10px 28px rgb(0 0 0 / 0.45);
 }
 
 html[data-lang-pending] body {
@@ -37,10 +57,32 @@ html[data-lang-pending] body {
   --color-gold-surface: var(--gold-surface);
   --color-gold-soft: var(--gold-soft);
   --color-gold-selected: var(--gold-selected);
+  --color-nav-card: var(--nav-card);
+  --color-nav-card-line: var(--nav-card-line);
+  --color-nav-card-inset: var(--nav-card-inset);
+  --color-nav-inset-line: var(--nav-inset-line);
+  --color-nav-card-hover: var(--nav-card-hover);
+  --color-nav-hover-line: var(--nav-hover-line);
+  --color-nav-divider: var(--nav-divider);
+  --color-canvas: var(--canvas);
+  --color-surface-card: var(--surface-card);
+  --color-surface-card-line: var(--surface-card-line);
+  --color-surface-inset: var(--surface-inset);
+  --color-surface-inset-line: var(--surface-inset-line);
+  --color-surface-divider: var(--surface-divider);
+  --color-surface-bar: var(--surface-bar);
+  --color-surface-bar-hover: var(--surface-bar-hover);
+  --color-surface-pill: var(--surface-pill);
+  --color-surface-pill-text: var(--surface-pill-text);
+  --shadow-card: var(--card-shadow);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+  --font-display: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Body copy: 16px / 1.65 everywhere leading-relaxed is used. */
+  --text-base--line-height: 1.65;
+  --leading-relaxed: 1.65;
 
   --spacing-gutter: 1rem;
   --spacing-gutter-sm: 1.5rem;
@@ -75,6 +117,22 @@ body {
   background: var(--nav-bg);
   color: var(--nav-text);
   font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.65;
+  text-rendering: optimizeLegibility;
+}
+
+/* Headings: Manrope, slightly tight. Utilities still override (base layer). */
+@layer base {
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  h1, h2, h3, h4 {
+    font-weight: 700;
+    text-wrap: balance;
+  }
 }
 
 :focus-visible {
@@ -137,12 +195,12 @@ body {
 /* Legal-review checklist rendered from docs/legal-review/*.md on /review. */
 .review-doc {
   color: var(--nav-text);
-  font-size: 0.9375rem;
+  font-size: 1rem;
   line-height: 1.65;
   max-width: 52rem;
 }
 .review-doc > * + * { margin-top: 0.9rem; }
-.review-doc h2 { margin-top: 2rem; font-size: 1.15rem; font-weight: 700; }
+.review-doc h2 { margin-top: 2rem; font-size: 1.2rem; font-weight: 700; }
 .review-doc h3 { margin-top: 1.5rem; font-size: 1rem; font-weight: 700; }
 .review-doc p, .review-doc li { color: var(--nav-muted); }
 .review-doc strong { color: var(--nav-text); }
@@ -151,7 +209,7 @@ body {
 .review-doc ol { list-style: decimal; padding-left: 1.6rem; }
 .review-doc li + li, .review-doc li > * + * { margin-top: 0.5rem; }
 .review-doc code {
-  font-family: var(--font-mono, ui-monospace, monospace);
+  font-family: var(--font-mono);
   font-size: 0.85em;
   overflow-wrap: anywhere;
   color: var(--nav-text);

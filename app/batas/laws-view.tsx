@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { offenseList } from "../_lib/assessment/offenses";
 import type { OffenseId } from "../_lib/assessment/types";
 import { lawTextRefs } from "../_lib/law-text";
@@ -17,8 +17,12 @@ import {
   page,
   PageHeader,
   Phone,
+  primaryButton,
+  site,
   Speaker,
   subheadClass,
+  surfaceCard,
+  surfaceInset,
   Wallet,
 } from "../ui";
 
@@ -32,165 +36,147 @@ const relatedArticles: Record<OffenseId, string> = {
   noise: "",
 };
 
-const normalize = (s: string) =>
-  s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+const card = surfaceCard;
+const inset = surfaceInset;
+
+type Filter = OffenseId | "all";
+
+// Each source once, in the order the offenses list them.
+const allSources = [...new Map(Object.values(offenseSources).flat().map((s) => [s.url, s])).values()];
 
 export function LawsView() {
   const { lang, t } = useLanguage();
-  const searchId = useId();
-  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
 
-  const entries = offenseList.map((o) => ({
-    o,
-    texts: lawTextRefs(relatedArticles[o.id]),
-  }));
-  const q = normalize(query.trim());
-  const shown = q
-    ? entries.filter(({ o, texts }) =>
-        normalize(
-          [
-            ...Object.values(o.name),
-            o.ref,
-            o.definition[lang],
-            o.description,
-            ...texts.map((r) => `Art. ${r.article} article ${r.article}`),
-            ...offenseSources[o.id].map((s) => s.title),
-          ].join(" "),
-        ).includes(q),
-      )
-    : entries;
+  const shown = offenseList.filter((o) => filter === "all" || o.id === filter);
+  const chips: { id: Filter; label: string }[] = [
+    { id: "all", label: t.laws.filterAll },
+    ...offenseList.map((o) => ({ id: o.id, label: `${t.laws.short[o.id]} · ${o.ref}` })),
+  ];
 
   return (
-    <div className={page}>
-      <div className={`${container} space-y-8`}>
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:items-end lg:gap-12">
-          <PageHeader kicker={t.laws.eyebrow} title={t.laws.title} lead={t.laws.intro} />
-          <div className="border-l-2 border-nav-accent pl-4">
-            <p className="text-base leading-relaxed text-nav-text">{t.guide.noNeedToKnow}</p>
-            <Link href="/" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-nav-accent hover:underline">
-              {t.home.describe} <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </div>
+    <div className={`${page} bg-canvas!`}>
+      <div className={`${container} space-y-10`}>
+        <PageHeader kicker={t.laws.eyebrow} title={t.laws.title} lead={t.laws.intro} />
 
-        <section id="saklaw" aria-labelledby="saklaw-title" className="scroll-mt-24 border-t border-nav-line pt-8">
+        <section id="saklaw" aria-labelledby="saklaw-title" className="scroll-mt-24 space-y-5 border-t border-surface-divider pt-10">
           <h2 id="saklaw-title" className={h2Class}>
             {t.laws.covered}
           </h2>
 
-          <div className="mt-5 flex flex-col gap-4 rounded-xl border border-nav-line bg-nav-hover p-4 md:flex-row md:items-end md:justify-between md:p-5">
-            <div className="w-full md:max-w-md">
-              <label htmlFor={searchId} className="block text-sm text-nav-muted">
-                {t.laws.searchLabel}
-              </label>
-              <input
-                id={searchId}
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t.laws.searchPlaceholder}
-                className="mt-2 h-12 w-full rounded-lg border border-nav-line bg-nav-raised px-4 text-base text-nav-text transition-colors placeholder:text-nav-muted/70 focus:border-nav-accent focus:outline-none"
-              />
-            </div>
-            {shown.length > 0 && (
-              <nav aria-label={t.laws.covered}>
-                <ul className="flex flex-wrap gap-2 md:justify-end">
-                  {shown.map(({ o }) => (
-                    <li key={o.id}>
-                      <a
-                        href={`#${o.id}`}
-                        className="inline-flex items-center gap-2 rounded-lg border border-nav-line px-3 py-1.5 text-sm text-nav-muted transition-colors duration-150 hover:border-nav-accent hover:text-nav-text"
-                      >
-                        {o.name[lang]} <span className="text-nav-accent">{o.ref}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            )}
+          <div role="group" aria-label={t.laws.filterLabel} className="flex flex-wrap gap-2">
+            {chips.map((c) => {
+              const active = filter === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setFilter(c.id)}
+                  className={`inline-flex h-9 items-center rounded-full border px-4 text-sm font-medium transition-colors duration-150 ${
+                    active
+                      ? "border-nav-accent bg-nav-accent text-canvas"
+                      : "border-surface-inset-line bg-surface-pill text-surface-pill-text hover:bg-surface-bar-hover hover:text-nav-text"
+                  }`}
+                >
+                  {c.label}
+                </button>
+              );
+            })}
           </div>
+          <p className="max-w-3xl text-sm leading-relaxed text-nav-muted">{t.laws.exampleNote}</p>
 
-          <p aria-live="polite" className={shown.length ? "sr-only" : "mt-6 text-[15px] text-nav-muted"}>
-            {shown.length ? "" : t.laws.noMatch}
-          </p>
-
-          {shown.length > 0 && (
-            <div className="mt-6 divide-y divide-nav-line">
-              {shown.map(({ o, texts }) => {
-                const refs = offenseSources[o.id];
-                const Icon = icons[o.id];
-                return (
-                  <article
-                    key={o.id}
-                    id={o.id}
-                    aria-labelledby={`${o.id}-title`}
-                    className="grid scroll-mt-24 gap-6 py-8 lg:grid-cols-2 lg:gap-12"
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-4">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-gold-soft text-nav-accent">
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        <div className="min-w-0">
-                          <h3 id={`${o.id}-title`} className="font-display text-2xl font-bold leading-tight text-nav-text">
-                            {o.name[lang]}
-                          </h3>
-                          <p className="text-base font-medium text-nav-accent">{o.ref}</p>
-                        </div>
+          <div className="space-y-6">
+            {shown.map((o) => {
+              const texts = lawTextRefs(relatedArticles[o.id]);
+              const Icon = icons[o.id];
+              return (
+                <article
+                  key={o.id}
+                  id={o.id}
+                  aria-labelledby={`${o.id}-title`}
+                  className={`${card} grid scroll-mt-24 gap-8 p-5 md:p-8 lg:grid-cols-2 lg:gap-0`}
+                >
+                  <div className="min-w-0 lg:pr-8">
+                    <div className="flex items-center gap-4">
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-gold-line bg-gold-soft text-nav-accent">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <div className="min-w-0">
+                        <h3 id={`${o.id}-title`} className="font-display text-2xl font-bold leading-tight text-nav-text">
+                          {o.name[lang]}
+                        </h3>
+                        <p className="text-base font-medium text-nav-accent">{o.ref}</p>
                       </div>
-                      <h4 className={`${subheadClass} mt-6`}>{t.results.whatLawSays}</h4>
-                      <p className="mt-2 text-[17px] leading-relaxed text-nav-text">{o.definition[lang]}</p>
-                      <div className="mt-4 rounded-lg bg-nav-raised px-4 py-3">
-                        <p className="text-[15px] leading-relaxed text-nav-text">
-                          <span className="font-medium">{t.laws.example}</span> {o.description}
+                    </div>
+                    <h4 className={`${subheadClass} mt-7`}>{t.results.whatLawSays}</h4>
+                    <p className="mt-2 text-[17px] leading-relaxed text-nav-text">{o.definition[lang]}</p>
+                    <p className={`${inset} mt-5 px-4 py-3.5 text-base leading-relaxed text-nav-text`}>
+                      <span className="font-semibold">{t.laws.example}</span> {t.home.exampleCards[o.id].text}
+                    </p>
+                  </div>
+
+                  <div className="min-w-0 border-t border-surface-divider pt-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
+                    {texts.length > 0 ? (
+                      <>
+                        <h4 className={subheadClass}>{t.laws.provisions}</h4>
+                        <div className="mt-3 space-y-2">
+                          {texts.map((ref) => (
+                            <FullText key={`${ref.source}-${ref.article}`} lawRef={ref} tone="card" />
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <div role="status" className="rounded-xl border border-gold-line bg-gold-surface p-5">
+                        <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-nav-accent">
+                          <Info className="h-4 w-4 shrink-0" />
+                          {t.laws.pendingTitle}
                         </p>
-                        <p className="mt-1 text-sm leading-relaxed text-nav-muted">{t.laws.exampleNote}</p>
+                        <p className="mt-3 text-base leading-relaxed text-nav-text">{t.laws.ordinancePending}</p>
+                        <p className="mt-3 border-t border-gold-line pt-3 text-sm leading-relaxed text-nav-muted">
+                          {t.laws.localCoverage(site.coverage.city)}
+                        </p>
                       </div>
-                    </div>
-
-                    <div className="min-w-0 space-y-6 lg:pt-1">
-                      {texts.length > 0 && (
-                        <div>
-                          <h4 className={subheadClass}>{t.laws.provisions}</h4>
-                          <div className="mt-2 space-y-2">
-                            {texts.map((ref) => (
-                              <FullText key={`${ref.source}-${ref.article}`} lawRef={ref} />
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                      <div>
-                        <h4 className={subheadClass}>{t.laws.officialSources}</h4>
-                        {refs.length > 0 ? (
-                          <ul className="mt-2 divide-y divide-nav-line border-y border-nav-line">
-                            {refs.map((s) => (
-                              <li key={s.url}>
-                                <a href={s.url} target="_blank" rel="noreferrer" className="group flex items-center justify-between gap-4 py-3 text-sm">
-                                  <span>
-                                    <span className="block font-semibold text-nav-accent group-hover:underline">{s.title}</span>
-                                    <span className="block text-nav-muted">
-                                      {t.results.fullTextAt} {s.detail}
-                                    </span>
-                                  </span>
-                                  <External className="h-4 w-4 shrink-0 text-nav-muted transition-colors group-hover:text-nav-accent" />
-                                </a>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="mt-2 flex gap-2 text-[15px] leading-relaxed text-nav-muted">
-                            <Info className="mt-1 h-4 w-4 shrink-0 text-nav-accent" />
-                            {t.laws.ordinancePending}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </section>
+
+        <section aria-labelledby="sanggunian-title" className="space-y-4">
+          <h2 id="sanggunian-title" className={subheadClass}>
+            {t.laws.officialSources}
+          </h2>
+          <ul className="grid gap-2 md:grid-cols-2">
+            {allSources.map((s) => (
+              <li key={s.url}>
+                <a
+                  href={s.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`${inset} group flex h-full items-center justify-between gap-4 px-4 py-3 text-sm transition-colors hover:bg-surface-bar-hover`}
+                >
+                  <span>
+                    <span className="block font-semibold text-nav-accent group-hover:underline">{s.title}</span>
+                    <span className="block text-nav-muted">
+                      {t.results.fullTextAt} {s.detail}
+                    </span>
+                  </span>
+                  <External className="h-4 w-4 shrink-0 text-nav-muted transition-colors group-hover:text-nav-accent" />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <aside className={`${card} flex flex-col gap-4 border-l-[3px] border-l-nav-accent p-5 md:flex-row md:items-center md:justify-between md:gap-8 md:p-6`}>
+          <p className="max-w-2xl text-base leading-relaxed text-nav-text">{t.guide.noNeedToKnow}</p>
+          <Link href="/" className={`${primaryButton} h-11 shrink-0 self-start border border-nav-accent px-5 text-canvas! md:self-auto`}>
+            {t.home.describe} <ArrowRight className="h-4 w-4" />
+          </Link>
+        </aside>
       </div>
     </div>
   );
