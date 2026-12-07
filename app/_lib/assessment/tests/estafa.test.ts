@@ -152,6 +152,7 @@ describe("loan: a civil matter, not estafa (Constitution, Art. III, Sec. 20)", (
     const r = run({ mode: "loan" });
     expect(r.status).toBe("civil");
     expect(r.ruleId).toBe("estafa.civil.loan");
+    expect(r.headline).toBe("Maaaring sibil na usapin lang");
     expect(r.penalty).toBeUndefined();
     expect(r.table).toBeUndefined();
     expect(sourceUrls(r)).toContain(sources.constitution.url);

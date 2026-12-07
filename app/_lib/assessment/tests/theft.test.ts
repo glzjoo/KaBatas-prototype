@@ -154,7 +154,7 @@ describe("ambiguous trust relationships", () => {
     const r = run({ offender: "entrusted", trustAccess: "unsure" });
     expect(r.status).toBe("penalty");
     expect(r.ruleId).toBe("theft.art309.p4");
-    expect(r.headline).toBe("Posibleng pagnanakaw");
+    expect(r.headline).toBe("Maaaring pagnanakaw");
     expect(r.uncertainty.missing.map((m) => m.fact)).toContain("Kung dahil sa tiwala nila nahawakan ang gamit");
     expect(r.explain.fil).toContain("Kondisyonal");
   });
@@ -229,7 +229,7 @@ describe("missing property values", () => {
     expect(r.status).toBe("unsupported");
     expect(r.penalty).toBeUndefined();
     expect(r.conditions.join(" ")).toContain("hindi pa matukoy dahil hindi alam ang halaga");
-    expect(r.headline).toBe("Posibleng Qualified Theft");
+    expect(r.headline).toBe("Maaaring Qualified Theft");
   });
 
   it("values above ₱2.2M are recognised but the increment is not calculated", () => {
@@ -275,7 +275,7 @@ describe("unconfirmed elements of Art. 308", () => {
   it("unsure ownership or consent never establishes theft outright", () => {
     for (const overrides of [{ owner: "unsure" }, { consent: "unsure" }, { manner: "unsure" }]) {
       const r = run(overrides);
-      expect(r.headline).toBe("Posibleng pagnanakaw");
+      expect(r.headline).toBe("Maaaring pagnanakaw");
       expect(r.uncertainty.missing.length).toBeGreaterThan(0);
     }
   });
