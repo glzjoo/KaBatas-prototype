@@ -5,15 +5,11 @@ import type { OffenseId, Source } from "./_lib/assessment/types";
 export const site = {
   lastUpdated: "2026-11-18",
   lawyerReviewed: false,
-  coverage: {
-    city: "Iloilo City",
-  },
 };
 
 export const offenseSources: Record<OffenseId, Source[]> = {
   theft: [sources.ra10951, sources.rpc],
   estafa: [sources.ra10951, sources.rpc],
-  noise: [],
 };
 
 export const lawsHref = {
@@ -158,13 +154,6 @@ export const Wallet = (p: IconProps) => (
   <Base {...p}>
     <path d="M15 6V4.5A1.5 1.5 0 0 0 13.5 3h-8A1.5 1.5 0 0 0 4 4.5v11A1.5 1.5 0 0 0 5.5 17h10a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 15.5 6H5.5" />
     <path d="M13.5 11.5h.01" />
-  </Base>
-);
-
-export const Speaker = (p: IconProps) => (
-  <Base {...p}>
-    <path d="M4 8v4h3l4 3.5v-11L7 8H4Z" />
-    <path d="M14 7.5a3.5 3.5 0 0 1 0 5M16 5.5a6.5 6.5 0 0 1 0 9" />
   </Base>
 );
 

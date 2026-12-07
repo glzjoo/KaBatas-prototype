@@ -7,10 +7,10 @@ import { classify } from "./_lib/assessment/classify";
 import { clearAssessment, writeScenario } from "./_lib/assessment/storage";
 import type { OffenseId } from "./_lib/assessment/types";
 import { useT } from "./i18n";
-import { ArrowRight, container, Info, lawsHref, Phone, site, Speaker, Spinner, Wallet } from "./ui";
+import { ArrowRight, container, Info, lawsHref, Phone, Spinner, Wallet } from "./ui";
 
 
-const isOffense = (v: unknown): v is OffenseId | null => v === null || v === "theft" || v === "estafa" || v === "noise";
+const isOffense = (v: unknown): v is OffenseId | null => v === null || v === "theft" || v === "estafa";
 
 async function classifyScenario(text: string): Promise<OffenseId | null> {
   try {
@@ -161,7 +161,7 @@ function ScenarioForm() {
           className="block max-h-60 min-h-20 w-full resize-none scroll-mt-24 overflow-y-auto bg-transparent px-5 pt-4 pb-2 text-base leading-relaxed text-nav-bg placeholder:text-[#666666] focus-visible:outline-none! sm:text-lg"
         />
         <div className="flex items-center justify-between gap-3 border-t border-nav-bg/10 px-5 py-2.5">
-          <p className="min-w-0 text-sm leading-snug text-[#555555]">Revised Penal Code · {site.coverage.city}</p>
+          <p className="min-w-0 text-sm leading-snug text-[#555555]">Revised Penal Code</p>
           <button
             type="submit"
             disabled={pending}
@@ -198,7 +198,6 @@ function ScenarioForm() {
 const examples = [
   { id: "theft", citation: "Art. 308", Icon: Phone },
   { id: "estafa", citation: "Art. 315", Icon: Wallet },
-  { id: "noise", citation: "Iloilo City", Icon: Speaker },
 ] as const;
 
 function ExampleCards() {

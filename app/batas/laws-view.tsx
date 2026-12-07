@@ -12,28 +12,24 @@ import {
   container,
   External,
   h2Class,
-  Info,
   offenseSources,
   page,
   PageHeader,
   Phone,
   primaryButton,
-  site,
-  Speaker,
   subheadClass,
   surfaceCard,
   surfaceInset,
   Wallet,
 } from "../ui";
 
-const icons = { theft: Phone, estafa: Wallet, noise: Speaker };
+const icons = { theft: Phone, estafa: Wallet };
 
 // The articles the engine applies to each offense (engine.ts: theft checks Arts. 332, 310 and 309
 // on top of Art. 308; estafa uses Art. 315). Only articles with stored text in law-text.ts are shown.
 const relatedArticles: Record<OffenseId, string> = {
   theft: "Art. 308, Art. 309, Art. 310, Art. 332",
   estafa: "Art. 315",
-  noise: "",
 };
 
 const card = surfaceCard;
@@ -117,7 +113,7 @@ export function LawsView() {
                   </div>
 
                   <div className="min-w-0 border-t border-surface-divider pt-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8">
-                    {texts.length > 0 ? (
+                    {texts.length > 0 && (
                       <>
                         <h4 className={subheadClass}>{t.laws.provisions}</h4>
                         <div className="mt-3 space-y-2">
@@ -126,17 +122,6 @@ export function LawsView() {
                           ))}
                         </div>
                       </>
-                    ) : (
-                      <div role="status" className="rounded-xl border border-gold-line bg-gold-surface p-5">
-                        <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-nav-accent">
-                          <Info className="h-4 w-4 shrink-0" />
-                          {t.laws.pendingTitle}
-                        </p>
-                        <p className="mt-3 text-base leading-relaxed text-nav-text">{t.laws.ordinancePending}</p>
-                        <p className="mt-3 border-t border-gold-line pt-3 text-sm leading-relaxed text-nav-muted">
-                          {t.laws.localCoverage(site.coverage.city)}
-                        </p>
-                      </div>
                     )}
                   </div>
                 </article>

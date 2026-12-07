@@ -35,12 +35,12 @@ function check(fn: (c: Case) => (string | false | undefined)[]): string[] {
   return failures;
 }
 
-describe(`every reachable answer set (theft ${counts.theft}, estafa ${counts.estafa}, noise ${counts.noise})`, () => {
+describe(`every reachable answer set (theft ${counts.theft}, estafa ${counts.estafa})`, () => {
   it("the walk covers every offense, and every path is complete and already pruned", () => {
     for (const offense of offenseList) expect(counts[offense.id], offense.id).toBeGreaterThan(0);
     // Guards against checks passing on an empty set.
     expect(new Set(results.map((c) => c.result.status))).toEqual(
-      new Set(["penalty", "table", "civil", "exempt", "out-of-scope", "pending-data", "unsupported"]),
+      new Set(["penalty", "table", "civil", "exempt", "out-of-scope", "unsupported"]),
     );
     expectNone(
       assessed.filter((a) => !a.outcome.ok).map((a) => `${a.offense.id} ${JSON.stringify(a.answers)}`),

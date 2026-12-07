@@ -39,7 +39,7 @@ describe("POST /api/classify", () => {
   it("falls back to keywords when Gemini fails (e.g. no credit)", async () => {
     vi.stubEnv("GEMINI_API_KEY", "test-key");
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: {} }, { status: 429 })));
-    expect(await (await post({ text: "Sobrang ingay ng kapitbahay" })).json()).toEqual({ offense: "noise", via: "keyword" });
+    expect(await (await post({ text: "Na-scam ako sa online selling" })).json()).toEqual({ offense: "estafa", via: "keyword" });
   });
 
   it("never echoes the story back and is never cached", async () => {
