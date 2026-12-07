@@ -85,6 +85,18 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
           </div>
         </Section>
 
+        {(r.offenseId === "theft" || r.offenseId === "estafa") && (
+          <Section title={t.results.theftVsEstafa}>
+            <div lang={lang} className={`${card} space-y-4`}>
+              {(["theft", "estafa"] as const).map((id) => (
+                <p key={id} className="text-base leading-relaxed text-nav-text md:text-[17px]">
+                  <span className="font-semibold">{offenses[id].name[lang]}:</span> {offenses[id].definition[lang]}
+                </p>
+              ))}
+            </div>
+          </Section>
+        )}
+
         {/* 4. What to do. */}
         <Section title={t.results.nextSteps}>
           <div className={card}>
