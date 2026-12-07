@@ -46,11 +46,6 @@ describe("reviewSheet", () => {
     }
   });
 
-  it("shows noise as pending data, with no penalty rows", () => {
-    expect(section("noise").status).toBe("pending-data");
-    expect(section("noise").rows).toEqual([]);
-  });
-
   it("cites RA 10951 for both offenses, and never the 1930 text of Art. 315 for estafa", () => {
     expect(section("theft").sources).toContain(sources.ra10951);
     expect(section("estafa").sources).toEqual([sources.ra10951]);

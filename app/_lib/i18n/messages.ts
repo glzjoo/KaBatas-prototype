@@ -105,7 +105,6 @@ const fil = {
     exampleCards: {
       theft: { label: "Pagnanakaw", text: "Nanakawan ako ng telepono sa jeep." },
       estafa: { label: "Estafa", text: "Niloko ako: ipinagkatiwala ko ang pera pambili, pero ginastos niya." },
-      noise: { label: "Ordinansa", text: "Sobrang ingay ng kapitbahay gabi-gabi." },
     },
   },
   assessment: {
@@ -233,7 +232,7 @@ const fil = {
     continueAssessment: "Ituloy ang pagsusuri",
   },
   laws: {
-    eyebrow: "Mga batas at ordinansa",
+    eyebrow: "Mga batas",
     title: "Ano ang saklaw ng KaBatas",
     intro:
       "Ang mga kasong kayang suriin ng KaBatas, ang mga batas na pinagbabatayan nito, at kung paano nakukuha ang posibleng parusa.",
@@ -241,8 +240,6 @@ const fil = {
       "Ang saklaw ng parusa ay kinakalkula ng mga nakasulat na patakaran mula sa teksto ng batas, hindi ng AI: pareho ang sagot, pareho ang resulta.",
     covered: "Mga saklaw na kaso",
     example: "Halimbawa:",
-    ordinancePending:
-      "Hinihintay pa ang beripikadong teksto ng ordinansa, kaya hindi pa namin ipinapakita ang multa o parusa para rito.",
     about: "Tungkol sa KaBatas",
     dataStatus: "Katayuan ng datos",
     reviewedBody: "Sinuri ng abogado ang mga halaga at parusa sa datos na ito.",
@@ -251,9 +248,7 @@ const fil = {
     officialSources: "Mga opisyal na sanggunian",
     filterLabel: "Salain ayon sa kaso",
     filterAll: "Lahat",
-    short: { theft: "Pagnanakaw", estafa: "Estafa", noise: "Ingay" },
-    pendingTitle: "Hinihintay ang beripikasyon",
-    localCoverage: (city: string) => `Sa ngayon, datos ng ${city} lang ang saklaw ng mga lokal na ordinansa.`,
+    short: { theft: "Pagnanakaw", estafa: "Estafa" },
   },
   notFound: {
     title: "Walang ganitong pahina",
@@ -379,7 +374,6 @@ const en: Messages = {
     exampleCards: {
       theft: { label: "Theft", text: "My phone was stolen on the jeepney." },
       estafa: { label: "Estafa", text: "I was scammed: I gave money to buy something for me, but they spent it." },
-      noise: { label: "Ordinance", text: "My neighbor is way too noisy every night." },
     },
   },
   assessment: {
@@ -507,15 +501,13 @@ const en: Messages = {
     continueAssessment: "Continue the assessment",
   },
   laws: {
-    eyebrow: "Laws and ordinances",
+    eyebrow: "Laws",
     title: "What KaBatas covers",
     intro: "The cases KaBatas can assess, the laws behind them, and how the possible penalty is worked out.",
     rulesNote:
       "The penalty range is computed by written rules taken from the text of the law, not by AI: same answers, same result.",
     covered: "Cases covered",
     example: "Example:",
-    ordinancePending:
-      "We're still waiting for the verified text of the ordinance, so we don't show a fine or penalty for it yet.",
     about: "About KaBatas",
     dataStatus: "Data status",
     reviewedBody: "A lawyer has reviewed the amounts and penalties in this data.",
@@ -524,9 +516,7 @@ const en: Messages = {
     officialSources: "Official sources",
     filterLabel: "Filter by case",
     filterAll: "All",
-    short: { theft: "Theft", estafa: "Estafa", noise: "Noise" },
-    pendingTitle: "Pending verification",
-    localCoverage: (city) => `Local ordinance coverage currently reflects ${city} data.`,
+    short: { theft: "Theft", estafa: "Estafa" },
   },
   notFound: {
     title: "Page not found",
@@ -650,7 +640,6 @@ const hil: Messages = {
     exampleCards: {
       theft: { label: "Pagpangawat", text: "Ginkawat ang akon telepono sa dyip." },
       estafa: { label: "Estafa", text: "Ginlimbongan ako: ginsalig ko ang kuwarta nga ipamakal, pero gin-gastos niya." },
-      noise: { label: "Ordinansa", text: "Magahod gid ang akon kaingod kada gab-i." },
     },
   },
   assessment: {
@@ -780,7 +769,7 @@ const hil: Messages = {
     continueAssessment: "Padayunon ang pagsusi",
   },
   laws: {
-    eyebrow: "Mga layi kag ordinansa",
+    eyebrow: "Mga layi",
     title: "Ano ang sakop sang KaBatas",
     intro:
       "Ang mga kaso nga masusi sang KaBatas, ang mga layi nga ginabasihan sini, kag kon paano nakuha ang posible nga silot.",
@@ -788,8 +777,6 @@ const hil: Messages = {
       "Ang sakop sang silot ginakwenta sang nasulat nga mga pagsulundan halin sa teksto sang layi, indi sang AI: pareho nga sabat, pareho nga resulta.",
     covered: "Mga kaso nga sakop",
     example: "Pananglitan:",
-    ordinancePending:
-      "Ginahulat pa namon ang beripikado nga teksto sang ordinansa, gani wala pa namon ginapakita ang multa ukon silot para diri.",
     about: "Nahanungod sa KaBatas",
     dataStatus: "Kahimtangan sang datos",
     reviewedBody: "Ginsusi sang abogado ang mga bili kag silot sa sini nga datos.",
@@ -798,9 +785,7 @@ const hil: Messages = {
     officialSources: "Mga opisyal nga ginhalinan",
     filterLabel: "Salaon suno sa kaso",
     filterAll: "Tanan",
-    short: { theft: "Pagpanakaw", estafa: "Estafa", noise: "Gahod" },
-    pendingTitle: "Ginahulat ang beripikasyon",
-    localCoverage: (city) => `Subong, datos sang ${city} lang ang sakop sang lokal nga mga ordinansa.`,
+    short: { theft: "Pagpanakaw", estafa: "Estafa" },
   },
   notFound: {
     title: "Wala sing amo sini nga panid",

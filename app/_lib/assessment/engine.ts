@@ -42,7 +42,7 @@ const barangayStep: NextStep = {
 };
 const barangayCondition =
   "Hanggang 1 taon ang parusa at iisang lungsod → dadaan muna sa barangay (RA 7160, Sec. 408).";
-// For results with no penalty range (a loan, or noise), where the 1-year limit isn't the reason.
+// For results with no penalty range (a loan), where the 1-year limit isn't the reason.
 const sameCityCondition = "Iisang lungsod o bayan → dadaan muna sa barangay (RA 7160, Sec. 408).";
 
 // Unknown same city affects only barangay referral, not the offense or penalty.
@@ -73,7 +73,6 @@ function outOfScopeExplanation(offense: LocalizedText, article: string): Localiz
 const assessors: Record<OffenseId, (a: Answers) => RuleResult> = {
   theft: assessTheft,
   estafa: assessEstafa,
-  noise: assessNoise,
 };
 
 export function assess(input: AssessmentInput): AssessOutcome {
@@ -839,44 +838,6 @@ function assessEstafa(a: Answers): RuleResult {
       ...legalAid,
     ],
     uncertainty: { missing: barangayMissing(a), unsupported: [], review: modeReview },
-  };
-}
-
-// No verified ordinance text yet, so never show a fine or penalty.
-function assessNoise(a: Answers): RuleResult {
-  const barangay = a.sameCity === "yes";
-  return {
-    ruleId: "noise.iloilo.pending",
-    status: "pending-data",
-    barangay,
-    headline: "Paglabag sa ordinansa sa ingay",
-    provision: "Ordinansa ng Iloilo City (hinihintay ang beripikadong teksto)",
-    statusNote:
-      "Wala pa kaming beripikadong teksto ng ordinansang ito, kaya hindi pa namin maipapakita ang multa o parusa.",
-    explain: {
-      fil: "Mukhang usapin ito ng ordinansa sa ingay ng Iloilo City. Wala pa kaming beripikadong teksto ng ordinansang ito, kaya hindi pa namin maipapakita ang multa o parusa. Karaniwang sa barangay muna ito idinudulog.",
-      en: "This looks like an Iloilo City noise ordinance matter. We don't yet have the verified text of this ordinance, so we can't show the fine or penalty yet. These complaints usually go to the barangay first.",
-      hil: "Daw isyu ini sang ordinansa sa gahod sang Iloilo City. Wala pa kami sang na-verify nga teksto sang ordinansa, gani indi pa namon mapakita ang multa ukon silot. Kasagaran, sa barangay anay ini ginadangop.",
-    },
-    conditions: [
-      "Ingay mula sa kapitbahay o lugar → ordinansa ng lungsod ang batayan.",
-      "Walang beripikadong teksto ng ordinansa → walang kinakalkulang multa o parusa.",
-      ...(barangay ? [sameCityCondition] : []),
-    ],
-    legalBasis: {
-      law: "Ordinansa ng Iloilo City",
-      article: "Hinihintay ang beripikadong teksto",
-      sources: barangay ? [sources.lgc] : [],
-    },
-    nextSteps: [
-      ...(a.talked === "no"
-        ? [{ title: "Subukang kausapin muna", detail: "Mahinahong ipaalam ang problema at ang oras na pinakanakakaabala." }]
-        : []),
-      { title: "Itala ang mga pangyayari", detail: "Petsa, oras, at tagal ng ingay; maaaring may video o audio." },
-      { title: "Dumulog sa barangay", detail: assistance.barangay.detail },
-      ...legalAid,
-    ],
-    uncertainty: { missing: barangayMissing(a), unsupported: [], review: [] },
   };
 }
 

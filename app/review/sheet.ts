@@ -42,7 +42,7 @@ const row = (b: Bracket): SheetRow => ({
 });
 
 export function reviewSheet(): SheetSection[] {
-  const { theft, estafa, noise } = offenses;
+  const { theft, estafa } = offenses;
   const base = (o: typeof theft) => ({ id: o.id, name: o.name, ref: o.ref, definition: o.definition });
   return [
     {
@@ -61,6 +61,5 @@ export function reviewSheet(): SheetSection[] {
       sources: [sources.ra10951],
       reviewDoc: "estafa.md",
     },
-    { ...base(noise), status: "pending-data", rows: [], sources: [] },
   ];
 }

@@ -1,4 +1,4 @@
-export type OffenseId = "theft" | "estafa" | "noise";
+export type OffenseId = "theft" | "estafa";
 export type Via = "keyword" | "manual";
 export type Lang = "fil" | "en" | "hil";
 export type LocalizedText = Record<Lang, string>;

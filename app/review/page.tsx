@@ -66,7 +66,7 @@ function Section({ section, k, notesEnabled }: { section: SheetSection; k: strin
 
       {section.status === "pending-data" ? (
         <p className="rounded-xl border border-dashed border-nav-line-strong px-5 py-4 text-sm leading-relaxed text-nav-muted">
-          No penalty data yet: we don&apos;t have the verified text of this ordinance, so the app shows no fine or penalty.
+          No penalty data yet: the app shows no fine or penalty for this offense.
         </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-nav-line bg-nav-hover">

@@ -8,7 +8,7 @@ import { toQuery } from "./_lib/assessment/params";
 import { clearAssessment, readDraft, readResult, subscribeAssessment } from "./_lib/assessment/storage";
 import { NavLogo } from "./components/BrandIntro";
 import { useT } from "./i18n";
-import { Close, container, lawsHref, Menu, site } from "./ui";
+import { Close, container, lawsHref, Menu } from "./ui";
 
 type NavItem = {
   id: string;
@@ -124,7 +124,7 @@ function Navbar() {
             <NavLogo />
           </Link>
           <span className="hidden whitespace-nowrap rounded-full border border-nav-line px-3 py-1 text-xs text-nav-muted lg:inline">
-            {t.site.country} · {site.coverage.city}
+            {t.site.country}
           </span>
         </div>
 
