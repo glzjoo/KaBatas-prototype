@@ -9,6 +9,7 @@ const base: Answers = {
   manner: "stealth",
   kind: "ordinary",
   offender: "stranger",
+  trusted: "no", // only asked for an acquaintance or a relative
   occasion: "no",
   value: "5k-20k",
 };
@@ -51,7 +52,7 @@ describe("simple theft", () => {
     const r = run();
     expect(r.status).toBe("penalty");
     expect(r.ruleId).toBe("theft.art309.p4");
-    expect(r.headline).toBe("Pagnanakaw");
+    expect(r.headline).toBe("Maaaring pagnanakaw");
     expect(r.penalty).toMatchObject({ min: { m: 2, d: 1 }, max: { y: 2, m: 4 } });
     expect(r.uncertainty).toEqual({ missing: [], unsupported: [], review: [] });
     expect(articles(r)).toContain("Art. 309, par. 4");
@@ -89,7 +90,7 @@ describe("simple theft", () => {
   it("an unknown same city is listed as missing, but the theft itself stays definite", () => {
     const r = run({ offender: "acquaintance", value: "le500", sameCity: "unknown" });
     expect(r.status).toBe("penalty");
-    expect(r.headline).toBe("Pagnanakaw");
+    expect(r.headline).toBe("Maaaring pagnanakaw");
     expect(r.explain.fil).not.toContain("Kondisyonal");
     expect(r.barangay).toBe(false);
     expect(r.uncertainty.missing.map((m) => m.fact)).toEqual(["Kung nakatira kayo sa iisang lungsod o bayan"]);
@@ -180,6 +181,36 @@ describe("ambiguous trust relationships", () => {
 
   it("other relatives are not covered by Art. 332", () => {
     expect(run({ offender: "relative" }).status).toBe("penalty");
+  });
+
+  it("asks whether an acquaintance or relative is trusted, and nobody else", () => {
+    const asked = (offender: string) =>
+      visibleQuestions(offenses.theft, { ...base, offender }).some((q) => q.id === "trusted");
+    expect(asked("acquaintance")).toBe(true);
+    expect(asked("relative")).toBe(true);
+    for (const o of ["stranger", "servant", "employee", "entrusted", "familyDirect", "sibling"]) expect(asked(o), o).toBe(false);
+  });
+
+  it("a trusted acquaintance who had access because of that trust may be qualified theft; the penalty is not computed", () => {
+    const r = run({ offender: "acquaintance", trusted: "yes", trustAccess: "yes" });
+    expect(r.status).toBe("unsupported");
+    expect(r.ruleId).toBe("theft.art310.possible");
+    expect(r.headline).toBe("Maaaring Qualified Theft");
+    expect(r.penalty).toBeUndefined();
+    expect(r.uncertainty.review.join(" ")).toContain("Viray v. People");
+  });
+
+  it("trust without access, or no trust, stays ordinary theft", () => {
+    expect(run({ offender: "relative", trusted: "yes", trustAccess: "no" }).status).toBe("penalty");
+    const notTrusted = run({ offender: "acquaintance", trusted: "no" });
+    expect(notTrusted.status).toBe("penalty");
+    expect(visibleQuestions(offenses.theft, { ...base, offender: "acquaintance", trusted: "no" }).some((q) => q.id === "trustAccess")).toBe(false);
+  });
+
+  it("an unsure trust answer is a missing fact, not proof of trust", () => {
+    const r = run({ offender: "acquaintance", trusted: "unsure" });
+    expect(r.status).toBe("penalty");
+    expect(r.uncertainty.missing.map((m) => m.fact)).toContain("Kung pinagkakatiwalaan mo ang taong kumuha");
   });
 });
 

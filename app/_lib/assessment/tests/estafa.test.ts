@@ -195,7 +195,7 @@ describe("same city is asked only where it can change the result", () => {
     const row = rows().find((r) => atMostOneYear(r.max))!;
     const r = run({ mode: "trust", amount: row.value, sameCity: "unknown" });
     expect(missingFacts(r)).toEqual([SAME_CITY_FACT]);
-    expect(r.headline).toBe("Estafa");
+    expect(r.headline).toBe("Maaaring Estafa");
     expect(r.status).toBe("penalty");
     expect(r.barangay).toBe(false);
   });

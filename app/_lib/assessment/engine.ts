@@ -13,6 +13,7 @@ import {
   theftIsExempt,
   theftIsRobbery,
   theftIsSpecialLaw,
+  theftTrusted,
   visibleQuestions,
 } from "./offenses";
 import type { AssessmentInput } from "./params";
@@ -210,6 +211,12 @@ const theftMissingRules: (Missing & { when: (a: Answers) => boolean })[] = [
     effect: "Kung oo, walang kriminal na pananagutan, sibil lang (Art. 332, blg. 3).",
   },
   {
+    when: (a) => a.trusted === "unsure",
+    fact: "Kung pinagkakatiwalaan mo ang taong kumuha",
+    effect:
+      "Kung oo, at nahawakan nila ang gamit dahil sa tiwalang iyon, maaaring Qualified Theft (Art. 310). Hindi sapat na pinagkakatiwalaan lang sila (Viray v. People, 2013).",
+  },
+  {
     when: (a) => a.trustAccess === "unsure",
     fact: "Kung dahil sa tiwala nila nahawakan ang gamit",
     effect:
@@ -380,7 +387,7 @@ function familyExempt({ missing, review, conditions, a }: TheftCase): RuleResult
     ruleId: "theft.art332.exempt",
     status: "exempt",
     barangay: false,
-    headline: "Walang kriminal na pananagutan, sibil lang",
+    headline: "Maaaring walang kriminal na pananagutan, sibil lang",
     provision: "Art. 332, Revised Penal Code",
     statusNote: "Ayon sa Art. 332, sibil na pananagutan lang ang maaaring habulin sa ganitong relasyon.",
     explain: {
@@ -419,14 +426,14 @@ function art310Circumstances({ a, review, conditions, caseRefs }: TheftCase) {
       "Pagtrato sa gamit na ipinahawak lang (material possession) bilang posibleng Qualified Theft: batay sa Chua-Burce v. CA at Reside v. People; ang korte ang magpapasya kung mataas ang tiwalang inabuso.",
     );
   }
-  if ((a.offender === "employee" || a.offender === "entrusted") && a.trustAccess === "yes") {
+  if (theftTrusted(a) && a.trustAccess === "yes") {
     possible.push(qualifierReason.trustAccess);
     caseRefs.push(cases.viray, cases.balicbalic);
     review.push(
       "Ang tanong tungkol sa tiwala at access ay batay sa Viray v. People at Balicbalic v. People; ang korte ang magpapasya kung “malubha” (grave) ang inabusong tiwala.",
     );
   }
-  if ((a.offender === "employee" || a.offender === "entrusted") && a.trustAccess === "no") {
+  if (theftTrusted(a) && a.trustAccess === "no") {
     conditions.push("Hindi nila hawak ang gamit dahil sa tiwala → hindi grave abuse of confidence; hindi sapat na empleyado lang (Viray v. People).");
     caseRefs.push(cases.viray);
   }
@@ -479,7 +486,7 @@ function qualifiedTheft(
     ruleId: onlyPossible ? "theft.art310.possible" : "theft.art310.qualified",
     status: "unsupported",
     barangay: false,
-    headline: onlyPossible ? "Maaaring Qualified Theft" : missing.length > 0 ? "Posibleng Qualified Theft" : "Qualified Theft",
+    headline: !onlyPossible && missing.length > 0 ? "Posibleng Qualified Theft" : "Maaaring Qualified Theft",
     provision: `Art. 310 (ayon sa BP 71) at ${bracket ? bracket.clause : "Art. 309"} (ayon sa RA 10951), Revised Penal Code`,
     statusNote: "Dalawang antas na mas mataas ang parusa kaysa sa Art. 309; hindi pa ito kinakalkula ng aming mga patakaran.",
     explain: onlyPossible
@@ -520,7 +527,7 @@ function qualifiedTheft(
   };
 }
 
-const theftHeadline = (missing: Missing[]) => (missing.length > 0 ? "Posibleng pagnanakaw" : "Pagnanakaw");
+const theftHeadline = (missing: Missing[]) => (missing.length > 0 ? "Posibleng pagnanakaw" : "Maaaring pagnanakaw");
 
 // Above ₱2.2M: the yearly increment is not computed.
 function theftAboveTopBracket({ missing, review, conditions, caseRefs }: TheftCase): RuleResult {
@@ -529,7 +536,7 @@ function theftAboveTopBracket({ missing, review, conditions, caseRefs }: TheftCa
     ruleId: "theft.art309.p1.excess",
     status: "unsupported",
     barangay: false,
-    headline: conditional ? "Posibleng pagnanakaw na higit ₱2,200,000" : "Pagnanakaw na higit ₱2,200,000",
+    headline: conditional ? "Posibleng pagnanakaw na higit ₱2,200,000" : "Maaaring pagnanakaw na higit ₱2,200,000",
     provision: "Art. 309, par. 1, Revised Penal Code, ayon sa RA 10951",
     statusNote: "May dagdag na isang taon kada ₱1,000,000 na lampas, hanggang 20 taon. Hindi pa ito kinakalkula ng aming mga patakaran.",
     explain: {
@@ -650,7 +657,7 @@ function assessTheft(a: Answers): RuleResult {
   const bracket = theftBrackets.find((b) => b.value === a.value);
   if (circumstances.definite.length + circumstances.possible.length > 0) return qualifiedTheft(c, bracket, circumstances);
 
-  if (a.trustAccess !== "unsure" && a.occasion !== "unsure" && a.possession !== "unsure")
+  if (a.trusted !== "unsure" && a.trustAccess !== "unsure" && a.occasion !== "unsure" && a.possession !== "unsure")
     conditions.push("Walang qualifying circumstance ng Art. 310 sa mga sagot mo → hindi Qualified Theft.");
 
   if (a.value === "gt2.2m") return theftAboveTopBracket(c);
@@ -681,7 +688,7 @@ function assessEstafa(a: Answers): RuleResult {
       ruleId: "estafa.redirect.check",
       status: "out-of-scope",
       barangay: false,
-      headline: "Tsekeng tumalbog",
+      headline: "Maaaring BP 22 o Estafa sa tseke",
       provision: "BP 22 at/o Art. 315, par. 2(d), Revised Penal Code",
       statusNote: "Wala pa sa aming datos ang mga kaso ng tsekeng tumalbog.",
       explain: outOfScopeExplanation(
@@ -747,7 +754,7 @@ function assessEstafa(a: Answers): RuleResult {
       ruleId: "estafa.art315.1st.excess",
       status: "unsupported",
       barangay: false,
-      headline: "Estafa na higit ₱4,400,000",
+      headline: "Maaaring Estafa na higit ₱4,400,000",
       provision: "Art. 315, 1st, Revised Penal Code, ayon sa RA 10951",
       statusNote: "May dagdag na isang taon kada ₱2,000,000 na lampas, hanggang 20 taon. Hindi pa ito kinakalkula ng sistema.",
       explain: outOfScopeExplanation(
@@ -781,7 +788,7 @@ function assessEstafa(a: Answers): RuleResult {
       ruleId: "estafa.art315.table",
       status: "table",
       barangay: false,
-      headline: "Estafa",
+      headline: "Maaaring Estafa",
       provision: `${modeClause}, Revised Penal Code, ayon sa RA 10951`,
       table: estafaBrackets.map(({ label, penaltyName, min, max }) => ({ label, penaltyName, min, max })),
       statusNote: "Nakadepende ang parusa sa halaga. Narito ang lahat ng saklaw.",
@@ -810,7 +817,7 @@ function assessEstafa(a: Answers): RuleResult {
     ruleId: bracket.ruleId,
     status: "penalty",
     barangay,
-    headline: "Estafa",
+    headline: "Maaaring Estafa",
     provision: `${modeClause} at ${bracket.clause}, Revised Penal Code, ayon sa RA 10951`,
     penalty: { name: bracket.penaltyName, min: bracket.min, max: bracket.max, condition: `Halagang ${bracket.label}` },
     explain: penaltyExplanation(offenses.estafa.name, bracket, modeClause),
