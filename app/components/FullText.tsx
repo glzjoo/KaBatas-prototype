@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { sourceFor, type LawTextRef } from "../_lib/law-text";
+import { displayLawText, sourceFor, type LawTextRef } from "../_lib/law-text";
 import { useT } from "../i18n";
 import { ChevronDown, External } from "../ui";
 
@@ -72,7 +72,7 @@ export function FullText({ lawRef, tone = "default" }: { lawRef: LawTextRef; ton
               <p className="text-sm text-nav-muted">{t.results.fullTextNote}</p>
               <div lang="en" className="mt-3 max-h-96 space-y-3 overflow-y-auto whitespace-pre-line leading-relaxed text-nav-text">
                 {state.text.chunks.map((c, i) => (
-                  <p key={i}>{c.content}</p>
+                  <p key={i}>{displayLawText(c.content)}</p>
                 ))}
               </div>
               <p className="mt-3 text-nav-muted">

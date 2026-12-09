@@ -29,5 +29,20 @@ export function lawTextRefs(articleText: string): LawTextRef[] {
   return [...numbers].flatMap((n) => LAW_TEXT_ARTICLES.filter((r) => r.article === n));
 }
 
+/**
+ * For display only; the stored text is never changed. An amending Act quotes the article it
+ * rewrites: every paragraph opens with a quotation mark and the last one closes the quotation
+ * (RA 10951, Secs. 81 and 85, as printed on Lawphil). Those enclosing marks are dropped on screen.
+ * Quotation marks inside a paragraph stay. Text not quoted this way is returned unchanged.
+ */
+export function displayLawText(content: string): string {
+  const paragraphs = content.split("\n\n");
+  if (!paragraphs.every((p) => /^["“]/.test(p)) || !/["”]$/.test(content)) return content;
+  const shown = paragraphs.map((p) => p.slice(1)).join("\n\n").slice(0, -1);
+  // An odd number of marks left means the last one closed an inner quotation, not the Act's.
+  if ((shown.match(/["“”]/g) ?? []).length % 2 !== 0) return content;
+  return shown;
+}
+
 /** The official page for a source, shown when no text is stored. */
 export const sourceFor = (ref: LawTextRef) => sources[ref.source];
