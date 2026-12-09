@@ -425,9 +425,9 @@ const theft: Offense = {
         hil: "Pilia ang pinakamalapit sa natabo.",
       },
       why: {
-        fil: "Kapag may dahas o pananakot sa tao, Robbery na ito (Art. 293), hindi pagnanakaw. Kasama rin sa pagnanakaw ang pagtatago ng napulot na gamit sa halip na ibalik (Art. 308, ikalawang talata, blg. 1).",
-        en: "If there was violence or intimidation against a person, it is Robbery (Art. 293), not theft. Keeping a found item instead of returning it is also theft (Art. 308, second paragraph, no. 1).",
-        hil: "Kon may kusog ukon pagpahadlok sa tawo, Robbery na ini (Art. 293), indi pagpanakaw. Pagpanakaw man ang pagtago sang napulot nga butang imbes nga ibalik (Art. 308, ikaduha nga talata, num. 1).",
+        fil: "Kapag may dahas o pananakot sa tao, Robbery na ito (Art. 293), hindi pagnanakaw. Ang hindi pagsasauli ng napulot na gamit ay maaaring pagnanakaw (Art. 308, ikalawang talata, blg. 1) kung itinago ito para pakinabangan; titingnan ng korte ang mga pangyayari.",
+        en: "If there was violence or intimidation against a person, it is Robbery (Art. 293), not theft. Not returning a found item may be theft (Art. 308, second paragraph, no. 1) if the finder kept it to benefit from it; the court looks at the circumstances.",
+        hil: "Kon may kusog ukon pagpahadlok sa tawo, Robbery na ini (Art. 293), indi pagpanakaw. Ang indi pagbalik sang napulot nga butang mahimo nga pagpanakaw (Art. 308, ikaduha nga talata, num. 1) kon gintago ini para pakinabangan; tan-awon sang korte ang mga natabo.",
       },
       summaryLabel: { fil: "Paraan", en: "How", hil: "Paagi" },
       when: (a) => !theftEndsAtConsent(a) && !theftHeldForOwner(a),

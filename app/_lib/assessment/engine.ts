@@ -183,6 +183,12 @@ const theftMissingRules: (Missing & { when: (a: Answers) => boolean })[] = [
       "Kung kinuha nila ito sa tapat na paniniwalang kanila ito o may karapatan sila, maaaring walang layuning magnakaw at sibil na usapin ito (Pit-og v. People, 1990).",
   },
   {
+    when: (a) => a.manner === "found",
+    fact: "Kung itinago ng nakapulot ang gamit para pakinabangan ito",
+    effect:
+      "Maaaring pagnanakaw ang hindi pagsasauli ng napulot na gamit kung itinago ito para pakinabangan. Kung may ibang dahilan (hal. hinahanap pa ang may-ari), maaaring hindi ito pagnanakaw; titingnan ng korte ang mga pangyayari.",
+  },
+  {
     when: (a) => a.consent === "unsure",
     fact: "Kung may pahintulot",
     effect: "Walang pagnanakaw kung pumayag ang may-ari. Kung ipinagkatiwala ang gamit sa kanila, maaaring estafa ito sa halip.",
@@ -637,7 +643,14 @@ function assessTheft(a: Answers): RuleResult {
       ? "Ipinahawak lang para sa iyo at hindi ibinalik → pagnanakaw, hindi estafa (Chua-Burce v. CA; Reside v. People)."
       : "Walang dahas, pananakot, o pagsira para makapasok → pagnanakaw (Art. 308), hindi Robbery.",
   );
-  if (a.manner === "found") conditions.push("Napulot at hindi isinauli → pagnanakaw (Art. 308, ikalawang talata, blg. 1).");
+  if (a.manner === "found") {
+    conditions.push(
+      "Napulot at hindi isinauli sa may-ari o sa awtoridad → maaaring pagnanakaw (Art. 308, ikalawang talata, blg. 1), kung itinago ito para pakinabangan.",
+    );
+    review.push(
+      "Napulot na gamit: hindi awtomatikong pagnanakaw ang hindi pagsasauli. Kailangang itinago ito para pakinabangan (intent to gain), at titingnan ng korte ang mga pangyayari (mula sa pulong sa abogado, 5 Dis 2026).",
+    );
+  }
   if (a.manner === "force" && a.forcePlace === "outside") {
     conditions.push("Pinuwersa sa labas nang hindi pumapasok sa gusali → pagnanakaw pa rin, hindi Robbery (People v. Jaranilla).");
     caseRefs.push(cases.jaranilla);
