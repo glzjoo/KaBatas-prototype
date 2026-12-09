@@ -1,6 +1,6 @@
 # Penalty durations: check against Arts. 27 and 76
 
-Status: **independent source verification complete; formal legal reviewer approval pending.**
+Status: **independent source verification complete; attorney review pending.**
 Prepared 9 December 2026. Decisions A and B are verified against their sources (see below). The only change to the app is flag C (labels and
 centavo bounds); durations are unchanged.
 
@@ -51,9 +51,9 @@ All 10 match. Theft ₱500 or less matches by decision A (Art. 27, as amended by
 
 ## Flags and decisions
 
-Decisions below were received 9 December 2026 and pasted into the conversation by Hanna.
-Independent source verification of A and B is complete; formal legal reviewer approval is still
-pending for all three.
+Decision A was made by Hanna, decision B by Hanna and Chloe, and decision C by Hanna, all on
+9 December 2026. The attorney has not confirmed any of them yet. Independent source verification
+of A and B is complete; attorney review is pending for all three.
 
 **A. Start of arresto mayor in its minimum period.** Art. 27 starts arresto mayor at "one month
 and one day". The Art. 76 table on Lawphil starts its minimum period at "1 to 2 months".
@@ -70,7 +70,8 @@ row:
 2. The minimum period reads "From 1 to 2 months". Art. 27 starts arresto mayor at "one month and
    one day".
 
-*Verified 9 Dec:* Hanna checked the Art. 76 table on Lawphil and confirmed both errors.
+*Verified 9 Dec:* Hanna checked the Art. 76 table on Lawphil and confirmed both errors; Chloe
+confirmed the decision.
 *Decision:* keep the Lawphil Art. 76 text unchanged, document both errors here, and use Art. 27
 (as amended by RA 7659) for the full duration of arresto mayor. *Change:* none in the app.
 
@@ -133,4 +134,4 @@ These are named only. Their text has not been pasted, so nothing here is a value
 3. ~~Check G.R. No. 267795 for decision A.~~ Done 9 Dec, against the Supreme Court E-Library.
 4. ~~Verify the remaining durations.~~ Done 9 Dec: all 10 follow Art. 76 and Art. 27
    (`tests/durations.test.ts`).
-5. Formal approval of decisions A, B and C by the legal reviewer. Step 5 is complete after that.
+5. Attorney review of decisions A, B and C. Step 5 is complete after that.

@@ -156,6 +156,7 @@ const bracketChoice = (b: Bracket) => ({
 
 // The bracket for an amount in centavos: over `over`, not over `upTo`. Undefined above the top
 // bracket. Never rounds: a fraction of a centavo is refused.
+// Used only by tests/amounts.test.ts for now; the app still has the person pick a bracket label.
 export function bracketForAmount(brackets: Bracket[], centavos: number): Bracket | undefined {
   if (!Number.isSafeInteger(centavos) || centavos < 0) throw new RangeError(`Not a whole number of centavos: ${centavos}`);
   return brackets.find((b) => centavos > b.over && centavos <= b.upTo);
