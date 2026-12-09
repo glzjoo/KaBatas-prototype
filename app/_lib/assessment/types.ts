@@ -35,6 +35,9 @@ export type Bracket = {
   penaltyName: string;
   min: Duration;
   max: Duration;
+  // In centavos, whole numbers only: the statute's "over" and "does not exceed" amounts.
+  over: number;
+  upTo: number;
   // RA 7160, Sec. 408
   barangayEligible: boolean;
 };

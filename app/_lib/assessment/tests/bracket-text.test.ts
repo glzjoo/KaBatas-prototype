@@ -22,7 +22,7 @@ describe("localizeBracketText", () => {
       for (const text of [b.label, b.penaltyName]) {
         const out = localizeBracketText(text, lang);
         expect(out.replace(/[^₱\d,–]/g, ""), out).toBe(text.replace(/[^₱\d,–]/g, ""));
-        expect(out, text).not.toMatch(/\b(at|hanggang|pababa|buong saklaw)\b/);
+        expect(out, text).not.toMatch(/\b(at|higit|hanggang|pababa|buong saklaw)\b/);
         expect(terms(out), out).toEqual(terms(text));
       }
     }
@@ -38,7 +38,7 @@ describe("localizeBracketText", () => {
       "Arresto mayor (medium) to prisión correccional (minimum)",
       "Arresto mayor (medium) tubtob sa prisión correccional (minimum)",
     ],
-    ["₱5,001 – ₱20,000", "₱5,001 – ₱20,000", "₱5,001 – ₱20,000"],
+    ["higit ₱5,000 hanggang ₱20,000", "over ₱5,000 up to ₱20,000", "labaw sa ₱5,000 tubtob sa ₱20,000"],
   ])("%s", (fil, en, hil) => {
     expect(localizeBracketText(fil, "en")).toBe(en);
     expect(localizeBracketText(fil, "hil")).toBe(hil);

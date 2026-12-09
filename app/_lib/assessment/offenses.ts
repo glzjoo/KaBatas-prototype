@@ -119,12 +119,15 @@ export const assistance = {
 // drafts, not yet reviewed by a native Hiligaynon speaker.
 const bracketWords: Record<Exclude<Lang, "fil">, [RegExp, string][]> = {
   en: [
+    [/\bhigit\b/g, "over"],
+    [/ hanggang (?=₱)/g, " up to "],
     [/\bbuong saklaw\b/g, "full range"],
     [/\bpababa\b/g, "or less"],
     [/\bhanggang\b/g, "to"],
     [/\bat\b/g, "and"],
   ],
   hil: [
+    [/\bhigit\b/g, "labaw sa"],
     [/\bbuong saklaw\b/g, "bug-os nga sakop"],
     [/\bpababa\b/g, "pakubos"],
     [/\bhanggang\b/g, "tubtob sa"],
@@ -140,10 +143,24 @@ export function localizeBracketText(text: string, lang: Lang): string {
 // Question text: Filipino is the original; English and Hiligaynon are drafts, not yet reviewed by
 // a native Hiligaynon speaker. Every number, peso amount and citation must match the Filipino
 // (checked in tests/question-text.test.ts).
+// Bracket labels are lower case so they read inside a sentence; a choice starts with a capital.
+const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const bracketChoice = (b: Bracket) => ({
   value: b.value,
-  label: { fil: b.label, en: localizeBracketText(b.label, "en"), hil: localizeBracketText(b.label, "hil") },
+  label: {
+    fil: capitalize(b.label),
+    en: capitalize(localizeBracketText(b.label, "en")),
+    hil: capitalize(localizeBracketText(b.label, "hil")),
+  },
 });
+
+// The bracket for an amount in centavos: over `over`, not over `upTo`. Undefined above the top
+// bracket. Never rounds: a fraction of a centavo is refused.
+// Used only by tests/amounts.test.ts for now; the app still has the person pick a bracket label.
+export function bracketForAmount(brackets: Bracket[], centavos: number): Bracket | undefined {
+  if (!Number.isSafeInteger(centavos) || centavos < 0) throw new RangeError(`Not a whole number of centavos: ${centavos}`);
+  return brackets.find((b) => centavos > b.over && centavos <= b.upTo);
+}
 const yes: LocalizedText = { fil: "Oo", en: "Yes", hil: "Huo" };
 const no: LocalizedText = { fil: "Hindi", en: "No", hil: "Indi" };
 const notSure: LocalizedText = { fil: "Hindi sigurado", en: "Not sure", hil: "Indi sigurado" };
@@ -181,6 +198,8 @@ export const theftBrackets: Bracket[] = [
     value: "le500",
     ruleId: "theft.art309.p6",
     label: "₱500 pababa",
+    over: 0,
+    upTo: 500_00,
     clause: "Art. 309, par. 6",
     penaltyName: "Arresto mayor (minimum at medium)",
     min: { m: 1, d: 1 },
@@ -190,7 +209,9 @@ export const theftBrackets: Bracket[] = [
   {
     value: "500-5k",
     ruleId: "theft.art309.p5",
-    label: "₱501 – ₱5,000",
+    label: "higit ₱500 hanggang ₱5,000",
+    over: 500_00,
+    upTo: 5_000_00,
     clause: "Art. 309, par. 5",
     penaltyName: "Arresto mayor (buong saklaw)",
     min: { m: 1, d: 1 },
@@ -200,7 +221,9 @@ export const theftBrackets: Bracket[] = [
   {
     value: "5k-20k",
     ruleId: "theft.art309.p4",
-    label: "₱5,001 – ₱20,000",
+    label: "higit ₱5,000 hanggang ₱20,000",
+    over: 5_000_00,
+    upTo: 20_000_00,
     clause: "Art. 309, par. 4",
     penaltyName: "Arresto mayor (medium) hanggang prisión correccional (minimum)",
     min: { m: 2, d: 1 },
@@ -210,7 +233,9 @@ export const theftBrackets: Bracket[] = [
   {
     value: "20k-600k",
     ruleId: "theft.art309.p3",
-    label: "₱20,001 – ₱600,000",
+    label: "higit ₱20,000 hanggang ₱600,000",
+    over: 20_000_00,
+    upTo: 600_000_00,
     clause: "Art. 309, par. 3",
     penaltyName: "Prisión correccional (minimum at medium)",
     min: { m: 6, d: 1 },
@@ -220,7 +245,9 @@ export const theftBrackets: Bracket[] = [
   {
     value: "600k-1.2m",
     ruleId: "theft.art309.p2",
-    label: "₱600,001 – ₱1,200,000",
+    label: "higit ₱600,000 hanggang ₱1,200,000",
+    over: 600_000_00,
+    upTo: 1_200_000_00,
     clause: "Art. 309, par. 2",
     penaltyName: "Prisión correccional (medium at maximum)",
     min: { y: 2, m: 4, d: 1 },
@@ -230,7 +257,9 @@ export const theftBrackets: Bracket[] = [
   {
     value: "1.2m-2.2m",
     ruleId: "theft.art309.p1",
-    label: "₱1,200,001 – ₱2,200,000",
+    label: "higit ₱1,200,000 hanggang ₱2,200,000",
+    over: 1_200_000_00,
+    upTo: 2_200_000_00,
     clause: "Art. 309, par. 1",
     penaltyName: "Prisión mayor (minimum at medium)",
     min: { y: 6, d: 1 },
@@ -796,6 +825,8 @@ export const estafaBrackets: Bracket[] = [
     value: "le40k",
     ruleId: "estafa.art315.4th",
     label: "₱40,000 pababa",
+    over: 0,
+    upTo: 40_000_00,
     clause: "Art. 315, 4th",
     penaltyName: "Arresto mayor (medium at maximum)",
     min: { m: 2, d: 1 },
@@ -805,7 +836,9 @@ export const estafaBrackets: Bracket[] = [
   {
     value: "40k-1.2m",
     ruleId: "estafa.art315.3rd",
-    label: "₱40,001 – ₱1,200,000",
+    label: "higit ₱40,000 hanggang ₱1,200,000",
+    over: 40_000_00,
+    upTo: 1_200_000_00,
     clause: "Art. 315, 3rd",
     penaltyName: "Arresto mayor (maximum) hanggang prisión correccional (minimum)",
     min: { m: 4, d: 1 },
@@ -815,7 +848,9 @@ export const estafaBrackets: Bracket[] = [
   {
     value: "1.2m-2.4m",
     ruleId: "estafa.art315.2nd",
-    label: "₱1,200,001 – ₱2,400,000",
+    label: "higit ₱1,200,000 hanggang ₱2,400,000",
+    over: 1_200_000_00,
+    upTo: 2_400_000_00,
     clause: "Art. 315, 2nd",
     penaltyName: "Prisión correccional (minimum at medium)",
     min: { m: 6, d: 1 },
@@ -825,7 +860,9 @@ export const estafaBrackets: Bracket[] = [
   {
     value: "2.4m-4.4m",
     ruleId: "estafa.art315.1st",
-    label: "₱2,400,001 – ₱4,400,000",
+    label: "higit ₱2,400,000 hanggang ₱4,400,000",
+    over: 2_400_000_00,
+    upTo: 4_400_000_00,
     clause: "Art. 315, 1st",
     penaltyName: "Prisión correccional (maximum) hanggang prisión mayor (minimum)",
     min: { y: 4, m: 2, d: 1 },
