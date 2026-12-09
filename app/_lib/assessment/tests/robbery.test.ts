@@ -127,6 +127,14 @@ describe("serious harm", () => {
     expect(r.nextSteps.every((s) => s.hrefLabel?.includes("Dis 8, 2026"))).toBe(true);
   });
 
+  it("does not mention the death penalty on the referral, but still lists RA 9346 as a source", () => {
+    for (const harm of ["yes", "unsure"]) {
+      const r = run({ harm });
+      for (const text of Object.values(r.explain)) expect(text).not.toMatch(/RA 9346|kamatayan|kamatayon|death/i);
+      expect(r.legalBasis.sources).toContain(sources.ra9346);
+    }
+  });
+
   it("ignores leftover answers to later questions", () => {
     const clean = run({ harm: "yes" });
     expect(assess({ offense: "robbery", via: "manual", answers: pruneAnswers(offenses.robbery, { harm: "yes", manner: "violence", threat: "yes" }) })).toMatchObject({

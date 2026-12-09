@@ -28,8 +28,10 @@ These are facts we took from the statute. Please tell us if any is wrong.
    both articles, for example "Art. 299(a), blg. 2 o Art. 302, blg. 2". Art. 299(a) no. 4 (a
    fictitious name or pretending to be a public officer) has no match in Art. 302, so it is cited
    alone.
-3. **The death penalty.** Wherever the app cites Art. 294, it also says that RA 9346 prohibits the
-   death penalty. Death is never shown as a possible penalty.
+3. **The death penalty.** When the app says robbery may apply under Art. 294, it also says that
+   RA 9346 prohibits the death penalty. On the serious-harm referral (B1) it leaves that sentence
+   out, because the person may have just told us someone died; RA 9346 is still listed among that
+   screen's sources. Death is never shown as a possible penalty.
 4. **The text of Art. 294.** We show Art. 294 as restated by RA 7659, Sec. 9 (Supreme Court
    E-Library). We understand that this replaced the whole article, so the earlier proviso added by
    PD 767 ("when the robbery accompanied with rape is committed with the use of a deadly weapon or
@@ -185,6 +187,8 @@ Item numbers before the 9 Dec rewrite → now:
 History:
 - 9 Dec: harm "Hindi sigurado" now refers too (B1); listed as a missing fact.
 - 9 Dec: referral uses Chloe's message and sourced contacts (B1); DSWD dropped (no checked official page).
+- 10 Dec: the death-penalty sentence removed from the serious-harm referral (A3, B1); RA 9346 stays in
+  its sources. Decided by Gly.
 - 9 Dec: theft → robbery redirect says "maaaring Robbery ito" and that KaBatas does not calculate
   the penalty yet. The flow itself is kept as is for this review; any change (e.g. a harm check in
   the theft flow, reclassifying in place) waits for the lawyer's answers, especially B6.

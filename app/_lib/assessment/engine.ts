@@ -982,12 +982,9 @@ function assessRobbery(a: Answers): RuleResult {
       headline: "Hindi kayang suriin ng app ang ganitong seryosong sitwasyon",
       provision: "Art. 293 at Art. 294, Revised Penal Code",
       statusNote: "Hindi kinakalkula: kailangan ang pagsusuri ng abogado.",
-      // Chloe's message first; the RA 9346 note stays because the result cites Art. 294.
-      explain: {
-        fil: `${referralMessage.fil} ${deathPenaltyNote.fil}`,
-        en: `${referralMessage.en} ${deathPenaltyNote.en}`,
-        hil: `${referralMessage.hil} ${deathPenaltyNote.hil}`,
-      },
+      // Chloe's message only. The death-penalty note is left out on purpose: the person may have just
+      // told us someone died. RA 9346 is still listed in the sources below.
+      explain: referralMessage,
       conditions: [
         unsureHarm
           ? "Hindi sigurado kung may namatay, malubhang nasaktan, o inabuso nang sekswal → hindi sinusuri; ire-refer sa abogado (Art. 294)."

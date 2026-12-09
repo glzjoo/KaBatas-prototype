@@ -241,14 +241,24 @@ describe("robbery computes nothing (every reachable answer set)", () => {
     );
   });
 
-  it("says RA 9346 prohibits the death penalty wherever it cites Art. 294", () => {
+  // The serious-harm referral leaves the death-penalty sentence out: the person may have just told us
+  // someone died (Gly, Dec 10). Every other result that cites Art. 294 says RA 9346 prohibits it.
+  it("says RA 9346 prohibits the death penalty wherever it explains Art. 294, except on the serious-harm referral", () => {
     const cited = robbery.filter((c) => c.result.legalBasis.article.includes("Art. 294"));
-    expect(cited.length).toBeGreaterThan(0);
-    for (const lang of LANGS)
+    const referral = cited.filter((c) => c.answers.harm !== "no");
+    const explained = cited.filter((c) => c.answers.harm === "no");
+    expect(referral.length).toBeGreaterThan(0);
+    expect(explained.length).toBeGreaterThan(0);
+    for (const lang of LANGS) {
       expectNone(
-        cited.filter((c) => !c.result.explain[lang].includes("RA 9346")).map(where),
+        explained.filter((c) => !c.result.explain[lang].includes("RA 9346")).map(where),
         `Art. 294 results without the RA 9346 note (${lang})`,
       );
+      expectNone(
+        referral.filter((c) => /RA 9346|kamatayan|kamatayon|death/i.test(c.result.explain[lang])).map(where),
+        `serious-harm referrals that mention the death penalty (${lang})`,
+      );
+    }
     expect(cited.every((c) => c.result.legalBasis.sources.includes(sources.ra9346))).toBe(true);
   });
 
