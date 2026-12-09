@@ -105,6 +105,7 @@ const fil = {
     exampleCards: {
       theft: { label: "Pagnanakaw", text: "Nanakawan ako ng telepono sa jeep." },
       estafa: { label: "Estafa", text: "Niloko ako: ipinagkatiwala ko ang pera pambili, pero ginastos niya." },
+      robbery: { label: "Robbery", text: "Nilapitan ako ng isang tao, itinutok ang patalim, at sinabing “Ibigay mo ang telepono mo.” Ibinigay ko ito at kinuha niya." },
     },
   },
   assessment: {
@@ -249,7 +250,7 @@ const fil = {
     officialSources: "Mga opisyal na sanggunian",
     filterLabel: "Salain ayon sa kaso",
     filterAll: "Lahat",
-    short: { theft: "Pagnanakaw", estafa: "Estafa" },
+    short: { theft: "Pagnanakaw", estafa: "Estafa", robbery: "Robbery" },
   },
   notFound: {
     title: "Walang ganitong pahina",
@@ -375,6 +376,7 @@ const en: Messages = {
     exampleCards: {
       theft: { label: "Theft", text: "My phone was stolen on the jeepney." },
       estafa: { label: "Estafa", text: "I was scammed: I gave money to buy something for me, but they spent it." },
+      robbery: { label: "Robbery", text: "A person came up to me, pointed a knife, and said “Give me your phone.” I handed it over and they took it." },
     },
   },
   assessment: {
@@ -518,7 +520,7 @@ const en: Messages = {
     officialSources: "Official sources",
     filterLabel: "Filter by case",
     filterAll: "All",
-    short: { theft: "Theft", estafa: "Estafa" },
+    short: { theft: "Theft", estafa: "Estafa", robbery: "Robbery" },
   },
   notFound: {
     title: "Page not found",
@@ -642,6 +644,7 @@ const hil: Messages = {
     exampleCards: {
       theft: { label: "Pagpangawat", text: "Ginkawat ang akon telepono sa dyip." },
       estafa: { label: "Estafa", text: "Ginlimbongan ako: ginsalig ko ang kuwarta nga ipamakal, pero gin-gastos niya." },
+      robbery: { label: "Robbery", text: "Ginlapitan ako sang isa ka tawo, gintutok ang pisaw, kag nagsiling, “Ihatag mo ang imo telepono.” Ginhatag ko ini kag gintigayon niya." },
     },
   },
   assessment: {
@@ -788,7 +791,7 @@ const hil: Messages = {
     officialSources: "Mga opisyal nga ginhalinan",
     filterLabel: "Salaon suno sa kaso",
     filterAll: "Tanan",
-    short: { theft: "Pagpanakaw", estafa: "Estafa" },
+    short: { theft: "Pagpanakaw", estafa: "Estafa", robbery: "Robbery" },
   },
   notFound: {
     title: "Wala sing amo sini nga panid",

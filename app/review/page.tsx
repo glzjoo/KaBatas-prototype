@@ -68,6 +68,11 @@ function Section({ section, k, notesEnabled }: { section: SheetSection; k: strin
         <p className="rounded-xl border border-dashed border-nav-line-strong px-5 py-4 text-sm leading-relaxed text-nav-muted">
           No penalty data yet: the app shows no fine or penalty for this offense.
         </p>
+      ) : section.status === "not-computed" ? (
+        <p className="rounded-xl border border-dashed border-nav-line-strong px-5 py-4 text-sm leading-relaxed text-nav-muted">
+          Not computed, by decision (7 Dec): the app asks the facts, says “Maaaring Robbery”, shows the article and its text, and refers
+          the person to PAO or a lawyer. It holds no penalty, bracket table or peso threshold for robbery.
+        </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-nav-line bg-nav-hover">
           <table className="w-full min-w-[52rem] text-left text-sm">
