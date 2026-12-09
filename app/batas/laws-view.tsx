@@ -17,19 +17,21 @@ import {
   PageHeader,
   Phone,
   primaryButton,
+  Scale,
   subheadClass,
   surfaceCard,
   surfaceInset,
   Wallet,
 } from "../ui";
 
-const icons = { theft: Phone, estafa: Wallet };
+const icons = { theft: Phone, estafa: Wallet, robbery: Scale };
 
 // The articles the engine applies to each offense (engine.ts: theft checks Arts. 332, 310 and 309
 // on top of Art. 308; estafa uses Art. 315). Only articles with stored text in law-text.ts are shown.
 const relatedArticles: Record<OffenseId, string> = {
   theft: "Art. 308, Art. 309, Art. 310, Art. 332",
   estafa: "Art. 315",
+  robbery: "Art. 293, Art. 294, Art. 299, Art. 302",
 };
 
 const card = surfaceCard;

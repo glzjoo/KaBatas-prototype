@@ -23,8 +23,11 @@ export type SheetSection = {
   name: LocalizedText;
   ref: string;
   definition: LocalizedText;
-  /** "brackets": rows the app computes; "pending-data": recognised, but no verified text loaded. */
-  status: "brackets" | "pending-data";
+  /**
+   * "brackets": rows the app computes; "pending-data": recognised, but no verified text loaded;
+   * "not-computed": facts and referral only, by decision: no penalty, table or threshold is held.
+   */
+  status: "brackets" | "pending-data" | "not-computed";
   rows: SheetRow[];
   sources: Source[];
   /** File in docs/legal-review/ shown under the section (app/review/docs.ts). */
@@ -42,7 +45,7 @@ const row = (b: Bracket): SheetRow => ({
 });
 
 export function reviewSheet(): SheetSection[] {
-  const { theft, estafa } = offenses;
+  const { theft, estafa, robbery } = offenses;
   const base = (o: typeof theft) => ({ id: o.id, name: o.name, ref: o.ref, definition: o.definition });
   return [
     {
@@ -60,6 +63,14 @@ export function reviewSheet(): SheetSection[] {
       // RA 10951, Sec. 85 re-enacts all of Art. 315.
       sources: [sources.ra10951],
       reviewDoc: "estafa.md",
+    },
+    {
+      ...base(robbery),
+      status: "not-computed",
+      rows: [],
+      // Art. 293 (Act 3815), Arts. 299 and 302 (RA 10951, Secs. 79–80), Art. 294 (RA 7659 Sec. 9), RA 9346.
+      sources: [sources.rpc_og, sources.ra10951_senate, sources.ra7659, sources.ra9346],
+      reviewDoc: "robbery.md",
     },
   ];
 }

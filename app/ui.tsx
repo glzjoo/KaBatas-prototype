@@ -10,6 +10,7 @@ export const site = {
 export const offenseSources: Record<OffenseId, Source[]> = {
   theft: [sources.ra10951, sources.rpc],
   estafa: [sources.ra10951, sources.rpc],
+  robbery: [sources.rpc_og, sources.ra10951_senate, sources.ra7659, sources.ra9346],
 };
 
 export const lawsHref = {
@@ -147,6 +148,13 @@ export const Phone = (p: IconProps) => (
   <Base {...p}>
     <rect x="6" y="2.5" width="8" height="15" rx="1.5" />
     <path d="M9 14.5h2" />
+  </Base>
+);
+
+export const Alert = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M10 3 2.5 16.5h15L10 3Z" />
+    <path d="M10 8.5v3.5M10 14.5v.01" />
   </Base>
 );
 

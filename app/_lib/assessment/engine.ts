@@ -6,6 +6,7 @@ import {
   localizeBracketText,
   offenses,
   pruneAnswers,
+  referralContacts,
   sources,
   theftBrackets,
   theftEndsAtConsent,
@@ -64,9 +65,9 @@ function penaltyExplanation(name: LocalizedText, b: Bracket, article: string): L
 
 function outOfScopeExplanation(offense: LocalizedText, article: string): LocalizedText {
   return {
-    fil: `Maaaring ${offense.fil} ito (${article}). Iba at mas mabigat ang parusa nito, at wala pa ito sa aming datos. Hindi kami magbibigay ng hula — kumonsulta sa PAO o sa abogado.`,
-    en: `This may be ${offense.en} (${article}). Its penalty is different and heavier, and it is not yet in our dataset. We won't guess — please consult PAO or a lawyer.`,
-    hil: `Mahimo nga ${offense.hil} ini (${article}). Iban kag mas mabug-at ang silot sini, kag wala pa ini sa amon datos. Indi kami magtsamba — magpakonsulta sa PAO ukon sa abogado.`,
+    fil: `Maaaring ${offense.fil} ito (${article}). Iba at mas mabigat ang parusa nito, at hindi pa ito sakop ng KaBatas. Hindi kami magbibigay ng hula — kumonsulta sa PAO o sa abogado.`,
+    en: `This may be ${offense.en} (${article}). Its penalty is different and heavier, and KaBatas doesn't cover it yet. We won't guess — please consult PAO or a lawyer.`,
+    hil: `Mahimo nga ${offense.hil} ini (${article}). Iban kag mas mabug-at ang silot sini, kag wala pa ini nasakop sang KaBatas. Indi kami magtsamba — magpakonsulta sa PAO ukon sa abogado.`,
   };
 }
 
@@ -74,6 +75,7 @@ function outOfScopeExplanation(offense: LocalizedText, article: string): Localiz
 const assessors: Record<OffenseId, (a: Answers) => RuleResult> = {
   theft: assessTheft,
   estafa: assessEstafa,
+  robbery: assessRobbery,
 };
 
 export function assess(input: AssessmentInput): AssessOutcome {
@@ -303,32 +305,36 @@ function redirectToRobbery({ a, missing, review }: TheftCase): RuleResult {
     barangay: false,
     headline: "Maaaring Robbery, hindi pagnanakaw",
     provision: violence ? "Art. 293–294, Revised Penal Code" : "Art. 299 o 302, Revised Penal Code, ayon sa RA 10951",
-    statusNote: "Wala pa sa aming datos ang parusa para sa Robbery.",
+    statusNote: "Hindi pa namin kinakalkula ang parusa para sa Robbery.",
     explain: violence
       ? {
-          fil: "Kapag may dahas o pananakot sa tao, Robbery ito (Art. 293) at hindi pagnanakaw. Iba at mas mabigat ang parusa nito, at wala pa ito sa aming datos. Hindi kami manghuhula; kumonsulta sa PAO o sa abogado.",
-          en: "When there is violence against or intimidation of a person, this is robbery (Art. 293), not theft. Its penalty is different and heavier, and it is not in our dataset yet. We won't guess; please consult PAO or a lawyer.",
-          hil: "Kon may kusog ukon pagpahadlok sa tawo, Robbery ini (Art. 293) kag indi pagpanakaw. Iban kag mas mabug-at ang silot sini, kag wala pa ini sa amon datos. Indi kami magtsamba; magpakonsulta sa PAO ukon sa abogado.",
+          fil: "Kapag may dahas o pananakot sa tao, maaaring Robbery ito (Art. 293) at hindi pagnanakaw. Iba at mas mabigat ang parusa nito, at hindi pa namin ito kinakalkula. Hindi kami manghuhula; kumonsulta sa PAO o sa abogado.",
+          en: "When there is violence against or intimidation of a person, this may be robbery (Art. 293), not theft. Its penalty is different and heavier, and we don't calculate it yet. We won't guess; please consult PAO or a lawyer.",
+          hil: "Kon may kusog ukon pagpahadlok sa tawo, mahimo nga Robbery ini (Art. 293) kag indi pagpanakaw. Iban kag mas mabug-at ang silot sini, kag wala pa namon ini ginakwenta. Indi kami magtsamba; magpakonsulta sa PAO ukon sa abogado.",
         }
       : {
-          fil: "Dahil pumasok sila sa bahay o gusali sa pamamagitan ng pagsira, o binuksan ang nakakandadong lalagyan sa loob nito, maaaring Robbery with force upon things ito (Art. 299 o 302) at hindi pagnanakaw. Wala pa sa aming datos ang parusa nito; kumonsulta sa PAO o sa abogado.",
-          en: "Because they broke in to enter a house or building, or forced open a locked receptacle inside it, this may be robbery with force upon things (Art. 299 or 302) rather than theft. Its penalty is not in our dataset yet; please consult PAO or a lawyer.",
-          hil: "Tungod kay nagsulod sila sa balay ukon building paagi sa pagguba, ukon ginbuksan nila ang nakandaduhan nga sudlanan sa sulod sini, mahimo nga Robbery with force upon things ini (Art. 299 ukon 302) kag indi pagpanakaw. Wala pa sa amon datos ang silot sini; magpakonsulta sa PAO ukon sa abogado.",
+          fil: "Dahil pumasok sila sa bahay o gusali sa pamamagitan ng pagsira, o binuksan ang nakakandadong lalagyan sa loob nito, maaaring Robbery with force upon things ito (Art. 299 o 302) at hindi pagnanakaw. Hindi pa namin kinakalkula ang parusa nito; kumonsulta sa PAO o sa abogado.",
+          en: "Because they broke in to enter a house or building, or forced open a locked receptacle inside it, this may be robbery with force upon things (Art. 299 or 302) rather than theft. We don't calculate its penalty yet; please consult PAO or a lawyer.",
+          hil: "Tungod kay nagsulod sila sa balay ukon building paagi sa pagguba, ukon ginbuksan nila ang nakandaduhan nga sudlanan sa sulod sini, mahimo nga Robbery with force upon things ini (Art. 299 ukon 302) kag indi pagpanakaw. Wala pa namon ginakwenta ang silot sini; magpakonsulta sa PAO ukon sa abogado.",
         },
     conditions: [
       violence
-        ? "May dahas o pananakot sa tao → Robbery (Art. 293), hindi pagnanakaw (Art. 308)."
+        ? "May dahas o pananakot sa tao → maaaring Robbery (Art. 293), hindi pagnanakaw (Art. 308)."
         : a.forcePlace === "entry"
-          ? "Sinira o pinuwersa para makapasok sa gusali → Robbery with force upon things (Art. 299(a) o 302)."
-          : "Binuksan o tinangay ang nakakandadong lalagyan sa loob ng gusali → Robbery (Art. 299(b) o 302, blg. 4–5).",
+          ? "Sinira o pinuwersa para makapasok sa gusali → maaaring Robbery with force upon things (Art. 299(a) o 302)."
+          : "Binuksan o tinangay ang nakakandadong lalagyan sa loob ng gusali → maaaring Robbery (Art. 299(b) o 302, blg. 4–5).",
     ],
     legalBasis: {
       law: "Revised Penal Code",
       article: violence ? "Art. 293" : "Art. 299 / Art. 302",
       amendment: violence ? undefined : "RA 10951 (2017), Secs. 79–80",
-      sources: violence ? [sources.rpc] : [sources.ra10951, sources.rpc, cases.jaranilla],
+      sources: violence ? [sources.rpc] : [sources.ra10951_senate, sources.rpc, cases.jaranilla],
     },
     nextSteps: [
+      {
+        title: "Sagutan ang mga tanong tungkol sa Robbery",
+        detail: "Sa assessment, piliin ang “Palitan” at ang Robbery para maitala ang mga pangyayari. Hindi kinakalkula ng KaBatas ang parusa, pero makikita mo ang artikulo at ang teksto nito.",
+      },
       { title: "Magpa-blotter agad", detail: "Iulat sa pinakamalapit na himpilan ng pulis, lalo na kung may nasaktan." },
       { title: "Huwag galawin ang pinangyarihan", detail: "Kunan ng larawan ang sirang pinto, bintana, o kandado bago ayusin." },
       ...legalAid,
@@ -347,18 +353,18 @@ function redirectToSpecialLaw({ a, missing, review }: TheftCase): RuleResult {
     headline: vehicle ? "Maaaring Carnapping, hindi pagnanakaw" : "Maaaring Cattle Rustling",
     provision: vehicle ? "RA 10883 (New Anti-Carnapping Act of 2016)" : "PD 533 (Anti-Cattle Rustling Law of 1974)",
     statusNote: vehicle
-      ? "Ang pagkuha ng sasakyang de-motor ay sakop ng hiwalay na batas, at wala pa ito sa aming datos."
-      : "Ang pagkuha ng malalaking hayop ay sakop ng hiwalay na batas, at wala pa ito sa aming datos.",
+      ? "Ang pagkuha ng sasakyang de-motor ay sakop ng hiwalay na batas na hindi pa sakop ng KaBatas."
+      : "Ang pagkuha ng malalaking hayop ay sakop ng hiwalay na batas na hindi pa sakop ng KaBatas.",
     explain: vehicle
       ? {
-          fil: "Ang pagkuha ng sasakyang de-motor ay carnapping sa ilalim ng RA 10883, hindi pagnanakaw o qualified theft (People v. Bustinera, 2004). Mas mabigat ang parusa nito at hindi nakadepende sa halaga. Wala pa ito sa aming datos; kumonsulta sa PAO o sa abogado.",
-          en: "Taking a motor vehicle is carnapping under RA 10883, not theft or qualified theft (People v. Bustinera, 2004). Its penalty is heavier and does not depend on value. It is not in our dataset yet; please consult PAO or a lawyer.",
-          hil: "Ang pagkuha sang salakyan nga may motor amo ang carnapping sa idalom sang RA 10883, indi pagpanakaw ukon qualified theft (People v. Bustinera, 2004). Mas mabug-at ang silot sini kag indi ini nagadepende sa balor. Wala pa ini sa amon datos; magpakonsulta sa PAO ukon sa abogado.",
+          fil: "Ang pagkuha ng sasakyang de-motor ay carnapping sa ilalim ng RA 10883, hindi pagnanakaw o qualified theft (People v. Bustinera, 2004). Mas mabigat ang parusa nito at hindi nakadepende sa halaga. Hindi pa ito sakop ng KaBatas; kumonsulta sa PAO o sa abogado.",
+          en: "Taking a motor vehicle is carnapping under RA 10883, not theft or qualified theft (People v. Bustinera, 2004). Its penalty is heavier and does not depend on value. KaBatas doesn't cover it yet; please consult PAO or a lawyer.",
+          hil: "Ang pagkuha sang salakyan nga may motor amo ang carnapping sa idalom sang RA 10883, indi pagpanakaw ukon qualified theft (People v. Bustinera, 2004). Mas mabug-at ang silot sini kag indi ini nagadepende sa balor. Wala pa ini nasakop sang KaBatas; magpakonsulta sa PAO ukon sa abogado.",
         }
       : {
-          fil: "Ang pagkuha ng malalaking hayop gaya ng kalabaw, baka, o kabayo ay sakop ng Anti-Cattle Rustling Law (PD 533), na may sariling parusa anuman ang halaga. Wala pa ito sa aming datos; kumonsulta sa PAO o sa abogado.",
-          en: "Taking large cattle such as a carabao, cow, or horse is covered by the Anti-Cattle Rustling Law (PD 533), which sets its own penalty regardless of value. It is not in our dataset yet; please consult PAO or a lawyer.",
-          hil: "Ang pagkuha sang dalagku nga sapat pareho sang karabaw, baka, ukon kabayo sakop sang Anti-Cattle Rustling Law (PD 533), nga may kaugalingon nga silot bisan ano pa ang balor. Wala pa ini sa amon datos; magpakonsulta sa PAO ukon sa abogado.",
+          fil: "Ang pagkuha ng malalaking hayop gaya ng kalabaw, baka, o kabayo ay sakop ng Anti-Cattle Rustling Law (PD 533), na may sariling parusa anuman ang halaga. Hindi pa ito sakop ng KaBatas; kumonsulta sa PAO o sa abogado.",
+          en: "Taking large cattle such as a carabao, cow, or horse is covered by the Anti-Cattle Rustling Law (PD 533), which sets its own penalty regardless of value. KaBatas doesn't cover it yet; please consult PAO or a lawyer.",
+          hil: "Ang pagkuha sang dalagku nga sapat pareho sang karabaw, baka, ukon kabayo sakop sang Anti-Cattle Rustling Law (PD 533), nga may kaugalingon nga silot bisan ano pa ang balor. Wala pa ini nasakop sang KaBatas; magpakonsulta sa PAO ukon sa abogado.",
         },
     conditions: [
       vehicle
@@ -699,7 +705,7 @@ function assessEstafa(a: Answers): RuleResult {
       barangay: false,
       headline: "Maaaring BP 22 o Estafa sa tseke",
       provision: "BP 22 at/o Art. 315, par. 2(d), Revised Penal Code",
-      statusNote: "Wala pa sa aming datos ang mga kaso ng tsekeng tumalbog.",
+      statusNote: "Hindi pa sakop ng KaBatas ang mga kaso ng tsekeng tumalbog.",
       explain: outOfScopeExplanation(
         {
           fil: "kaso sa ilalim ng BP 22 o estafa sa tseke",
@@ -854,6 +860,279 @@ function assessEstafa(a: Answers): RuleResult {
       ...legalAid,
     ],
     uncertainty: { missing: barangayMissing(a), unsupported: [], review: modeReview },
+  };
+}
+
+// Robbery (Arts. 293–302): the facts and a referral, never a penalty. There is no bracket table, no
+// peso threshold and no penalty name or duration anywhere in this section. Article and paragraph
+// numbers come only from Chloe's research pack (docs/legal-review/robbery.md).
+
+const robberyUnsupported = "Hindi kinakalkula ng KaBatas ang parusa sa Robbery; kailangan muna ang pagsusuri ng abogado.";
+
+const robberyNotComputed: LocalizedText = {
+  fil: "Hindi kinakalkula ng KaBatas ang parusa sa Robbery, kaya wala kaming ipinapakitang parusa. Kumonsulta sa PAO o sa abogado.",
+  en: "KaBatas does not compute the penalty for robbery, so we show no penalty. Please consult PAO or a lawyer.",
+  hil: "Indi ginakwenta sang KaBatas ang silot sa Robbery, gani wala kami ginapakita nga silot. Magpakonsulta sa PAO ukon sa abogado.",
+};
+
+// Art. 294's text includes the death penalty; RA 9346 prohibits it.
+const deathPenaltyNote: LocalizedText = {
+  fil: "Paalala: kahit nakasulat ang parusang kamatayan sa teksto ng Art. 294, ipinagbabawal ito ng RA 9346.",
+  en: "Note: although the text of Art. 294 mentions the death penalty, RA 9346 prohibits it.",
+  hil: "Paalala: bisan nakasulat ang silot nga kamatayon sa teksto sang Art. 294, ginadumilian ini sang RA 9346.",
+};
+
+const robberyMissingFacts: Record<string, Missing> = {
+  harm: {
+    fact: "Kung may namatay, malubhang nasaktan, o inabuso nang sekswal",
+    effect: "Kung oo, hindi namin susuriin ang kaso at abogado na ang dapat tumingin.",
+  },
+  owner: {
+    fact: "Kung kanino ang gamit",
+    effect: "Ang Robbery ay tungkol sa gamit na pag-aari ng iba (Art. 293).",
+  },
+  consent: {
+    fact: "Kung may pahintulot sa pagkuha o paghawak",
+    effect: "Hindi Robbery ang pagkuha nang may tunay na pahintulot, pero maaaring walang tunay na pahintulot kung dahil sa pananakot (Art. 293).",
+  },
+  manner: {
+    fact: "Kung paano nakuha ang gamit",
+    effect: "Kailangan ng dahas, pananakot, o pagpuwersa sa bagay para maging Robbery (Art. 293).",
+  },
+  hurt: {
+    fact: "Kung may nasaktan sa pagkuha",
+    effect: "Ang dahas sa tao ay isa sa mga paraan para maging Robbery (Art. 293).",
+  },
+  threat: {
+    fact: "Kung may nagbanta o nagpatakot",
+    effect: "Ang pananakot sa tao ay isa sa mga paraan para maging Robbery (Art. 293).",
+  },
+  weapon: {
+    fact: "Kung may ipinakita o ginamit na sandata",
+    effect: "Maaaring ipakita nito kung may pananakot; hindi ito nagpapasya nang mag-isa.",
+  },
+  timing: {
+    fact: "Kung kailan nangyari ang dahas o pananakot kaugnay ng pagkuha",
+    effect: "Kailangang kaugnay ng pagkuha ang dahas o pananakot (Art. 293).",
+  },
+  entry: {
+    fact: "Kung paano sila nakapasok sa bahay o gusali",
+    effect: "Ang paraan ng pagpasok ay kondisyon sa Art. 299 at 302.",
+  },
+  receptacle: {
+    fact: "Kung may nakakandado o selyadong lalagyang pinilit na buksan o tinangay",
+    effect: "Ang pagsira o pagtangay sa nakakandadong lalagyan ay kondisyon sa Art. 299 at 302.",
+  },
+};
+
+const robberyReview = {
+  art294Text:
+    "Art. 294: ang teksto ay mula sa RA 7659, Sec. 9 (Supreme Court E-Library), na pumalit sa buong artikulo. Hindi kasama ang proviso ng PD 767. Kailangang kumpirmahin ito ng abogado.",
+  art299Wording:
+    "Art. 299(b), blg. 2: “forced open” ang nasa Senate PDF ng RA 10951, na siyang ginamit; “forced upon” ang nasa Lawphil. Kailangang kumpirmahin ng abogado na tugma ito sa enrolled Act.",
+  buildingType:
+    "Hindi itinatanong ang uri ng gusali (tirahan, pampublikong gusali, simbahan, ibang pribadong gusali). Ito ang naghihiwalay sa Art. 299 at 302, at nakakaapekto lang sa parusa.",
+  injury:
+    "May nasaktan: hindi inuuri ng KaBatas ang uri ng pinsala. Kailangang tingnan ng abogado kung saang talata ng Art. 294 ito papasok.",
+  consent:
+    "Ibinigay o ipinahawak mismo ang gamit: kung dahil ito sa pananakot, maaari pa ring Robbery. Hindi tinatawag na pahintulot ang ibinigay dahil sa takot, pero abogado ang magpapasya.",
+  shared:
+    "Pinagsasaluhan o pinagtatalunang pag-aari: hindi pa malinaw kung “pag-aari ng iba” ito (Art. 293) at kung may layuning makinabang.",
+  weapon:
+    "May sandata: hindi pa tiyak sa aming mga patakaran kung ano ang bibilangin na “armado”, at kung paano kung magkasalungat ang kuwento.",
+  after:
+    "Ang dahas pagkatapos makuha ang gamit (hal. habang tumatakas): hindi namin pinagpapasyahan kung kaugnay pa ito ng pagkuha.",
+};
+
+type ForceCircumstance = { fact: string; articles: string };
+
+const robberyForceCircumstances: Record<string, ForceCircumstance> = {
+  opening: { fact: "Pumasok sa butas o daang hindi para sa pasukan o labasan", articles: "Art. 299(a), blg. 1 o Art. 302, blg. 1" },
+  broke: { fact: "Sinira ang pader, bubong, sahig, pinto, o bintana", articles: "Art. 299(a), blg. 2 o Art. 302, blg. 2" },
+  falsekey: { fact: "Gumamit ng pekeng susi, panungkit, o katulad na kasangkapan", articles: "Art. 299(a), blg. 3 o Art. 302, blg. 3" },
+  pretend: { fact: "Nagpanggap na may awtoridad, o gumamit ng gawa-gawang pangalan", articles: "Art. 299(a), blg. 4" },
+  broken: { fact: "Sinira o pinuwersang buksan ang nakakandadong lalagyan", articles: "Art. 299(b), blg. 1 o Art. 302, blg. 4" },
+  carried: { fact: "Tinangay ang nakakandadong lalagyan para buksan sa ibang lugar", articles: "Art. 299(b), blg. 2 o Art. 302, blg. 5" },
+};
+
+// Chloe's referral message (robbery pack, review item 6). The Hiligaynon is our draft.
+const referralMessage: LocalizedText = {
+  fil: "Mabigat ang nangyari, at ikinalulungkot namin ang inyong pinagdaraanan. Hindi na kailangang magbigay ng karagdagang detalye dito. Hindi kayang suriin ng app ang ganitong seryosong sitwasyon. Mangyaring humingi ng tulong sa mga kinauukulang awtoridad o sa isang abogado. Kung may agarang panganib o nangangailangan ng agarang medikal na tulong, tumawag sa 911.",
+  en: "We are sorry for what you are going through. You do not need to provide any further details here. This app cannot assess a situation this serious. Please seek help from the appropriate authorities or a lawyer. If anyone is in immediate danger or needs urgent medical assistance, call 911.",
+  hil: "Mabug-at ang natabo, kag nagapangasubo kami sa inyo ginaagihan. Indi na kinahanglan maghatag sang dugang nga detalye diri. Indi masarangan sang app nga susihon ang amo sini kaseryoso nga sitwasyon. Palihog mangayo sang bulig sa husto nga awtoridad ukon sa isa ka abogado. Kon may gilayon nga katalagman ukon kinahanglan sang gilayon nga bulig medikal, tawag sa 911.",
+};
+
+const referralSteps: NextStep[] = [
+  referralContacts.pnp,
+  referralContacts.wcpd,
+  referralContacts.alingPulis,
+  referralContacts.paoCentral,
+];
+
+const robberySteps = (): NextStep[] => [
+  {
+    title: "Magpa-blotter agad",
+    detail: "Iulat sa pinakamalapit na himpilan ng pulis, lalo na kung may nasaktan o nagbanta.",
+  },
+  {
+    title: "Itabi ang ebidensya at huwag galawin ang pinangyarihan",
+    detail: "Kunan ng larawan ang sirang pinto, bintana, o kandado bago ayusin, at itabi ang mga mensahe at resibo.",
+  },
+  ...legalAid,
+];
+
+function assessRobbery(a: Answers): RuleResult {
+  const unsure = Object.keys(a).filter((q) => a[q] === "unsure" && robberyMissingFacts[q]);
+  const missing = unsure.map((q) => robberyMissingFacts[q]);
+  const review: string[] = [];
+
+  if (a.harm === "yes" || a.harm === "unsure") {
+    const unsureHarm = a.harm === "unsure";
+    return {
+      ruleId: unsureHarm ? "robbery.referral.serious-harm-unsure" : "robbery.referral.serious-harm",
+      status: "unsupported",
+      barangay: false,
+      headline: "Hindi kayang suriin ng app ang ganitong seryosong sitwasyon",
+      provision: "Art. 293 at Art. 294, Revised Penal Code",
+      statusNote: "Hindi kinakalkula: kailangan ang pagsusuri ng abogado.",
+      // Chloe's message only. The death-penalty note is left out on purpose: the person may have just
+      // told us someone died. RA 9346 is still listed in the sources below.
+      explain: referralMessage,
+      conditions: [
+        unsureHarm
+          ? "Hindi sigurado kung may namatay, malubhang nasaktan, o inabuso nang sekswal → hindi sinusuri; ire-refer sa abogado (Art. 294)."
+          : "May namatay, malubhang nasaktan, o inabuso nang sekswal → hindi sinusuri; ire-refer sa abogado (Art. 294).",
+      ],
+      legalBasis: {
+        law: "Revised Penal Code",
+        article: "Art. 293, Art. 294",
+        amendment: "RA 7659 (1993), Sec. 9; RA 9346 (2006)",
+        sources: [sources.rpc_og, sources.ra7659, sources.ra9346],
+      },
+      nextSteps: referralSteps,
+      uncertainty: { missing, unsupported: [robberyUnsupported], review: [robberyReview.art294Text] },
+    };
+  }
+
+  if (a.owner === "shared") review.push(robberyReview.shared);
+  if (a.consent === "entrusted") review.push(robberyReview.consent);
+
+  const reachedViolence = a.manner === "violence";
+  const reachedForce = a.manner === "force";
+  const conditions: string[] = [];
+
+  if (reachedViolence) {
+    const shown = (["hurt", "threat", "weapon"] as const).filter((q) => a[q] === "yes");
+    const connected = a.timing === "before" || a.timing === "during";
+    if (a.hurt === "yes") review.push(robberyReview.injury);
+    if (a.weapon === "yes") review.push(robberyReview.weapon);
+    if (a.timing === "after") review.push(robberyReview.after);
+    review.push(robberyReview.art294Text);
+
+    const facts: Record<string, string> = {
+      hurt: "May tinamaan, tinulak, o nasaktan",
+      threat: "May nagbanta o nagpatakot",
+      weapon: "May ipinakitang o ginamit na sandata",
+    };
+    for (const q of shown) conditions.push(`${facts[q]}.`);
+    if (shown.length > 0 && connected)
+      conditions.push(`Nangyari ito ${a.timing === "before" ? "bago" : "habang"} kinukuha ang gamit → maaaring Robbery (Art. 293 at 294).`);
+
+    if (shown.length > 0 && connected) {
+      return {
+        ruleId: "robbery.violence.possible",
+        status: "unsupported",
+        barangay: false,
+        headline: "Maaaring Robbery",
+        provision: "Art. 293 at Art. 294, Revised Penal Code",
+        statusNote: "Maaaring Robbery. Hindi kinakalkula ang parusa; kumonsulta sa PAO o sa abogado.",
+        explain: {
+          fil: `Batay sa mga sagot mo, maaaring Robbery ito (Art. 293 at 294): may ${join(shown.map((q) => ({ hurt: "dahas", threat: "pananakot", weapon: "sandatang ipinakita" })[q]), "fil")} sa tao na kaugnay ng pagkuha ng gamit. Hindi pa ito hatol; ang korte ang magpapasya. ${robberyNotComputed.fil} ${deathPenaltyNote.fil}`,
+          en: `Based on your answers, this may be robbery (Art. 293 and 294): there was ${join(shown.map((q) => ({ hurt: "violence", threat: "intimidation", weapon: "a weapon shown" })[q]), "en")} toward a person in connection with taking the property. This is not a verdict; the court decides. ${robberyNotComputed.en} ${deathPenaltyNote.en}`,
+          hil: `Pasad sa imo mga sabat, mahimo nga Robbery ini (Art. 293 kag 294): may ${join(shown.map((q) => ({ hurt: "kusog", threat: "pagpahadlok", weapon: "armas nga ginpakita" })[q]), "hil")} sa tawo nga kaangot sang pagkuha sang butang. Indi pa ini hatol; ang korte ang magapasya. ${robberyNotComputed.hil} ${deathPenaltyNote.hil}`,
+        },
+        conditions,
+        legalBasis: {
+          law: "Revised Penal Code",
+          article: "Art. 293, Art. 294",
+          amendment: "RA 7659 (1993), Sec. 9; RA 9346 (2006)",
+          sources: [sources.rpc_og, sources.ra7659, sources.ra9346],
+        },
+        nextSteps: robberySteps(),
+        uncertainty: { missing, unsupported: [robberyUnsupported], review },
+      };
+    }
+    return robberyUnclear(a, missing, review, conditions, "violence");
+  }
+
+  if (reachedForce) {
+    const found = [a.entry, a.receptacle].filter((v): v is string => !!v && v in robberyForceCircumstances);
+    review.push(robberyReview.buildingType, robberyReview.art299Wording);
+    for (const key of found) conditions.push(`${robberyForceCircumstances[key].fact} → ${robberyForceCircumstances[key].articles}.`);
+    if (a.entry === "ordinary" || a.entry === "noentry")
+      conditions.push("Walang sinirang pasukan o paraan ng pagpasok na nakalista sa Art. 299 o 302.");
+    if (a.receptacle === "none") conditions.push("Walang nakakandadong lalagyang pinilit buksan o tinangay.");
+
+    if (found.length > 0) {
+      const arts = found.map((k) => robberyForceCircumstances[k].articles);
+      return {
+        ruleId: "robbery.force.possible",
+        status: "unsupported",
+        barangay: false,
+        headline: "Maaaring Robbery",
+        provision: "Art. 293 at Art. 299 o 302, Revised Penal Code, ayon sa RA 10951",
+        statusNote: "Maaaring Robbery. Hindi kinakalkula ang parusa; kumonsulta sa PAO o sa abogado.",
+        explain: {
+          fil: `Batay sa mga sagot mo, maaaring Robbery ito (Art. 293) sa pamamagitan ng pagpuwersa sa bagay, dahil ${join(found.map((k) => robberyForceCircumstances[k].fact.toLowerCase()), "fil")} (${join(arts, "fil")}). Magkaiba ang Art. 299 at 302 ayon sa uri ng gusali; hindi namin ito tinatanong dahil parusa lang ang naaapektuhan. Hindi pa ito hatol; ang korte ang magpapasya. ${robberyNotComputed.fil}`,
+          en: `Based on your answers, this may be robbery (Art. 293) by force upon things (${join(arts, "en")}). Art. 299 and 302 differ by the type of building; we don't ask about it because it only affects the penalty. This is not a verdict; the court decides. ${robberyNotComputed.en}`,
+          hil: `Pasad sa imo mga sabat, mahimo nga Robbery ini (Art. 293) paagi sa pagpuwersa sa butang (${join(arts, "hil")}). Magkalain ang Art. 299 kag 302 suno sa klase sang bilding; indi namon ini ginatanong kay silot lang ang maapektuhan. Indi pa ini hatol; ang korte ang magapasya. ${robberyNotComputed.hil}`,
+        },
+        conditions,
+        legalBasis: {
+          law: "Revised Penal Code",
+          article: "Art. 293, Art. 299, Art. 302",
+          amendment: "RA 10951 (2017), Secs. 79–80",
+          sources: [sources.rpc_og, sources.ra10951_senate],
+        },
+        nextSteps: robberySteps(),
+        uncertainty: { missing, unsupported: [robberyUnsupported], review },
+      };
+    }
+    return robberyUnclear(a, missing, review, conditions, "force");
+  }
+
+  return robberyUnclear(a, missing, review, conditions, "none");
+}
+
+// No violence, intimidation or qualifying force is shown (yet). Never a theft verdict either.
+function robberyUnclear(a: Answers, missing: Missing[], review: string[], conditions: string[], path: "violence" | "force" | "none"): RuleResult {
+  const noMeans = a.manner === "stealth" || a.manner === "found";
+  if (noMeans) conditions.push("Walang dahas, pananakot, o pagsira na nabanggit → hindi lumilitaw na Robbery (Art. 293).");
+  if (a.manner === "unsure") conditions.push("Hindi pa alam kung paano nakuha ang gamit.");
+  if (path === "violence" && conditions.length === 0)
+    conditions.push("Walang tiyak na dahas o pananakot na kaugnay ng pagkuha ang nasagot pa.");
+  return {
+    ruleId: noMeans ? "robbery.not-indicated" : "robbery.unclear",
+    status: "unsupported",
+    barangay: false,
+    headline: noMeans ? "Hindi lumilitaw na Robbery batay sa mga sagot" : "Hindi pa malinaw kung Robbery",
+    provision: "Art. 293, Revised Penal Code",
+    statusNote: "Hindi kinakalkula ang parusa. Para sa Pagnanakaw o Estafa, piliin ang “Palitan”.",
+    explain: noMeans
+      ? {
+          fil: `Batay sa mga sagot mo, walang dahas, pananakot sa tao, o pagsira na nabanggit, kaya hindi lumilitaw na Robbery ito (Art. 293). Maaaring Pagnanakaw ito (Art. 308); sa assessment, piliin ang “Palitan” at ang Pagnanakaw. ${robberyNotComputed.fil}`,
+          en: `Based on your answers, no violence, intimidation of a person, or breaking was mentioned, so this doesn't appear to be robbery (Art. 293). It may be theft (Art. 308); in the assessment, choose “Palitan” and then Theft. ${robberyNotComputed.en}`,
+          hil: `Pasad sa imo mga sabat, wala sing kusog, pagpahadlok sa tawo, ukon pagguba nga natalaan, gani wala makita nga Robbery ini (Art. 293). Mahimo nga Pagpanakaw ini (Art. 308); sa assessment, pilia ang “Palitan” kag ang Pagpanakaw. ${robberyNotComputed.hil}`,
+        }
+      : {
+          fil: `Hindi pa malinaw kung Robbery ito (Art. 293). Kailangan pa ng mga detalyeng nakalista sa itaas. Hindi namin ginagawang patunay ang sagot na “Hindi sigurado”, at ang sirang kandado o gamit lang ay hindi agad nagpapasya. ${robberyNotComputed.fil}`,
+          en: `It isn't clear yet whether this is robbery (Art. 293). We need the details listed above. We don't treat “Not sure” as proof, and a broken lock or damaged item alone doesn't decide it. ${robberyNotComputed.en}`,
+          hil: `Wala pa kapat-od kon Robbery ini (Art. 293). Kinahanglan pa ang mga detalye nga nakalista sa ibabaw. Indi namon ginahimo nga pamatuod ang sabat nga “Indi sigurado”, kag ang nabuak nga kandado ukon butang lang indi dayon nagapasya. ${robberyNotComputed.hil}`,
+        },
+    conditions,
+    legalBasis: { law: "Revised Penal Code", article: "Art. 293", sources: [sources.rpc_og] },
+    nextSteps: robberySteps(),
+    uncertainty: { missing, unsupported: [robberyUnsupported], review },
   };
 }
 

@@ -1,4 +1,4 @@
-import type { Answers, Bracket, Lang, LocalizedText, Offense, OffenseId, Question, Source } from "./types";
+import type { Answers, Bracket, Lang, LocalizedText, NextStep, Offense, OffenseId, Question, Source } from "./types";
 
 // Not yet reviewed by counsel. Brackets from RA 10951 (Secs. 81, 85); durations from Arts. 27 and 76 RPC.
 
@@ -12,6 +12,31 @@ export const sources = {
     title: "Republic Act No. 10951 (2017)",
     detail: "Lawphil",
     url: "https://lawphil.net/statutes/repacts/ra2017/ra_10951_2017.html",
+  },
+  // Art. 293 is cited from the Official Gazette, the source Chloe's robbery pack names for it.
+  rpc_og: {
+    title: "Revised Penal Code (Act No. 3815), Art. 293",
+    detail: "Official Gazette",
+    url: "https://officialgazette.gov.ph/1930/12/08/act-no-3815-s-1930/",
+  },
+  // Art. 294 as restated in full by RA 7659, Sec. 9. The earlier PD 767 proviso is not part of it.
+  // RA 10951 did not re-enact it.
+  ra7659: {
+    title: "Republic Act No. 7659 (1993), Sec. 9 — Art. 294",
+    detail: "Supreme Court E-Library",
+    url: "https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/1787",
+  },
+  // Arts. 299 and 302 as amended by RA 10951, Secs. 79–80, from the Senate's copy of the law. Not Lawphil,
+  // whose Art. 299 reads "forced upon" where the Senate PDF reads "forced open".
+  ra10951_senate: {
+    title: "Republic Act No. 10951 (2017), Secs. 79–80 — Arts. 299 and 302",
+    detail: "Senate Legislative Reference Bureau",
+    url: "https://issuances-library.senate.gov.ph/sites/default/files/2022-10/ra%2010951.pdf",
+  },
+  ra9346: {
+    title: "Republic Act No. 9346 (2006) — death penalty prohibited",
+    detail: "Lawphil",
+    url: "https://lawphil.net/statutes/repacts/ra2006/ra_9346_2006.html",
   },
   constitution: {
     title: "1987 Constitution",
@@ -113,6 +138,40 @@ export const assistance = {
       "Para sa magagaang kaso sa pagitan ng magkakapitbahay sa iisang lungsod o bayan, dito muna dinudulog bago sa korte.",
   },
 };
+
+// Robbery referral contacts: Chloe's robbery pack, review item 6 (pending counsel approval).
+// Names and numbers copied from the official pages linked, checked Dec 8, 2026. Nothing else
+// (e.g. DSWD) is added until someone finds and checks its official page.
+const checkedDec8 = "sinuri noong Dis 8, 2026";
+export const referralContacts = {
+  pnp: {
+    title: "Philippine National Police (PNP): 911",
+    detail: "Tumawag sa 911 o pumunta sa pinakamalapit na himpilan ng pulisya.",
+    href: "https://iacvawc.gov.ph/report-abuse/",
+    hrefLabel: `IACVAWC — Report Abuse (${checkedDec8})`,
+  },
+  wcpd: {
+    title: "Women and Children Protection Desk",
+    detail:
+      "Para sa mga kababaihan at batang nangangailangan ng proteksiyon, lumapit sa Women and Children Protection Desk ng pinakamalapit na presinto.",
+    href: "https://pcw.gov.ph/faq-republic-act-9262/",
+    hrefLabel: `Philippine Commission on Women — FAQs RA 9262 (${checkedDec8})`,
+  },
+  alingPulis: {
+    title: "Aling Pulis Text Hotline",
+    detail:
+      "Maaari ring mag-text sa Women and Children Protection Center — Aling Pulis Text Hotline: 0919-7777-377 / 0966-7255-961 / 0920-9071-717.",
+    href: "https://iacvawc.gov.ph/report-abuse/",
+    hrefLabel: `IACVAWC — Report Abuse (${checkedDec8})`,
+  },
+  paoCentral: {
+    title: "Public Attorney’s Office Central Office",
+    detail:
+      "Para sa tulong legal: (02) 8929-9436; local 106/107 (oras ng opisina), local 159 (lampas sa oras ng opisina).",
+    href: "https://pao.gov.ph/contact-us/",
+    hrefLabel: `PAO — Contact Us (${checkedDec8})`,
+  },
+} satisfies Record<string, NextStep>;
 
 // Bracket labels and penalty names are written once, in Filipino. Other languages swap only the
 // Filipino connecting words; amounts, penalty terms and periods are never retyped. The swaps are
@@ -1000,7 +1059,270 @@ const estafa: Offense = {
   ],
 };
 
-export const offenses: Record<OffenseId, Offense> = { theft, estafa };
+// Robbery (Arts. 293–302): facts and referral only. No bracket table, peso threshold or penalty is
+// held anywhere (docs/legal-review/robbery.md). Owner, consent and manner reuse theft's questions.
+const theftQuestion = (id: string): Question => theft.questions.find((q) => q.id === id)!;
+// A "yes" or a "not sure" goes straight to the referral: neither is classified (todo Step 4, Dec 8).
+const seriousHarm = (a: Answers) => a.harm === "yes" || a.harm === "unsure";
+const robberyViolencePath = (a: Answers) => !seriousHarm(a) && a.manner === "violence";
+export const robberyForcePath = (a: Answers) => !seriousHarm(a) && a.manner === "force";
+// Timing only matters once some violence, threat or weapon is reported or unknown.
+const robberyAsksTiming = (a: Answers) =>
+  robberyViolencePath(a) && !(a.hurt === "no" && a.threat === "no" && a.weapon === "no");
+
+const robbery: Offense = {
+  id: "robbery",
+  name: {
+    fil: "Robbery (pagkuha nang may dahas, pananakot, o pagsira)",
+    en: "Robbery (taking by violence, intimidation, or force)",
+    hil: "Robbery (pagkuha paagi sa kusog, pagpahadlok, ukon pagguba)",
+  },
+  ref: "Art. 293",
+  description: "May kumuha ng gamit gamit ang dahas, pananakot, o pagsira.",
+  definition: {
+    fil: "Pagkuha ng gamit na pag-aari ng iba, para makinabang, sa pamamagitan ng dahas o pananakot sa tao, o pagpuwersa sa bagay (Art. 293).",
+    en: "Taking personal property that belongs to someone else, for gain, by violence against or intimidation of a person, or by force upon a thing (Art. 293).",
+    hil: "Pagkuha sang butang nga iya sang iban, para magpanginpuslan, paagi sa kusog ukon pagpahadlok sa tawo, ukon pagpuwersa sa butang (Art. 293).",
+  },
+  questions: [
+    {
+      id: "harm",
+      title: {
+        fil: "May namatay, malubhang nasaktan, o nakaranas ng sekswal na pang-aabuso?",
+        en: "Did anyone die, get seriously hurt, or get sexually abused because of what happened?",
+        hil: "May napatay, grabe nga nasakitan, ukon ginsekswal nga ginpang-abuso bangod sang natabo?",
+      },
+      help: {
+        fil: "Pasensya na sa tanong. Hindi mo kailangang ikuwento ang detalye. Oo, Hindi, o Hindi sigurado lang ang sagot.",
+        en: "We're sorry to ask. You don't have to tell us the details. Yes, No, or Not sure is enough.",
+        hil: "Pasensya sa pamangkot. Indi mo kinahanglan ikuwento ang detalye. Huo, Indi, ukon Indi sigurado lang ang sabat.",
+      },
+      why: {
+        fil: "Kung oo, hindi namin susuriin ang kaso. Mabigat ito at kailangan ang abogado, ang pulis, at ang tamang tulong (Art. 294).",
+        en: "If yes, we won't assess the case. It is serious and needs a lawyer, the police, and the right support (Art. 294).",
+        hil: "Kon huo, indi namon susihon ang kaso. Mabug-at ini kag kinahanglan ang abogado, ang pulis, kag ang husto nga bulig (Art. 294).",
+      },
+      summaryLabel: { fil: "Malubhang pinsala", en: "Serious harm", hil: "Grabe nga kapahamakan" },
+      choices: [
+        { value: "yes", label: yes },
+        { value: "no", label: no },
+        { value: "unsure", label: notSure },
+      ],
+    },
+    { ...theftQuestion("owner"), when: (a) => !seriousHarm(a) },
+    { ...theftQuestion("consent"), when: (a) => !seriousHarm(a) },
+    // Consent never ends the flow here: a person can hand something over because of a threat.
+    { ...theftQuestion("manner"), when: (a) => !seriousHarm(a) },
+    {
+      id: "hurt",
+      title: {
+        fil: "May tinamaan, tinulak, hinawakan nang mahigpit, o nasaktan ba?",
+        en: "Was anyone hit, pushed, held down, or hurt?",
+        hil: "May natamaan, ginduso, ginkapot sing hugot, ukon nasakitan bala?",
+      },
+      help: {
+        fil: "Kahit pasa o maliit na sugat. Ang malubhang pinsala ay itinanong na sa itaas.",
+        en: "Even a bruise or a small wound. Serious harm was already asked above.",
+        hil: "Bisan pasa ukon gamay nga samad. Ang grabe nga kapahamakan natanong na sa ibabaw.",
+      },
+      why: {
+        fil: "Ang dahas laban sa tao ay isa sa mga paraan para maging Robbery (Art. 293). Magkakaiba ang uri ng pinsala sa Art. 294, kaya hindi namin ito inuuri.",
+        en: "Violence against a person is one of the ways a taking becomes robbery (Art. 293). Art. 294 treats injuries differently, so we don't classify them.",
+        hil: "Ang kusog batok sa tawo isa sa mga paagi nga mangin Robbery ang pagkuha (Art. 293). Magkalain ang klase sang kasakit sa Art. 294, gani indi namon ini ginauri.",
+      },
+      summaryLabel: { fil: "Nasaktan", en: "Hurt", hil: "Nasakitan" },
+      when: robberyViolencePath,
+      choices: [
+        { value: "yes", label: yes },
+        { value: "no", label: no },
+        { value: "unsure", label: notSure },
+      ],
+    },
+    {
+      id: "threat",
+      title: {
+        fil: "May nagbanta o nagpatakot ba sa tao?",
+        en: "Was anyone threatened or made afraid?",
+        hil: "May nagpahadlok ukon nagpabutang sang kahadlok sa tawo bala?",
+      },
+      help: {
+        fil: "Sa salita o sa kilos, hal. “Ibigay mo ang telepono mo.”",
+        en: "By words or by actions, e.g. “Give me your phone.”",
+        hil: "Sa pulong ukon sa buhat, pananglitan, “Ihatag mo ang imo telepono.”",
+      },
+      why: {
+        fil: "Ang pananakot sa tao ay hiwalay na paraan mula sa pananakit (Art. 293). Itinatanong namin ang bawat isa nang magkahiwalay.",
+        en: "Intimidating a person is a separate way from hurting them (Art. 293). We ask about each one apart.",
+        hil: "Ang pagpahadlok sa tawo lain nga paagi sa pagsakit (Art. 293). Gintatanong namon ang kada isa nga bulag.",
+      },
+      summaryLabel: { fil: "Pananakot", en: "Threat", hil: "Pagpahadlok" },
+      when: robberyViolencePath,
+      choices: [
+        { value: "yes", label: yes },
+        { value: "no", label: no },
+        { value: "unsure", label: notSure },
+      ],
+    },
+    {
+      id: "weapon",
+      title: {
+        fil: "May ipinakita o ginamit bang sandata?",
+        en: "Was a weapon shown or used?",
+        hil: "May ginpakita ukon gingamit bala nga armas?",
+      },
+      help: {
+        fil: "Ano ang nakita mo lang: hindi mo kailangang sabihin ang uri o modelo.",
+        en: "Only what you saw: you don't need to name the type or model.",
+        hil: "Ang nakita mo lang: indi mo kinahanglan nga ibalhag ang klase ukon modelo.",
+      },
+      why: {
+        fil: "Ang nakitang sandata ay tumutulong ipakita kung may pananakot. Hindi nito binabago kung Robbery ito, at wala kaming kinakalkulang parusa.",
+        en: "A weapon that was seen helps show whether there was intimidation. It doesn't decide whether this is robbery, and we compute no penalty.",
+        hil: "Ang armas nga nakita nagabulig ipakita kon may pagpahadlok. Indi ini nagapasya kon Robbery ini, kag wala kami ginakwenta nga silot.",
+      },
+      summaryLabel: { fil: "Sandata", en: "Weapon", hil: "Armas" },
+      when: robberyViolencePath,
+      choices: [
+        { value: "yes", label: yes },
+        { value: "no", label: no },
+        { value: "unsure", label: notSure },
+      ],
+    },
+    {
+      id: "timing",
+      title: {
+        fil: "Kailan nangyari ang dahas o pananakot kaugnay ng pagkuha?",
+        en: "When did the violence or threat happen, compared with the taking?",
+        hil: "Kaisa natabo ang kusog ukon pagpahadlok kaangot sang pagkuha?",
+      },
+      help: pickClosest,
+      why: {
+        fil: "Kailangang may kaugnayan sa pagkuha ang dahas o pananakot: bago o habang kinukuha ang gamit (Art. 293).",
+        en: "The violence or threat has to be connected to the taking: before or while the item is taken (Art. 293).",
+        hil: "Kinahanglan may kaangtanan sa pagkuha ang kusog ukon pagpahadlok: antes ukon samtang ginakuha ang butang (Art. 293).",
+      },
+      summaryLabel: { fil: "Kailan ang dahas", en: "When", hil: "Kaisa" },
+      when: robberyAsksTiming,
+      choices: [
+        {
+          value: "before",
+          label: {
+            fil: "Bago kinuha ang gamit, para makuha ito",
+            en: "Before the item was taken, to get it",
+            hil: "Antes ginkuha ang butang, agod makuha ini",
+          },
+        },
+        {
+          value: "during",
+          label: { fil: "Habang kinukuha ang gamit", en: "While the item was being taken", hil: "Samtang ginakuha ang butang" },
+        },
+        {
+          value: "after",
+          label: { fil: "Pagkatapos makuha ang gamit", en: "After the item was taken", hil: "Pagkatapos makuha ang butang" },
+          hint: { fil: "hal. nang tumatakas na sila", en: "e.g. while they were getting away", hil: "pananglitan, samtang nagapanaw na sila" },
+        },
+        { value: "unsure", label: notSure },
+      ],
+    },
+    {
+      id: "entry",
+      title: {
+        fil: "Paano sila nakapasok sa bahay o gusali?",
+        en: "How did they get into the house or building?",
+        hil: "Paano sila nakasulod sa balay ukon bilding?",
+      },
+      help: pickClosest,
+      why: {
+        fil: "Ang paraan ng pagpasok ay isa sa mga kondisyon ng Robbery sa pagpuwersa sa bagay (Art. 299 at 302).",
+        en: "How they got in is one of the conditions for robbery by force upon things (Art. 299 and 302).",
+        hil: "Ang paagi sang pagsulod isa sa mga kondisyon sang Robbery paagi sa pagpuwersa sa butang (Art. 299 kag 302).",
+      },
+      summaryLabel: { fil: "Paraan ng pagpasok", en: "How they got in", hil: "Paagi sang pagsulod" },
+      when: robberyForcePath,
+      choices: [
+        {
+          value: "ordinary",
+          label: { fil: "Sa karaniwang pasukan, walang sinira", en: "Through an ordinary entrance, nothing broken", hil: "Sa kinaandan nga sulod, wala sing ginguba" },
+        },
+        {
+          value: "opening",
+          label: {
+            fil: "Sa butas o daang hindi para sa pasukan o labasan",
+            en: "Through an opening not meant for coming in or out",
+            hil: "Sa buho ukon agyan nga indi para sa sulod ukon gua",
+          },
+        },
+        {
+          value: "broke",
+          label: {
+            fil: "Sinira ang pader, bubong, sahig, pinto, o bintana",
+            en: "A wall, roof, floor, door, or window was broken",
+            hil: "Ginguba ang pader, atop, salog, puertahan, ukon bintana",
+          },
+        },
+        {
+          value: "falsekey",
+          label: {
+            fil: "Gumamit ng pekeng susi, panungkit, o katulad na kasangkapan",
+            en: "Used a false key, picklock, or similar tool",
+            hil: "Naggamit sang peke nga yabi, panungkit, ukon kaangay nga gamit",
+          },
+        },
+        {
+          value: "pretend",
+          label: {
+            fil: "Nagpanggap na may awtoridad, o gumamit ng gawa-gawang pangalan",
+            en: "Pretended to be an official, or used a made-up name",
+            hil: "Nagpakaama nga may awtoridad, ukon naggamit sang gintuga nga ngalan",
+          },
+        },
+        {
+          value: "noentry",
+          label: { fil: "Hindi sila pumasok sa loob", en: "They did not go inside", hil: "Wala sila nagsulod sa sulod" },
+        },
+        { value: "unsure", label: notSure },
+      ],
+    },
+    {
+      id: "receptacle",
+      title: {
+        fil: "May nakakandado o selyadong kabinet, kahon, o lalagyan bang pinilit na buksan?",
+        en: "Was a locked or sealed cabinet, box, or container forced open?",
+        hil: "May nakandado ukon selyado nga kabinet, kahon, ukon sudlanan bala nga ginpuwersa nga buksan?",
+      },
+      help: {
+        fil: "Piliin ang pinakamalapit. Ang sirang kandado lang ay hindi agad nagpapasya.",
+        en: "Pick the closest. A broken lock alone doesn't decide it.",
+        hil: "Pilia ang pinakamalapit. Ang nabuak nga kandado lang indi dayon nagapasya.",
+      },
+      why: {
+        fil: "Ang pagsira sa nakakandadong lalagyan, o ang pagtangay nito para buksan sa ibang lugar, ay kondisyon din sa Art. 299 at 302.",
+        en: "Breaking a locked container, or carrying it off to open it elsewhere, is also a condition in Art. 299 and 302.",
+        hil: "Ang pagguba sang nakandado nga sudlanan, ukon ang pagdala sini agod buksan sa iban nga lugar, kondisyon man sa Art. 299 kag 302.",
+      },
+      summaryLabel: { fil: "Nakakandadong lalagyan", en: "Locked container", hil: "Nakandado nga sudlanan" },
+      when: robberyForcePath,
+      choices: [
+        {
+          value: "broken",
+          label: { fil: "Oo, sinira o pinuwersang buksan doon mismo", en: "Yes, broken or forced open right there", hil: "Huo, ginguba ukon ginpuwersa nga buksan didto mismo" },
+        },
+        {
+          value: "carried",
+          label: {
+            fil: "Oo, tinangay at binuksan sa ibang lugar",
+            en: "Yes, carried off and opened somewhere else",
+            hil: "Huo, gindala kag ginbuksan sa iban nga lugar",
+          },
+        },
+        { value: "none", label: { fil: "Wala", en: "None", hil: "Wala" } },
+        { value: "unsure", label: notSure },
+      ],
+    },
+  ],
+};
+
+export const offenses: Record<OffenseId, Offense> = { theft, estafa, robbery };
 export const offenseList = Object.values(offenses);
 
 export function isOffenseId(v: unknown): v is OffenseId {

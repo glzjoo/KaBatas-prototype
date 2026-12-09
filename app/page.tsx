@@ -4,13 +4,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { classify } from "./_lib/assessment/classify";
+import { isOffenseId } from "./_lib/assessment/offenses";
 import { clearAssessment, writeScenario } from "./_lib/assessment/storage";
 import type { OffenseId } from "./_lib/assessment/types";
 import { useT } from "./i18n";
-import { ArrowRight, container, Info, lawsHref, Phone, Spinner, Wallet } from "./ui";
+import { Alert, ArrowRight, container, Info, lawsHref, Phone, Spinner, Wallet } from "./ui";
 
 
-const isOffense = (v: unknown): v is OffenseId | null => v === null || v === "theft" || v === "estafa";
+const isOffense = (v: unknown): v is OffenseId | null => v === null || isOffenseId(v);
 
 async function classifyScenario(text: string): Promise<OffenseId | null> {
   try {
@@ -198,6 +199,7 @@ function ScenarioForm() {
 const examples = [
   { id: "theft", citation: "Art. 308", Icon: Phone },
   { id: "estafa", citation: "Art. 315", Icon: Wallet },
+  { id: "robbery", citation: "Art. 293", Icon: Alert },
 ] as const;
 
 function ExampleCards() {
