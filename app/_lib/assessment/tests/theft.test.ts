@@ -66,10 +66,13 @@ describe("simple theft", () => {
     expect(r.status).not.toBe("unsupported");
   });
 
-  it("treats a finder who keeps lost property as theft (Art. 308, 2nd par., no. 1)", () => {
+  it("treats unreturned found property as only possible theft, conditional on intent to gain", () => {
     const r = run({ manner: "found" });
     expect(r.status).toBe("penalty");
-    expect(r.conditions.join(" ")).toContain("Art. 308, ikalawang talata");
+    expect(r.conditions.join(" ")).toContain("maaaring pagnanakaw (Art. 308, ikalawang talata");
+    expect(r.conditions.join(" ")).not.toContain("Napulot at hindi isinauli → pagnanakaw");
+    expect(r.uncertainty.missing.map((m) => m.fact).join(" ")).toContain("pakinabangan");
+    expect(r.uncertainty.review.join(" ")).toContain("Napulot na gamit");
   });
 
   it("keeps force used outside a building as theft (People v. Jaranilla)", () => {
