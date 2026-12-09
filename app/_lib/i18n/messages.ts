@@ -103,8 +103,8 @@ const fil = {
     keyHint: "Enter para magpadala, Shift + Enter para sa bagong linya.",
     examples: "Mga halimbawa",
     exampleCards: {
-      theft: { label: "Pagnanakaw", text: "Nanakawan ako ng telepono sa jeep." },
-      estafa: { label: "Estafa", text: "Niloko ako: ipinagkatiwala ko ang pera pambili, pero ginastos niya." },
+      theft: { label: "Pagnanakaw", text: "Habang nakasakay ako sa jeep, kinuha ng katabi ko ang telepono sa bulsa ko nang walang paalam." },
+      estafa: { label: "Estafa", text: "Binigyan ko ng pera ang kakilala ko para ibili ako ng gamit. Hindi niya ito binili, at hindi ibinalik ang pera." },
       robbery: { label: "Robbery", text: "Nilapitan ako ng isang tao, itinutok ang patalim, at sinabing “Ibigay mo ang telepono mo.” Ibinigay ko ito at kinuha niya." },
     },
   },
@@ -374,8 +374,8 @@ const en: Messages = {
     keyHint: "Enter to send, Shift + Enter for a new line.",
     examples: "Examples",
     exampleCards: {
-      theft: { label: "Theft", text: "My phone was stolen on the jeepney." },
-      estafa: { label: "Estafa", text: "I was scammed: I gave money to buy something for me, but they spent it." },
+      theft: { label: "Theft", text: "On the jeepney, the person beside me took the phone from my pocket without asking." },
+      estafa: { label: "Estafa", text: "I gave an acquaintance money to buy something for me. They didn't buy it and didn't return the money." },
       robbery: { label: "Robbery", text: "A person came up to me, pointed a knife, and said “Give me your phone.” I handed it over and they took it." },
     },
   },
@@ -642,8 +642,8 @@ const hil: Messages = {
     keyHint: "Enter para ipadala, Shift + Enter para sa bag-o nga linya.",
     examples: "Mga pananglitan",
     exampleCards: {
-      theft: { label: "Pagpangawat", text: "Ginkawat ang akon telepono sa dyip." },
-      estafa: { label: "Estafa", text: "Ginlimbongan ako: ginsalig ko ang kuwarta nga ipamakal, pero gin-gastos niya." },
+      theft: { label: "Pagpangawat", text: "Samtang nakasakay ako sa dyip, ginkuha sang tupad ko ang telepono sa akon bulsa nga wala nagpaalam." },
+      estafa: { label: "Estafa", text: "Gintaw-an ko sang kuwarta ang akon kakilala para ibakal ako sang butang. Wala niya ini ginbakal, kag wala ginbalik ang kuwarta." },
       robbery: { label: "Robbery", text: "Ginlapitan ako sang isa ka tawo, gintutok ang pisaw, kag nagsiling, “Ihatag mo ang imo telepono.” Ginhatag ko ini kag gintigayon niya." },
     },
   },

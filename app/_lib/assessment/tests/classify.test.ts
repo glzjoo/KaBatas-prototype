@@ -16,7 +16,7 @@ import type { OffenseId } from "../types";
 type Lang = "fil" | "en" | "hil";
 
 const GAP = {
-  take: "no keyword for “take”; estafa stories also say “kinuha ang pera”, so a fix needs care",
+  take: "no keyword for a bare “take”; “without asking” matches, but estafa stories also say “kinuha ang pera”",
   borrow: "no keyword for “borrow” (hiram, hulam, borrow)",
   unpaid: "only the exact phrase “hindi binayaran” matches",
   undelivered: "no keyword for a paid order that never arrived",
@@ -27,11 +27,11 @@ const phrases: { lang: Lang; text: string; expected: OffenseId; gap?: string }[]
   { lang: "fil", text: "Ninakaw ang cellphone ko sa jeep", expected: "theft" },
   { lang: "fil", text: "May nagnakaw ng bisikleta namin kagabi", expected: "theft" },
   { lang: "fil", text: "Nadukutan ako sa palengke", expected: "theft" },
-  { lang: "fil", text: "Kinuha ng kapitbahay ang manok namin nang walang paalam", expected: "theft", gap: GAP.take },
+  { lang: "fil", text: "Kinuha ng kapitbahay ang manok namin nang walang paalam", expected: "theft" },
   { lang: "fil", text: "Nawala ang pitaka ko, may kumuha", expected: "theft", gap: GAP.take },
   { lang: "en", text: "Someone stole my phone", expected: "theft" },
   { lang: "en", text: "My bike was stolen last night", expected: "theft" },
-  { lang: "en", text: "My neighbor took my chickens without asking", expected: "theft", gap: GAP.take },
+  { lang: "en", text: "My neighbor took my chickens without asking", expected: "theft" },
   { lang: "hil", text: "Ginkawat ang akon cellphone", expected: "theft" },
   { lang: "fil", text: "Hinoldap ako at tinutukan ng patalim", expected: "robbery" },
   { lang: "fil", text: "Nilooban ang bahay namin at sinira ang pinto", expected: "robbery" },

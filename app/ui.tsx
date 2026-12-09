@@ -151,6 +151,13 @@ export const Phone = (p: IconProps) => (
   </Base>
 );
 
+export const Alert = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M10 3 2.5 16.5h15L10 3Z" />
+    <path d="M10 8.5v3.5M10 14.5v.01" />
+  </Base>
+);
+
 export const Wallet = (p: IconProps) => (
   <Base {...p}>
     <path d="M15 6V4.5A1.5 1.5 0 0 0 13.5 3h-8A1.5 1.5 0 0 0 4 4.5v11A1.5 1.5 0 0 0 5.5 17h10a1.5 1.5 0 0 0 1.5-1.5v-8A1.5 1.5 0 0 0 15.5 6H5.5" />

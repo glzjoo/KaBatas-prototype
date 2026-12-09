@@ -5,12 +5,15 @@ const keywords: Record<OffenseId, string[]> = {
     "nakaw", "nanakaw", "ninakaw", "nanakawan", "nagnakaw", "magnanakaw",
     "dukot", "dinukot", "nadukutan", "snatch", "isnatch", "inagaw",
     "stolen", "stole", "theft", "steal", "robbed", "kawat", "ginkawat", "gin-kawat",
+    // Facts without a legal label (the example cards are written this way).
+    "nang walang paalam", "without asking", "without permission", "wala nagpaalam",
   ],
   estafa: [
     "utang", "inutang", "pautang", "pinautang", "hindi binayaran", "di binayaran",
     "hindi nagbayad", "ayaw magbayad", "estafa", "scam", "na-scam", "nascam",
     "niloko", "naloko", "panloloko", "tumalbog", "tseke", "bounced",
     "swindle", "debt", "ginlimbongan", "limbong",
+    "hindi ibinalik ang pera", "didn't return the money", "did not return the money", "wala ginbalik ang kuwarta",
   ],
   // Declared last: on a tie, classify() keeps the offense declared first (theft, then estafa).
   robbery: [
