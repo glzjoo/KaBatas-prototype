@@ -162,6 +162,7 @@ describe("loan: a civil matter, not estafa (Constitution, Art. III, Sec. 20)", (
     const r = run({ mode: "loan" });
     expect(r.status).toBe("civil");
     expect(r.ruleId).toBe("estafa.civil.loan");
+    expect(r.headline).toBe("Maaaring sibil na usapin lang");
     expect(r.penalty).toBeUndefined();
     expect(r.table).toBeUndefined();
     expect(sourceUrls(r)).toContain(sources.constitution.url);
@@ -205,7 +206,7 @@ describe("same city is asked only where it can change the result", () => {
     const row = rows().find((r) => atMostOneYear(r.max))!;
     const r = run({ mode: "trust", amount: row.value, sameCity: "unknown" });
     expect(missingFacts(r)).toEqual([SAME_CITY_FACT]);
-    expect(r.headline).toBe("Estafa");
+    expect(r.headline).toBe("Maaaring Estafa");
     expect(r.status).toBe("penalty");
     expect(r.barangay).toBe(false);
   });

@@ -282,11 +282,16 @@ const theftContinues = (a: Answers) =>
 // Art. 332
 export const theftIsExempt = (a: Answers) =>
   a.offender === "familyDirect" || (a.offender === "sibling" && a.livingTogether === "yes");
+// Someone the person trusts: an employee, someone entrusted, or an acquaintance or relative they say they trust.
+export const theftTrusted = (a: Answers) =>
+  a.offender === "employee" ||
+  a.offender === "entrusted" ||
+  ((a.offender === "acquaintance" || a.offender === "relative") && a.trusted === "yes");
 // Art. 310 circumstance answered yes or unsure.
 const theftMayBeQualified = (a: Answers) =>
   a.offender === "servant" ||
   theftHeldForOwner(a) ||
-  ((a.offender === "employee" || a.offender === "entrusted") && a.trustAccess !== "no") ||
+  (theftTrusted(a) && a.trustAccess !== "no") ||
   a.kind === "mail" ||
   a.kind === "coconut" ||
   a.kind === "fish" ||
@@ -597,11 +602,15 @@ const theft: Offense = {
     },
     {
       id: "offender",
-      title: { fil: "Sino ang kumuha?", en: "Who took it?", hil: "Sin-o ang nagkuha?" },
+      title: {
+        fil: "Sino ang kumuha, at ano ang relasyon nila sa iyo?",
+        en: "Who took it, and how are they related to you?",
+        hil: "Sin-o ang nagkuha, kag ano ang relasyon nila sa imo?",
+      },
       help: {
-        fil: "Kung hindi sigurado, piliin ang “Hindi ko kilala”.",
-        en: "If you're not sure, pick “I don't know them”.",
-        hil: "Kon indi sigurado, pilia ang “Wala ko sia kilala”.",
+        fil: "Piliin ang pinakamalapit na relasyon. Kung hindi sigurado, piliin ang “Hindi ko kilala”.",
+        en: "Pick the closest relationship. If you're not sure, pick “I don't know them”.",
+        hil: "Pilia ang pinakamalapit nga relasyon. Kon indi sigurado, pilia ang “Wala ko sia kilala”.",
       },
       why: {
         fil: "Mas mabigat kung kasambahay ang kumuha (Art. 310). Sa ilang malalapit na kapamilya, walang kriminal na pananagutan, sibil lang (Art. 332).",
@@ -667,6 +676,31 @@ const theft: Offense = {
       ],
     },
     {
+      id: "trusted",
+      title: {
+        fil: "Pinagkakatiwalaan mo ba ang taong ito?",
+        en: "Is this person someone you trust?",
+        hil: "Ginasaligan mo bala ang tawo nga ini?",
+      },
+      help: {
+        fil: "Halimbawa: pinapayagan mo siyang humawak ng pera, susi, o gamit mo.",
+        en: "For example: you let them handle your money, keys, or belongings.",
+        hil: "Pananglitan: ginatugutan mo sia nga maghawid sang kuwarta, yabi, ukon gamit mo.",
+      },
+      why: {
+        fil: "Para malaman kung may posibleng pang-aabuso ng tiwala (Art. 310). Hindi sapat na pinagkakatiwalaan lang sila (Viray v. People, 2013).",
+        en: "To see whether there may be an abuse of confidence (Art. 310). Being trusted is not enough on its own (Viray v. People, 2013).",
+        hil: "Agod mahibaluan kon may posible nga pag-abuso sa pagsalig (Art. 310). Indi bastante nga ginasaligan lang sila (Viray v. People, 2013).",
+      },
+      summaryLabel: { fil: "Pinagkakatiwalaan", en: "Trusted", hil: "Ginasaligan" },
+      when: (a) => theftContinues(a) && (a.offender === "acquaintance" || a.offender === "relative"),
+      choices: [
+        { value: "yes", label: yes },
+        { value: "no", label: no },
+        { value: "unsure", label: notSure },
+      ],
+    },
+    {
       id: "livingTogether",
       title: { fil: "Magkasama ba kayong nakatira?", en: "Do you live together?", hil: "Nagaestar bala kamo nga dungan?" },
       help: {
@@ -706,7 +740,7 @@ const theft: Offense = {
       },
       summaryLabel: { fil: "Hawak dahil sa tiwala", en: "Held through trust", hil: "Kupot tungod sa pagsalig" },
       when: (a) =>
-        theftContinues(a) && !theftHeldForOwner(a) && (a.offender === "employee" || a.offender === "entrusted"),
+        theftContinues(a) && !theftHeldForOwner(a) && theftTrusted(a),
       choices: [
         {
           value: "yes",
