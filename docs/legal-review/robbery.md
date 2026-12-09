@@ -18,9 +18,9 @@ table. Answers of "Hindi sigurado" never stand in for a fact: they go in `uncert
 |---|---|
 | Art. 293 (definition) | [Act No. 3815, Official Gazette](https://officialgazette.gov.ph/1930/12/08/act-no-3815-s-1930/) |
 | Art. 294 (violence or intimidation), as amended | [RA 7659, Sec. 9, Supreme Court E-Library](https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/1787); the proviso to par. 2 is from [PD 767](https://lawphil.net/statutes/presdecs/pd1975/pd_767_1975.html) |
-| Art. 299 (inhabited house, public building, place of worship) | [RA 10951, Senate PDF](https://issuances-library.senate.gov.ph/sites/default/files/2022-10/ra%2010951.pdf), Sec. 79, pp. 37–38 |
+| Art. 299 (inhabited house, public building, place of worship) | [RA 10951, Senate PDF](https://issuances-library.senate.gov.ph/sites/default/files/2022-10/ra%2010951.pdf), Sec. 79, pp. 36–37 |
 | Art. 301 (inhabited house, public building, dependencies defined) | [Act No. 3815, Lawphil](https://www.lawphil.net/statutes/acts/act1930/act_3815_1930.html) |
-| Art. 302 (uninhabited place, private building) | [RA 10951, Senate PDF](https://issuances-library.senate.gov.ph/sites/default/files/2022-10/ra%2010951.pdf), Sec. 80, pp. 38–39 |
+| Art. 302 (uninhabited place, private building) | [RA 10951, Senate PDF](https://issuances-library.senate.gov.ph/sites/default/files/2022-10/ra%2010951.pdf), Sec. 80, pp. 37–38 |
 | Death penalty | [RA 9346](https://lawphil.net/statutes/repacts/ra2006/ra_9346_2006.html) |
 | Elements of Art. 293 | [Supreme Court E-Library decision](https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/21/64596) named in the pack (the pack does not give the case name; not cited in the app) |
 
@@ -59,7 +59,7 @@ result shows only the source link.
 | 8 | Unknown answers keep the result "Hindi pa malinaw kung Robbery". They are never proof of an element. | Pack sec. 6, item 11 | Which missing facts should block even a preliminary result, and which need only a caveat? Today an unknown timing blocks, and an unknown entry method does not when a locked receptacle was forced. |
 | 9 | Mail matter and large cattle are not asked in this flow. | Pack item 9; Art. 302 | Should they be asked, or sent to a separate legal-review path? |
 | 10 | The theft flow still ends at "Maaaring Robbery" for violence and break-ins. It now adds a step telling the person to choose "Palitan" and then Robbery. **Changed 9 Dec:** its text says robbery *may* apply ("maaaring Robbery ito"), not that it is robbery, and that KaBatas does not calculate the penalty yet. | Pack sec. 5; lawyer's feedback on headlines | To agree with Gly. |
-| 11 | **Changed 9 Dec:** Arts. 299 and 302 are now stored from the Senate's PDF of RA 10951, which reads "forced open outside the place of the robbery" in Art. 299(b) no. 2. Lawphil reads "forced upon"; its copy is no longer used for these two articles. | RA 10951, Secs. 79–80 (Senate PDF, pp. 37–39) | Confirm the Senate PDF wording matches the enrolled Act. |
+| 11 | **Changed 9 Dec:** Arts. 299 and 302 are now stored from the Senate's PDF of RA 10951, which reads "forced open outside the place of the robbery" in Art. 299(b) no. 2. Lawphil reads "forced upon"; its copy is no longer used for these two articles. | RA 10951, Secs. 79–80 (Senate PDF, pp. 36–38) | Confirm the Senate PDF wording matches the enrolled Act. |
 | 12 | Art. 294 pars. 1–5 are not cited by paragraph. Any injury is only flagged for review, without a category. | Art. 294 as amended | Confirm the current text and how each injury category is described. |
 | 13 | **Added 9 Dec.** The stored Art. 294 text is RA 7659, Sec. 9 as the Supreme Court E-Library shows it. It does not contain the PD 767 proviso to par. 2 ("when the robbery accompanied with rape is committed with the use of a deadly weapon or by two or more persons"), which the pack quotes separately. The app does not quote or apply that proviso. | RA 7659, Sec. 9 (SC E-Library); PD 767 | Is showing Art. 294 without the proviso acceptable, or should the stored text include it? |
 
