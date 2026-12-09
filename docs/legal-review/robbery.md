@@ -1,77 +1,199 @@
 # Robbery rules: items for lawyer review
 
-Status: **not yet reviewed by counsel.** Prepared 8 Dec 2026 from Chloe's research pack
-(`chloe-robbery`, prepared 7 Dec 2026). Rules live in `app/_lib/assessment/engine.ts`
-(`assessRobbery`) and the questions in `app/_lib/assessment/offenses.ts` (`robbery`). Tests:
-`app/_lib/assessment/tests/robbery.test.ts` and the "robbery computes nothing" block in
-`invariants.test.ts`.
+**Status: not yet reviewed by counsel.**
 
-**KaBatas computes no robbery penalty.** Decided 7 Dec. For robbery the app asks the facts, says
-"Maaaring Robbery" when they point that way, shows the article and its stored text, and refers the
-person to PAO or a lawyer. There is no `robberyBrackets`, no peso threshold, and no penalty name or
-duration anywhere in the code. Every robbery result has status `unsupported`, with no penalty and no
-table. Answers of "Hindi sigurado" never stand in for a fact: they go in `uncertainty.missing`.
+## What we are asking
 
-## Sources used
+For robbery, KaBatas **does not show any penalty.** It asks the person a few questions about what
+happened. If the facts point that way, it says that robbery **may** apply ("Maaaring Robbery"),
+shows the article and its text, and refers the person to the Public Attorney's Office (PAO) or a
+lawyer. If anyone died, was seriously hurt, or was sexually abused, it asks nothing more and only
+refers them.
 
-| Text | Source |
+Below are the rules the app follows. Please tell us whether each one is right.
+
+**How to answer:** use the box at the end of this section. Mark **Correct** if everything is fine,
+or **Needs change** and write the item number with your comment (for example: "B6: yes, treat it
+as theft" or "A4: correct"). Short answers are enough.
+
+## A. Please confirm
+
+These are facts we took from the statute. Please tell us if any is wrong.
+
+1. **The elements of robbery (Art. 293).** The app checks four things: personal property was
+   taken, it belonged to someone else, it was taken for gain, and it was taken by violence or
+   intimidation against a person, or by force upon things.
+2. **The paragraphs we cite.** For force upon things we cite Art. 299(a) nos. 1–4, Art. 299(b)
+   nos. 1–2, and Art. 302 nos. 1–5. The app does not ask what kind of building it was, so it shows
+   both articles, for example "Art. 299(a), blg. 2 o Art. 302, blg. 2". Art. 299(a) no. 4 (a
+   fictitious name or pretending to be a public officer) has no match in Art. 302, so it is cited
+   alone.
+3. **The death penalty.** Wherever the app cites Art. 294, it also says that RA 9346 prohibits the
+   death penalty. Death is never shown as a possible penalty.
+4. **The text of Art. 294.** We show Art. 294 as restated by RA 7659, Sec. 9 (Supreme Court
+   E-Library). We understand that this replaced the whole article, so the earlier proviso added by
+   PD 767 ("when the robbery accompanied with rape is committed with the use of a deadly weapon or
+   by two or more persons") is no longer part of it, and we do not show it. Is that correct?
+5. **The text of Arts. 299 and 302.** We show these from the Senate's copy of RA 10951 (Secs. 79
+   and 80). In Art. 299(b) no. 2 the Senate copy reads "broken or **forced open** outside the place
+   of the robbery", while Lawphil reads "forced **upon**". We use "forced open". Is that the correct
+   wording?
+
+## B. Questions on how the app decides
+
+### 1. Serious harm
+**What the app does:** its first question is gentle: "Did anyone die, get seriously hurt, or
+experience sexual abuse?" If the answer is yes or "not sure", it asks nothing more and shows only
+a referral (police, PAO, support).
+
+**Our question:** Is one combined question enough? Mutilation, arson, and detention or ransom are
+not asked separately, so those cases are referred only if the person answers yes here. Should we
+ask about them separately?
+
+### 2. Violence or intimidation
+**What the app does:** it asks three separate questions: Were you hurt? Were you threatened? Was a
+weapon shown? If any answer is yes, and it happened before or during the taking, the app says
+robbery may apply.
+
+**Our question:** Are these three plain questions enough to cover "violence or intimidation",
+without asking the person to draw a legal conclusion?
+
+### 3. Violence after the taking
+**What the app does:** if the violence happened only after the item was taken (for example, while
+the person was running away), or the person does not know when it happened, the app does not
+treat violence as shown.
+
+**Our question:** Does violence while escaping count as part of the robbery?
+
+### 4. Handing the item over
+**What the app does:** if the person says they handed the item over themselves, the app still asks
+the violence questions above.
+
+**Our question:** Should handing something over because of a threat ever be treated differently
+from the item being taken?
+
+### 5. Breaking in
+**What the app does:** it says robbery may apply when the offender got in through an opening not
+meant for entry; by breaking a wall, roof, floor, door or window; with a false key or tools; or by
+pretending to be a public officer. It also says so when a locked or sealed container was broken
+or carried away.
+
+**Our question:** If the offender came in through an ordinary entrance and forced nothing, is it
+right that the app says it is "not clear" whether this is robbery?
+
+### 6. Snatching ("hablot")
+**What the app does:** if someone grabs a bag or phone with no threat and no injury, the app treats
+it as ordinary theft.
+
+**Background:** in *Ablaza v. People* (G.R. No. 217722, September 26, 2018) and *People v.
+Concepcion* (G.R. No. 200922, July 18, 2012), the Court found that violence or intimidation was not
+proven and held the snatching to be theft. Our researcher reads these as findings on their own
+facts, not a general rule, and suggests that the app say "not clear, a lawyer should look at this"
+instead.
+
+**Our questions:**
+- If someone grabs a bag with no threat and no injury, is it theft or robbery?
+- What facts could a person tell us that show the difference between a sudden grab and violence or
+  intimidation?
+- If the owner holds on and the offender pulls harder to get the item, does that count as violence?
+
+### 7. What the app does not ask
+**What the app does:** it does not ask what kind of building it was, whether the offender was
+armed, the value of the property, or whether it happened in a part of the building such as a yard
+or storeroom. We understand these matter only for the penalty, which the app does not show.
+
+**Our question:** Can any of these change whether robbery applies at all?
+
+### 8. Force used without going inside
+**What the app does:** if force was used outside (for example, a lock broken but no one went in),
+the app does not ask about it or decide anything.
+
+**Our question:** Should the app tell the person that robbery is not shown, or treat it as theft?
+
+### 9. Answers of "I don't know"
+**What the app does:** an "I don't know" answer never counts as a fact. The result then says "Hindi
+pa malinaw kung Robbery" ("It is not yet clear whether this is robbery"). Today, not knowing *when*
+the violence happened stops the app from saying robbery may apply. Not knowing *how* the offender
+got in does not stop it, if a locked container was forced.
+
+**Our question:** Which unknown facts should stop the app from suggesting robbery, and which only
+need a warning?
+
+### 10. Mail and large cattle
+**What the app does:** it does not ask whether the property was mail or large cattle.
+
+**Our question:** Should it ask, or should these cases be referred?
+
+### 11. Injuries
+**What the app does:** it does not cite Art. 294 by paragraph. Any injury is referred, without
+deciding which category of injury it is.
+
+**Our question:** Is that acceptable for now?
+
+### 12. Moving from theft to robbery
+**What the app does:** if a person starts with theft and then answers that there was violence or a
+break-in, the app tells them that robbery may apply instead, and to switch to the robbery
+questions. It does not show the theft penalty in that case.
+
+**Our question:** Is this message clear and correct?
+
+## C. What the app does not do
+
+The app does **not**:
+
+- compute or show any robbery penalty (Arts. 294–302), including any increase or decrease by
+  degree;
+- decide whether the offender was armed, the value of the property, or the degree of force;
+- classify any case involving a death, rape or sexual abuse, serious physical injuries,
+  intentional mutilation, arson, other injuries, or detention or ransom (these are only referred);
+- handle complex crimes, attempted or frustrated robbery, conspiracy, aggravating or mitigating
+  circumstances, accessory penalties, or the Indeterminate Sentence Law;
+- apply the higher penalty for mail or large cattle;
+- decide whether a special law, such as the law on carnapping, applies.
+
+## Sources
+
+| Article | Where we took the text |
 |---|---|
-| Art. 293 (definition) | [Act No. 3815, Official Gazette](https://officialgazette.gov.ph/1930/12/08/act-no-3815-s-1930/) |
-| Art. 294 (violence or intimidation), as amended | [RA 7659, Sec. 9, Supreme Court E-Library](https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/1787), which restates the whole article. [PD 767](https://lawphil.net/statutes/presdecs/pd1975/pd_767_1975.html) is a historical amendment only; its proviso is not part of the current text (item 13) |
-| Art. 299 (inhabited house, public building, place of worship) | [RA 10951, Senate PDF](https://issuances-library.senate.gov.ph/sites/default/files/2022-10/ra%2010951.pdf), Sec. 79, pp. 36–37 |
-| Art. 301 (inhabited house, public building, dependencies defined) | [Act No. 3815, Lawphil](https://www.lawphil.net/statutes/acts/act1930/act_3815_1930.html) |
-| Art. 302 (uninhabited place, private building) | [RA 10951, Senate PDF](https://issuances-library.senate.gov.ph/sites/default/files/2022-10/ra%2010951.pdf), Sec. 80, pp. 37–38 |
-| Death penalty | [RA 9346](https://lawphil.net/statutes/repacts/ra2006/ra_9346_2006.html) |
-| Elements of Art. 293 | [Supreme Court E-Library decision](https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/21/64596) named in the pack (the pack does not give the case name; not cited in the app) |
+| Art. 293 | [Act No. 3815, Official Gazette](https://officialgazette.gov.ph/1930/12/08/act-no-3815-s-1930/) |
+| Art. 294 | [RA 7659, Sec. 9, Supreme Court E-Library](https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/1787) |
+| Arts. 299 and 302 | [RA 10951, Senate copy](https://issuances-library.senate.gov.ph/sites/default/files/2022-10/ra%2010951.pdf), Secs. 79–80, pp. 36–38 |
+| Art. 301 | [Act No. 3815, Lawphil](https://www.lawphil.net/statutes/acts/act1930/act_3815_1930.html) |
+| Death penalty | [RA 9346, Lawphil](https://lawphil.net/statutes/repacts/ra2006/ra_9346_2006.html) |
 
-Every article and paragraph number in the app comes from the pack. No number was added from memory
-or from another source.
+Every article and paragraph number in the app comes from our researcher's source pack. None was
+added from memory.
 
-**How the text is stored.** One file per source in `legal-text/`, built word for word from the paste
-files in `legal-text/paste/` (only the "ART. NNN." number is dropped, as for Art. 308):
-`rpc_og.en.json` (Art. 293), `ra7659.en.json` (Art. 294), `ra10951_senate.en.json` (Arts. 299 and
-302) and a new Art. 301 chunk in `rpc.en.json`. Each article has one source. The text is loaded into
-the database only after Chloe confirms she compared each file with its source page; until then a
-result shows only the source link.
+<!--
+FOR THE TEAM (not shown on the review page)
 
-## 1. Verified against the statute (please confirm)
+Prepared 8 Dec 2026 from Chloe's research pack (chloe-robbery, 7 Dec); rewritten 9 Dec in plain
+language for the lawyer. Rules: app/_lib/assessment/engine.ts (assessRobbery). Questions:
+app/_lib/assessment/offenses.ts (robbery). Tests: tests/robbery.test.ts and the "robbery computes
+nothing" block in tests/invariants.test.ts.
 
-1. **Art. 293** has the four elements the pack lists: a taking of personal property, belonging to
-   another, with intent to gain, by violence or intimidation of a person or force upon a thing.
-2. **Paragraph numbers the app cites** (from the pack): Art. 299(a) nos. 1–4, Art. 299(b) nos. 1–2,
-   Art. 302 nos. 1–5. A fact that matches one is shown as "Art. 299(a), blg. 2 o Art. 302, blg. 2",
-   because the app does not ask the building type.
-   Art. 299(a) no. 4 (a fictitious name or pretending public authority) has no Art. 302 match.
-3. **RA 9346.** Results that cite Art. 294 say that RA 9346 prohibits the death penalty, in all
-   three languages. Death is never shown as an available penalty.
+No robberyBrackets, peso threshold, penalty name or duration anywhere in the code. Every robbery
+result has status `unsupported`. "Hindi sigurado" goes in uncertainty.missing.
 
-## 2. Interpretations that need review
+Item numbers before the 9 Dec rewrite → now:
+  old 1 → B1, old 2 → B2, old 3 → B3, old 4 → B4, old 5 → B5, old 6 → B7, old 7 → B8,
+  old 8 → B9, old 9 → B10, old 10 → B12, old 11 → A5, old 12 → B11, old 13 → A4, old 14 → B6.
 
-| # | Rule in the app | Basis | Question for review |
-|---|---|---|---|
-| 1 | One gentle question asks whether anyone died, was seriously hurt, or was sexually abused. A "yes" or a "Hindi sigurado" ends the questions and shows a referral (PAO, police, support): "Hindi namin sinusuri ito". **Changed 9 Dec:** "Hindi sigurado" used to continue with the other questions; it now refers too, and is listed as a missing fact. Nothing else is asked per crime. | Pack sec. 5; Art. 294 | Is one combined question enough? Mutilation, arson, and detention or ransom are **not** asked separately, so the pack's referral for those cases only happens if the person answers "yes" to this question. Should they be added? |
-| 2 | "Hurt", "threatened" and "weapon shown" are asked apart. Any one "yes", with the violence before or during the taking, gives "Maaaring Robbery". | Art. 293; pack sec. 5 | Are the three lay questions enough for the "violence or intimidation" element without inviting a legal conclusion? |
-| 3 | Violence after the taking (for example while escaping), or at an unknown time, is not treated as shown. | Art. 293 | Does violence on the way out count as "in connection with" the taking? |
-| 4 | A person who says they handed the item over still gets the violence questions. | Pack example 1 | Should handing something over under a threat ever be treated differently from a taking? |
-| 5 | Force upon things is "Maaaring Robbery" when entry was by an opening not meant for entry, by breaking a wall, roof, floor, door or window, with a false key or tools, or by pretending authority; or when a locked receptacle was broken or carried off. | Arts. 299, 302 | Is an ordinary entrance with nothing forced correctly left "not clear"? |
-| 6 | The building type, whether the offender was armed, the value, and dependencies are **not** asked, since they matter only for the penalty. | Pack secs. 3 and 5 | Confirm none of them changes whether robbery may apply. The Art. 299 / Art. 302 split is shown as "Art. 299 o 302". |
-| 7 | Force used outside, without entering, is not asked or classified. | Art. 293; theft flow | Should a person who says they did not go inside be told "not shown" or sent to theft? |
-| 8 | Unknown answers keep the result "Hindi pa malinaw kung Robbery". They are never proof of an element. | Pack sec. 6, item 11 | Which missing facts should block even a preliminary result, and which need only a caveat? Today an unknown timing blocks, and an unknown entry method does not when a locked receptacle was forced. |
-| 9 | Mail matter and large cattle are not asked in this flow. | Pack item 9; Art. 302 | Should they be asked, or sent to a separate legal-review path? |
-| 10 | The theft flow still ends at "Maaaring Robbery" for violence and break-ins. It now adds a step telling the person to choose "Palitan" and then Robbery. **Changed 9 Dec:** its text says robbery *may* apply ("maaaring Robbery ito"), not that it is robbery, and that KaBatas does not calculate the penalty yet. | Pack sec. 5; lawyer's feedback on headlines | **Kept as is for this review (decided 9 Dec).** A change to the flow (for example, checking harm in the theft flow or reclassifying in place) waits for the answers to this review, especially item 14. |
-| 11 | **Changed 9 Dec:** Arts. 299 and 302 are now stored from the Senate's PDF of RA 10951, which reads "forced open outside the place of the robbery" in Art. 299(b) no. 2. Lawphil reads "forced upon"; its copy is no longer used for these two articles. | RA 10951, Secs. 79–80 (Senate PDF, pp. 36–38) | Confirm the Senate PDF wording matches the enrolled Act. |
-| 12 | Art. 294 pars. 1–5 are not cited by paragraph. Any injury is only flagged for review, without a category. | Art. 294 as amended | Confirm the current text and how each injury category is described. |
-| 13 | **Added 9 Dec; answered by Chloe's 8 Dec brief.** The stored Art. 294 text is RA 7659, Sec. 9 as the Supreme Court E-Library shows it. Chloe's brief: RA 7659, Sec. 9 restates the entire article, so the earlier PD 767 proviso to par. 2 ("when the robbery accompanied with rape is committed with the use of a deadly weapon or by two or more persons") is not part of the 1993 replacement and is **not appended**. The stored text is a single-source copy, not a composite of RA 7659 and PD 767. The app does not quote or apply the proviso. | RA 7659, Sec. 9 (SC E-Library); PD 767 (historical only) | Confirm that RA 7659, Sec. 9 replaced the whole article, so the PD 767 proviso no longer applies. |
-| 14 | **Added 9 Dec.** Snatching ("hablot"): someone grabs a bag or phone with no threat and no injury. Today the classifier sends words like "snatch", "isnatch" and "inagaw" to theft, and the theft flow asks only whether there was violence or intimidation against a person. A snatching with neither ends as ordinary theft. Chloe's 8 Dec brief proposes instead that it be shown as **uncertain, lawyer review needed**: not theft and not robbery. In *Ablaza v. People* (G.R. No. 217722, September 26, 2018) and *People v. Concepcion* (G.R. No. 200922, July 18, 2012) the Court found violence or intimidation not proven on the facts and held the snatchings to be theft. The brief reads these as case-specific findings, not a rule that snatching is theft. Not changed in the app. | Art. 293; *Ablaza*; *Concepcion* (cited from Chloe's brief; not cited in the app) | If someone grabs a bag with no threat or injury, is that theft or robbery? Which facts a person can report separate a sudden taking from violence or intimidation? Should force used to keep the item while the owner resists count? |
+History:
+- 9 Dec: harm "Hindi sigurado" now refers too (B1); listed as a missing fact.
+- 9 Dec: theft → robbery redirect says "maaaring Robbery ito" and that KaBatas does not calculate
+  the penalty yet. The flow itself is kept as is for this review; any change (e.g. a harm check in
+  the theft flow, reclassifying in place) waits for the lawyer's answers, especially B6.
+- 9 Dec: Arts. 299 and 302 stored from the Senate PDF, checked against the page images (pp. 36–38);
+  Lawphil's copy no longer used for these two (A5).
+- 9 Dec: Art. 294 PD 767 proviso not appended, per Chloe's 8 Dec brief (A4). PD 767 dropped from
+  the app's sources.
+- 9 Dec: snatching added (B6). Classifier sends "snatch", "isnatch", "inagaw" to theft. Cases cited
+  from Chloe's brief; not cited in the app.
+- The Art. 293 elements also appear in an SC E-Library decision named in the pack without a case
+  name (https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/21/64596); not cited in the app.
 
-## 3. Not computed (left for a later, reviewed version)
-
-- All robbery penalties under Arts. 294–302, and any step up or down by degree.
-- Armed or unarmed status, value thresholds, dependencies, and the degree of force.
-- Any case with a death, rape or sexual abuse, serious physical injuries, intentional mutilation,
-  arson, other injuries, or detention or ransom. These are referred, not classified.
-- Complex crimes and interactions with other offenses.
-- The effects of attempt, frustration, participation, aggravating or mitigating circumstances,
-  accessory penalties, and the Indeterminate Sentence Law.
-- The higher penalty for mail matter and large cattle.
-- Any special-law offense that may fit the facts, such as carnapping.
+How the text is stored: one file per source in legal-text/, built word for word from
+legal-text/paste/ (only the "ART. NNN." label is dropped): rpc_og.en.json (293), ra7659.en.json
+(294), ra10951_senate.en.json (299, 302), and an Art. 301 chunk in rpc.en.json.
+-->
