@@ -3,7 +3,9 @@ import { sources } from "./assessment/offenses";
 /*
  * Articles whose official text may be stored in Supabase (legal_chunks) and shown on a result.
  * The text is only ever the stored statute, word for word; nothing here or in the UI writes,
- * shortens or translates it. Penalties never come from this text: they come from offenses.ts.
+ * shortens or translates it. The one exception is on screen only: displayLawText() hides the
+ * amending Act's enclosing quotation marks (e.g. RA 10951's “…”); the stored text keeps them.
+ * Penalties never come from this text: they come from offenses.ts.
  *
  * Each article number has one source: the amended text, not Lawphil's 1930 RPC page, for
  * Arts. 309, 310 and 315.
