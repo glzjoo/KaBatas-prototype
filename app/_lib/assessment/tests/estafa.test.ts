@@ -9,7 +9,7 @@ import { assessOrThrow, reachableAnswers } from "./test-utils";
 
 const SOURCE = "https://issuances-library.senate.gov.ph/legislative-issuance/republic-act-no-10951";
 
-type Row = { value: string; clause: string; label: string; penaltyName: string; min: Duration; max: Duration };
+type Row = { value: string; clause: string; label: string; over: number; upTo: number; penaltyName: string; min: Duration; max: Duration };
 
 const expected: Row[] = [
   // "4th. By arresto mayor in its medium and maximum periods, if such amount does not exceed
@@ -18,6 +18,8 @@ const expected: Row[] = [
     value: "le40k",
     clause: "Art. 315, 4th",
     label: "₱40,000 pababa",
+    over: 0,
+    upTo: 40_000_00,
     penaltyName: "Arresto mayor (medium at maximum)",
     min: { m: 2, d: 1 },
     max: { m: 6 },
@@ -28,7 +30,9 @@ const expected: Row[] = [
   {
     value: "40k-1.2m",
     clause: "Art. 315, 3rd",
-    label: "₱40,001 – ₱1,200,000",
+    label: "higit ₱40,000 hanggang ₱1,200,000",
+    over: 40_000_00,
+    upTo: 1_200_000_00,
     penaltyName: "Arresto mayor (maximum) hanggang prisión correccional (minimum)",
     min: { m: 4, d: 1 },
     max: { y: 2, m: 4 },
@@ -39,7 +43,9 @@ const expected: Row[] = [
   {
     value: "1.2m-2.4m",
     clause: "Art. 315, 2nd",
-    label: "₱1,200,001 – ₱2,400,000",
+    label: "higit ₱1,200,000 hanggang ₱2,400,000",
+    over: 1_200_000_00,
+    upTo: 2_400_000_00,
     penaltyName: "Prisión correccional (minimum at medium)",
     min: { m: 6, d: 1 },
     max: { y: 4, m: 2 },
@@ -51,7 +57,9 @@ const expected: Row[] = [
   {
     value: "2.4m-4.4m",
     clause: "Art. 315, 1st",
-    label: "₱2,400,001 – ₱4,400,000",
+    label: "higit ₱2,400,000 hanggang ₱4,400,000",
+    over: 2_400_000_00,
+    upTo: 4_400_000_00,
     penaltyName: "Prisión correccional (maximum) hanggang prisión mayor (minimum)",
     min: { y: 4, m: 2, d: 1 },
     max: { y: 8 },
@@ -79,7 +87,7 @@ function excess() {
   return expectedExcess;
 }
 
-const upperBound = (label: string) => label.split("–").pop()!.trim();
+const upperBound = (label: string) => label.match(/₱[\d,]+$/)![0];
 
 const atMostOneYear = (d: Duration) => {
   const months = (d.y ?? 0) * 12 + (d.m ?? 0);
@@ -113,10 +121,12 @@ describe("Art. 315 brackets (RA 10951, Sec. 85)", () => {
   });
 
   it("matches the statute for every bracket", () => {
-    const actual = estafaBrackets.map(({ value, clause, label, penaltyName, min, max }) => ({
+    const actual = estafaBrackets.map(({ value, clause, label, over, upTo, penaltyName, min, max }) => ({
       value,
       clause,
       label,
+      over,
+      upTo,
       penaltyName,
       min,
       max,
@@ -127,7 +137,7 @@ describe("Art. 315 brackets (RA 10951, Sec. 85)", () => {
   it("asks for exactly these amounts, then above the top bracket, then unknown", () => {
     const top = rows()[rows().length - 1];
     expect(amountQuestion.choices.map((c) => c.label.fil)).toEqual([
-      ...rows().map((r) => r.label),
+      ...rows().map((r) => r.label.charAt(0).toUpperCase() + r.label.slice(1)),
       `Higit ${upperBound(top.label)}`,
       "Hindi ko alam",
     ]);

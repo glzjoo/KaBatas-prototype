@@ -29,16 +29,16 @@ const sourceUrls = (r: Result) => r.legalBasis.sources.map((s) => s.url);
 describe("Art. 309 brackets (RA 10951, Sec. 81)", () => {
   // Independent copy of RA 10951 (Lawphil); durations per Arts. 27 and 76. Never copied from theftBrackets.
   const expected = [
-    { value: "le500", clause: "Art. 309, par. 6", min: { m: 1, d: 1 }, max: { m: 4 } },
-    { value: "500-5k", clause: "Art. 309, par. 5", min: { m: 1, d: 1 }, max: { m: 6 } },
-    { value: "5k-20k", clause: "Art. 309, par. 4", min: { m: 2, d: 1 }, max: { y: 2, m: 4 } },
-    { value: "20k-600k", clause: "Art. 309, par. 3", min: { m: 6, d: 1 }, max: { y: 4, m: 2 } },
-    { value: "600k-1.2m", clause: "Art. 309, par. 2", min: { y: 2, m: 4, d: 1 }, max: { y: 6 } },
-    { value: "1.2m-2.2m", clause: "Art. 309, par. 1", min: { y: 6, d: 1 }, max: { y: 10 } },
+    { value: "le500", clause: "Art. 309, par. 6", over: 0, upTo: 500_00, min: { m: 1, d: 1 }, max: { m: 4 } },
+    { value: "500-5k", clause: "Art. 309, par. 5", over: 500_00, upTo: 5_000_00, min: { m: 1, d: 1 }, max: { m: 6 } },
+    { value: "5k-20k", clause: "Art. 309, par. 4", over: 5_000_00, upTo: 20_000_00, min: { m: 2, d: 1 }, max: { y: 2, m: 4 } },
+    { value: "20k-600k", clause: "Art. 309, par. 3", over: 20_000_00, upTo: 600_000_00, min: { m: 6, d: 1 }, max: { y: 4, m: 2 } },
+    { value: "600k-1.2m", clause: "Art. 309, par. 2", over: 600_000_00, upTo: 1_200_000_00, min: { y: 2, m: 4, d: 1 }, max: { y: 6 } },
+    { value: "1.2m-2.2m", clause: "Art. 309, par. 1", over: 1_200_000_00, upTo: 2_200_000_00, min: { y: 6, d: 1 }, max: { y: 10 } },
   ];
 
   it("matches the statute for every bracket", () => {
-    expect(theftBrackets.map(({ value, clause, min, max }) => ({ value, clause, min, max }))).toEqual(expected);
+    expect(theftBrackets.map(({ value, clause, over, upTo, min, max }) => ({ value, clause, over, upTo, min, max }))).toEqual(expected);
   });
 
   it("only brackets with a maximum of 1 year or less can go to the barangay", () => {

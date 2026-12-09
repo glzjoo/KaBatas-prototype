@@ -71,7 +71,9 @@ describe("question text", () => {
       for (const c of q.choices) {
         const b = brackets.find((x) => x.value === c.value);
         if (!b) continue;
-        for (const lang of langs) expect(c.label[lang]).toBe(localizeBracketText(b.label, lang));
+        // A choice starts with a capital; the label is lower case so it reads inside a sentence.
+        const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+        for (const lang of langs) expect(c.label[lang]).toBe(cap(localizeBracketText(b.label, lang)));
       }
     }
   });
