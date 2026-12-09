@@ -6,6 +6,7 @@ import {
   localizeBracketText,
   offenses,
   pruneAnswers,
+  referralContacts,
   sources,
   theftBrackets,
   theftEndsAtConsent,
@@ -941,15 +942,21 @@ const robberyForceCircumstances: Record<string, ForceCircumstance> = {
   carried: { fact: "Tinangay ang nakakandadong lalagyan para buksan sa ibang lugar", articles: "Art. 299(b), blg. 2 o Art. 302, blg. 5" },
 };
 
-const robberySteps = (serious: boolean): NextStep[] => [
-  ...(serious
-    ? [
-        {
-          title: "Kung may panganib o nasaktan, tumawag sa 911",
-          detail: "Humingi ng tulong medikal at ng pulis. Kung may inabuso nang sekswal, hanapin ang Women and Children Protection Desk ng pulis o ang DSWD.",
-        },
-      ]
-    : []),
+// Chloe's referral message (robbery pack, review item 6). The Hiligaynon is our draft.
+const referralMessage: LocalizedText = {
+  fil: "Mabigat ang nangyari, at ikinalulungkot namin ang inyong pinagdaraanan. Hindi na kailangang magbigay ng karagdagang detalye dito. Hindi kayang suriin ng app ang ganitong seryosong sitwasyon. Mangyaring humingi ng tulong sa mga kinauukulang awtoridad o sa isang abogado. Kung may agarang panganib o nangangailangan ng agarang medikal na tulong, tumawag sa 911.",
+  en: "We are sorry for what you are going through. You do not need to provide any further details here. This app cannot assess a situation this serious. Please seek help from the appropriate authorities or a lawyer. If anyone is in immediate danger or needs urgent medical assistance, call 911.",
+  hil: "Mabug-at ang natabo, kag nagapangasubo kami sa inyo ginaagihan. Indi na kinahanglan maghatag sang dugang nga detalye diri. Indi masarangan sang app nga susihon ang amo sini kaseryoso nga sitwasyon. Palihog mangayo sang bulig sa husto nga awtoridad ukon sa isa ka abogado. Kon may gilayon nga katalagman ukon kinahanglan sang gilayon nga bulig medikal, tawag sa 911.",
+};
+
+const referralSteps: NextStep[] = [
+  referralContacts.pnp,
+  referralContacts.wcpd,
+  referralContacts.alingPulis,
+  referralContacts.paoCentral,
+];
+
+const robberySteps = (): NextStep[] => [
   {
     title: "Magpa-blotter agad",
     detail: "Iulat sa pinakamalapit na himpilan ng pulis, lalo na kung may nasaktan o nagbanta.",
@@ -972,19 +979,14 @@ function assessRobbery(a: Answers): RuleResult {
       ruleId: unsureHarm ? "robbery.referral.serious-harm-unsure" : "robbery.referral.serious-harm",
       status: "unsupported",
       barangay: false,
-      headline: "Hindi namin sinusuri ito: kailangan ang abogado",
+      headline: "Hindi kayang suriin ng app ang ganitong seryosong sitwasyon",
       provision: "Art. 293 at Art. 294, Revised Penal Code",
       statusNote: "Hindi kinakalkula: kailangan ang pagsusuri ng abogado.",
-      explain: unsureHarm
-        ? {
-            fil: `Dahil hindi sigurado kung may namatay, malubhang nasaktan, o inabuso nang sekswal, hindi namin susuriin ang kasong ito. Maaaring pumapasok ito sa Robbery (Art. 293 at 294), pero abogado ang dapat tumingin. Hindi kami magbibigay ng parusa. Lumapit sa PAO o sa abogado, sa pulis, at sa mga tulong na nasa ibaba. ${deathPenaltyNote.fil}`,
-            en: `Because it isn't certain whether someone died, was seriously hurt, or was sexually abused, we won't assess this case. It may fall under robbery (Art. 293 and 294), but a lawyer should look at it. We won't give a penalty. Please go to PAO or a lawyer, the police, and the support listed below. ${deathPenaltyNote.en}`,
-            hil: `Tungod kay indi sigurado kon may napatay, grabe nga nasakitan, ukon ginsekswal nga ginpang-abuso, indi namon susihon ini nga kaso. Mahimo nga mapasakop ini sa Robbery (Art. 293 kag 294), pero abogado ang dapat magtan-aw. Indi kami maghatag sang silot. Lapit sa PAO ukon sa abogado, sa pulis, kag sa mga bulig sa ubos. ${deathPenaltyNote.hil}`,
-          }
-        : {
-        fil: `Dahil may namatay, malubhang nasaktan, o inabuso nang sekswal, hindi namin susuriin ang kasong ito. Maaaring pumapasok ito sa Robbery (Art. 293 at 294), pero abogado ang dapat tumingin. Hindi kami magbibigay ng parusa. Lumapit sa PAO o sa abogado, sa pulis, at sa mga tulong na nasa ibaba. ${deathPenaltyNote.fil}`,
-        en: `Because someone died, was seriously hurt, or was sexually abused, we won't assess this case. It may fall under robbery (Art. 293 and 294), but a lawyer should look at it. We won't give a penalty. Please go to PAO or a lawyer, the police, and the support listed below. ${deathPenaltyNote.en}`,
-        hil: `Tungod kay may napatay, grabe nga nasakitan, ukon ginsekswal nga ginpang-abuso, indi namon susihon ini nga kaso. Mahimo nga mapasakop ini sa Robbery (Art. 293 kag 294), pero abogado ang dapat magtan-aw. Indi kami maghatag sang silot. Lapit sa PAO ukon sa abogado, sa pulis, kag sa mga bulig sa ubos. ${deathPenaltyNote.hil}`,
+      // Chloe's message first; the RA 9346 note stays because the result cites Art. 294.
+      explain: {
+        fil: `${referralMessage.fil} ${deathPenaltyNote.fil}`,
+        en: `${referralMessage.en} ${deathPenaltyNote.en}`,
+        hil: `${referralMessage.hil} ${deathPenaltyNote.hil}`,
       },
       conditions: [
         unsureHarm
@@ -997,7 +999,7 @@ function assessRobbery(a: Answers): RuleResult {
         amendment: "RA 7659 (1993), Sec. 9; RA 9346 (2006)",
         sources: [sources.rpc_og, sources.ra7659, sources.ra9346],
       },
-      nextSteps: robberySteps(true),
+      nextSteps: referralSteps,
       uncertainty: { missing, unsupported: [robberyUnsupported], review: [robberyReview.art294Text] },
     };
   }
@@ -1046,7 +1048,7 @@ function assessRobbery(a: Answers): RuleResult {
           amendment: "RA 7659 (1993), Sec. 9; RA 9346 (2006)",
           sources: [sources.rpc_og, sources.ra7659, sources.ra9346],
         },
-        nextSteps: robberySteps(false),
+        nextSteps: robberySteps(),
         uncertainty: { missing, unsupported: [robberyUnsupported], review },
       };
     }
@@ -1082,7 +1084,7 @@ function assessRobbery(a: Answers): RuleResult {
           amendment: "RA 10951 (2017), Secs. 79–80",
           sources: [sources.rpc_og, sources.ra10951_senate],
         },
-        nextSteps: robberySteps(false),
+        nextSteps: robberySteps(),
         uncertainty: { missing, unsupported: [robberyUnsupported], review },
       };
     }
@@ -1119,7 +1121,7 @@ function robberyUnclear(a: Answers, missing: Missing[], review: string[], condit
         },
     conditions,
     legalBasis: { law: "Revised Penal Code", article: "Art. 293", sources: [sources.rpc_og] },
-    nextSteps: robberySteps(false),
+    nextSteps: robberySteps(),
     uncertainty: { missing, unsupported: [robberyUnsupported], review },
   };
 }

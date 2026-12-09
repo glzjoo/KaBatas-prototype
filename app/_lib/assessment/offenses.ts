@@ -1,4 +1,4 @@
-import type { Answers, Bracket, Lang, LocalizedText, Offense, OffenseId, Question, Source } from "./types";
+import type { Answers, Bracket, Lang, LocalizedText, NextStep, Offense, OffenseId, Question, Source } from "./types";
 
 // Not yet reviewed by counsel. Brackets from RA 10951 (Secs. 81, 85); durations from Arts. 27 and 76 RPC.
 
@@ -138,6 +138,40 @@ export const assistance = {
       "Para sa magagaang kaso sa pagitan ng magkakapitbahay sa iisang lungsod o bayan, dito muna dinudulog bago sa korte.",
   },
 };
+
+// Robbery referral contacts: Chloe's robbery pack, review item 6 (pending counsel approval).
+// Names and numbers copied from the official pages linked, checked Dec 8, 2026. Nothing else
+// (e.g. DSWD) is added until someone finds and checks its official page.
+const checkedDec8 = "sinuri noong Dis 8, 2026";
+export const referralContacts = {
+  pnp: {
+    title: "Philippine National Police (PNP): 911",
+    detail: "Tumawag sa 911 o pumunta sa pinakamalapit na himpilan ng pulisya.",
+    href: "https://iacvawc.gov.ph/report-abuse/",
+    hrefLabel: `IACVAWC — Report Abuse (${checkedDec8})`,
+  },
+  wcpd: {
+    title: "Women and Children Protection Desk",
+    detail:
+      "Para sa mga kababaihan at batang nangangailangan ng proteksiyon, lumapit sa Women and Children Protection Desk ng pinakamalapit na presinto.",
+    href: "https://pcw.gov.ph/faq-republic-act-9262/",
+    hrefLabel: `Philippine Commission on Women — FAQs RA 9262 (${checkedDec8})`,
+  },
+  alingPulis: {
+    title: "Aling Pulis Text Hotline",
+    detail:
+      "Maaari ring mag-text sa Women and Children Protection Center — Aling Pulis Text Hotline: 0919-7777-377 / 0966-7255-961 / 0920-9071-717.",
+    href: "https://iacvawc.gov.ph/report-abuse/",
+    hrefLabel: `IACVAWC — Report Abuse (${checkedDec8})`,
+  },
+  paoCentral: {
+    title: "Public Attorney’s Office Central Office",
+    detail:
+      "Para sa tulong legal: (02) 8929-9436; local 106/107 (oras ng opisina), local 159 (lampas sa oras ng opisina).",
+    href: "https://pao.gov.ph/contact-us/",
+    hrefLabel: `PAO — Contact Us (${checkedDec8})`,
+  },
+} satisfies Record<string, NextStep>;
 
 // Bracket labels and penalty names are written once, in Filipino. Other languages swap only the
 // Filipino connecting words; amounts, penalty terms and periods are never retyped. The swaps are

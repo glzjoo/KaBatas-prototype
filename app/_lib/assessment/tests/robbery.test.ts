@@ -110,12 +110,21 @@ describe("serious harm", () => {
     expect(r.status).toBe("unsupported");
     expect(r.penalty).toBeUndefined();
     expect(r.legalBasis.article).toBe("Art. 293, Art. 294");
+    expect(r.explain.fil).toMatch(/^Mabigat ang nangyari, at ikinalulungkot namin/);
+    expect(r.explain.fil).toContain("tumawag sa 911");
     const steps = r.nextSteps.map((s) => `${s.title} ${s.detail}`).join(" ");
-    expect(steps).toMatch(/911/);
-    expect(steps).toMatch(/PAO/);
-    expect(steps).toMatch(/pulis/);
-    expect(steps).toMatch(/DSWD/);
-    expect(r.explain.fil).toContain("RA 9346");
+    // Chloe's contacts, copied from the official pages she checked on Dec 8, 2026.
+    expect(steps).toContain("Women and Children Protection Desk");
+    expect(steps).toContain("0919-7777-377 / 0966-7255-961 / 0920-9071-717");
+    expect(steps).toContain("(02) 8929-9436");
+    expect(steps).not.toMatch(/DSWD/);
+    expect(r.nextSteps.map((s) => s.href)).toEqual([
+      "https://iacvawc.gov.ph/report-abuse/",
+      "https://pcw.gov.ph/faq-republic-act-9262/",
+      "https://iacvawc.gov.ph/report-abuse/",
+      "https://pao.gov.ph/contact-us/",
+    ]);
+    expect(r.nextSteps.every((s) => s.hrefLabel?.includes("Dis 8, 2026"))).toBe(true);
   });
 
   it("ignores leftover answers to later questions", () => {
@@ -132,7 +141,7 @@ describe("serious harm", () => {
     expect(r.ruleId).toBe("robbery.referral.serious-harm-unsure");
     expect(r.status).toBe("unsupported");
     expect(r.penalty).toBeUndefined();
-    expect(r.explain.fil).toContain("hindi sigurado");
+    expect(r.explain.fil).toMatch(/^Mabigat ang nangyari/);
     expect(missingFacts(r)).toContain("Kung may namatay, malubhang nasaktan, o inabuso nang sekswal");
   });
 });

@@ -44,9 +44,12 @@ These are facts we took from the statute. Please tell us if any is wrong.
 ### 1. Serious harm
 **What the app does:** its first question is gentle: "Did anyone die, get seriously hurt, or
 experience sexual abuse?" If the answer is yes or "not sure", it asks nothing more and shows only
-a referral (police, PAO, support).
+a referral: a short message written by our team ("Mabigat ang nangyari, at ikinalulungkot
+namin…"), which asks for no further details and says to call 911 in an emergency, and four
+contacts copied from official government pages (checked 8 Dec 2026): PNP 911, the Women and
+Children Protection Desk, the Aling Pulis text hotline, and the PAO Central Office.
 
-**Our question:** Is one combined question enough? Mutilation, arson, and detention or ransom are
+**Our question:** Is the referral message appropriate? Is one combined question enough? Mutilation, arson, and detention or ransom are
 not asked separately, so those cases are referred only if the person answers yes here. Should we
 ask about them separately?
 
@@ -181,6 +184,7 @@ Item numbers before the 9 Dec rewrite → now:
 
 History:
 - 9 Dec: harm "Hindi sigurado" now refers too (B1); listed as a missing fact.
+- 9 Dec: referral uses Chloe's message and sourced contacts (B1); DSWD dropped (no checked official page).
 - 9 Dec: theft → robbery redirect says "maaaring Robbery ito" and that KaBatas does not calculate
   the penalty yet. The flow itself is kept as is for this review; any change (e.g. a harm check in
   the theft flow, reclassifying in place) waits for the lawyer's answers, especially B6.
