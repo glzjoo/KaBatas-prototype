@@ -19,7 +19,8 @@ export const sources = {
     detail: "Official Gazette",
     url: "https://officialgazette.gov.ph/1930/12/08/act-no-3815-s-1930/",
   },
-  // Art. 294 as amended: RA 7659 Sec. 9, and the PD 767 proviso to par. 2. RA 10951 did not re-enact it.
+  // Art. 294 as restated in full by RA 7659, Sec. 9. The earlier PD 767 proviso is not part of it.
+  // RA 10951 did not re-enact it.
   ra7659: {
     title: "Republic Act No. 7659 (1993), Sec. 9 — Art. 294",
     detail: "Supreme Court E-Library",
@@ -31,11 +32,6 @@ export const sources = {
     title: "Republic Act No. 10951 (2017), Secs. 79–80 — Arts. 299 and 302",
     detail: "Senate Legislative Reference Bureau",
     url: "https://issuances-library.senate.gov.ph/sites/default/files/2022-10/ra%2010951.pdf",
-  },
-  pd767: {
-    title: "Presidential Decree No. 767 (1975) — Art. 294, par. 2",
-    detail: "Lawphil",
-    url: "https://lawphil.net/statutes/presdecs/pd1975/pd_767_1975.html",
   },
   ra9346: {
     title: "Republic Act No. 9346 (2006) — death penalty prohibited",

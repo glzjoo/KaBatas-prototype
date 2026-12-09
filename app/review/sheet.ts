@@ -68,8 +68,8 @@ export function reviewSheet(): SheetSection[] {
       ...base(robbery),
       status: "not-computed",
       rows: [],
-      // Art. 293 (Act 3815), Arts. 299 and 302 (RA 10951, Secs. 79–80), Art. 294 (RA 7659 Sec. 9, PD 767), RA 9346.
-      sources: [sources.rpc_og, sources.ra10951_senate, sources.ra7659, sources.pd767, sources.ra9346],
+      // Art. 293 (Act 3815), Arts. 299 and 302 (RA 10951, Secs. 79–80), Art. 294 (RA 7659 Sec. 9), RA 9346.
+      sources: [sources.rpc_og, sources.ra10951_senate, sources.ra7659, sources.ra9346],
       reviewDoc: "robbery.md",
     },
   ];

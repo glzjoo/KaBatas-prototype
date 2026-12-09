@@ -913,9 +913,9 @@ const robberyMissingFacts: Record<string, Missing> = {
 
 const robberyReview = {
   art294Text:
-    "Art. 294: hinihintay pa ang iisang pinagmulan ng eksaktong teksto (RA 7659, Sec. 9 at PD 767). Hindi pa naka-imbak ang teksto nito sa KaBatas.",
-  art299Typo:
-    "Art. 299(b), blg. 2: “forced upon outside the place of the robbery” ang nasa Lawphil. Hindi ito inayos; kailangang kumpirmahin ang eksaktong salita sa enrolled Act.",
+    "Art. 294: ang teksto ay mula sa RA 7659, Sec. 9 (Supreme Court E-Library), na pumalit sa buong artikulo. Hindi kasama ang proviso ng PD 767. Kailangang kumpirmahin ito ng abogado.",
+  art299Wording:
+    "Art. 299(b), blg. 2: “forced open” ang nasa Senate PDF ng RA 10951, na siyang ginamit; “forced upon” ang nasa Lawphil. Kailangang kumpirmahin ng abogado na tugma ito sa enrolled Act.",
   buildingType:
     "Hindi itinatanong ang uri ng gusali (tirahan, pampublikong gusali, simbahan, ibang pribadong gusali). Ito ang naghihiwalay sa Art. 299 at 302, at nakakaapekto lang sa parusa.",
   injury:
@@ -994,8 +994,8 @@ function assessRobbery(a: Answers): RuleResult {
       legalBasis: {
         law: "Revised Penal Code",
         article: "Art. 293, Art. 294",
-        amendment: "RA 7659 (1993), Sec. 9; PD 767 (1975); RA 9346 (2006)",
-        sources: [sources.rpc_og, sources.ra7659, sources.pd767, sources.ra9346],
+        amendment: "RA 7659 (1993), Sec. 9; RA 9346 (2006)",
+        sources: [sources.rpc_og, sources.ra7659, sources.ra9346],
       },
       nextSteps: robberySteps(true),
       uncertainty: { missing, unsupported: [robberyUnsupported], review: [robberyReview.art294Text] },
@@ -1043,8 +1043,8 @@ function assessRobbery(a: Answers): RuleResult {
         legalBasis: {
           law: "Revised Penal Code",
           article: "Art. 293, Art. 294",
-          amendment: "RA 7659 (1993), Sec. 9; PD 767 (1975); RA 9346 (2006)",
-          sources: [sources.rpc_og, sources.ra7659, sources.pd767, sources.ra9346],
+          amendment: "RA 7659 (1993), Sec. 9; RA 9346 (2006)",
+          sources: [sources.rpc_og, sources.ra7659, sources.ra9346],
         },
         nextSteps: robberySteps(false),
         uncertainty: { missing, unsupported: [robberyUnsupported], review },
@@ -1055,7 +1055,7 @@ function assessRobbery(a: Answers): RuleResult {
 
   if (reachedForce) {
     const found = [a.entry, a.receptacle].filter((v): v is string => !!v && v in robberyForceCircumstances);
-    review.push(robberyReview.buildingType, robberyReview.art299Typo);
+    review.push(robberyReview.buildingType, robberyReview.art299Wording);
     for (const key of found) conditions.push(`${robberyForceCircumstances[key].fact} → ${robberyForceCircumstances[key].articles}.`);
     if (a.entry === "ordinary" || a.entry === "noentry")
       conditions.push("Walang sinirang pasukan o paraan ng pagpasok na nakalista sa Art. 299 o 302.");

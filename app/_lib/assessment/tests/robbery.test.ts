@@ -33,7 +33,7 @@ describe("pack example 1: taking after a threat", () => {
     expect(r.penalty).toBeUndefined();
     expect(r.table).toBeUndefined();
     expect(r.legalBasis.article).toBe("Art. 293, Art. 294");
-    expect(r.legalBasis.sources).toEqual([sources.rpc_og, sources.ra7659, sources.pd767, sources.ra9346]);
+    expect(r.legalBasis.sources).toEqual([sources.rpc_og, sources.ra7659, sources.ra9346]);
     expect(r.uncertainty).toMatchObject({ missing: [] });
     expect(r.explain.en).toContain("RA 9346");
     expect(r.nextSteps.map((s) => s.title).join(" ")).toContain("PAO");
@@ -177,12 +177,13 @@ describe("no violence or force", () => {
 });
 
 describe("review items", () => {
-  it("lists what a lawyer has not confirmed, and never quotes the Art. 299 wording itself", () => {
+  it("lists what a lawyer has not confirmed, with the current Art. 294 and 299 sources", () => {
     const force = run({ harm: "no", owner: "mine", consent: "no", manner: "force", entry: "broke", receptacle: "none" });
-    expect(force.uncertainty.review.join(" ")).toContain("forced upon outside the place of the robbery");
+    expect(force.uncertainty.review.join(" ")).toContain("“forced open” ang nasa Senate PDF");
     const violence = run({ harm: "no", owner: "mine", consent: "no", manner: "violence", hurt: "yes", threat: "no", weapon: "yes", timing: "before" });
     expect(violence.uncertainty.review.length).toBeGreaterThanOrEqual(3);
     expect(violence.uncertainty.review.join(" ")).toContain("Art. 294");
+    expect(violence.uncertainty.review.join(" ")).not.toContain("Hindi pa naka-imbak");
   });
 
   it("flags a shared or disputed owner, and something the person says they handed over", () => {

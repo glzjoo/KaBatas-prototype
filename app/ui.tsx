@@ -10,7 +10,7 @@ export const site = {
 export const offenseSources: Record<OffenseId, Source[]> = {
   theft: [sources.ra10951, sources.rpc],
   estafa: [sources.ra10951, sources.rpc],
-  robbery: [sources.rpc_og, sources.ra10951_senate, sources.ra7659, sources.pd767, sources.ra9346],
+  robbery: [sources.rpc_og, sources.ra10951_senate, sources.ra7659, sources.ra9346],
 };
 
 export const lawsHref = {

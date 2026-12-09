@@ -56,7 +56,7 @@ describe("reviewSheet", () => {
     expect(robbery.status).toBe("not-computed");
     expect(robbery.rows).toEqual([]);
     expect(robbery.ref).toBe("Art. 293");
-    expect(robbery.sources).toEqual([sources.rpc_og, sources.ra10951_senate, sources.ra7659, sources.pd767, sources.ra9346]);
+    expect(robbery.sources).toEqual([sources.rpc_og, sources.ra10951_senate, sources.ra7659, sources.ra9346]);
     expect(robbery.reviewDoc).toBe("robbery.md");
   });
 
