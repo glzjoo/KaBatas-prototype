@@ -1,4 +1,7 @@
-Source: Act No. 3815 (1930), Article 293 — Official Gazette
-Source link: https://officialgazette.gov.ph/1930/12/08/act-no-3815-s-1930/
-
-ARTICLE 293. Who are Guilty of Robbery. — Any person who, with intent to gain, shall take any personal property belonging to another, by means of violence against or intimidation of any person, or using force upon anything, shall be guilty of robbery.
+Article: 293
+Source ID: rpc_og
+Source URL: https://officialgazette.gov.ph/1930/12/08/act-no-3815-s-1930/
+Find on the page: Article 293
+Paste the exact text below the line. Copy it as-is: no edits, no fixes.
+===== PASTE BELOW THIS LINE =====
+Who are Guilty of Robbery. — Any person who, with intent to gain, shall take any personal property belonging to another, by means of violence against or intimidation of any person, or using force upon anything, shall be guilty of robbery.

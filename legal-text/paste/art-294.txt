@@ -1,7 +1,10 @@
-Source: Republic Act No. 7659 (1993), Section 9 — Supreme Court E-Library
-Source link: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/1787
-
-Art. 294. Robbery with violence against or intimidation of persons - Penalties. - Any person guilty of robbery with the use of violence against or intimidation of any person shall suffer:
+Article: 294
+Source ID: ra7659
+Source URL: https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/1787
+Find on the page: Section 9 (amends Article 294)
+Paste the exact text below the line. Copy it as-is: no edits, no fixes.
+===== PASTE BELOW THIS LINE =====
+Robbery with violence against or intimidation of persons - Penalties. - Any person guilty of robbery with the use of violence against or intimidation of any person shall suffer:
 
 1. The penalty of reclusion perpetua to death, when by reason or on occasion of the robbery, the crime of homicide shall have been committed, or when the robbery shall have been accompanied by rape or intentional mutilation or arson.
 

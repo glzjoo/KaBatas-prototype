@@ -1,7 +1,10 @@
-Source: Republic Act No. 10951 (2017), Section 79 — Senate Legislative Reference Bureau, law PDF, pp. 37–38
-Source link: https://issuances-library.senate.gov.ph/sites/default/files/2022-10/ra%2010951.pdf
-
-ART. 299. Robbery in an inhabited house or public building or edifice devoted to worship. — Any armed person who shall commit robbery in an inhabited house or public building or edifice devoted to religious worship, shall be punished by reclusion temporal, if the value of the property taken shall exceed Fifty thousand pesos (P50,000), and if —
+Article: 299
+Source ID: ra10951_senate
+Source URL: https://issuances-library.senate.gov.ph/sites/default/files/2022-10/ra%2010951.pdf
+Find on the page: Section 79 (amends Article 299), PDF pp. 37–38
+Paste the exact text below the line. Copy it as-is: no edits, no fixes.
+===== PASTE BELOW THIS LINE =====
+Robbery in an inhabited house or public building or edifice devoted to worship. — Any armed person who shall commit robbery in an inhabited house or public building or edifice devoted to religious worship, shall be punished by reclusion temporal, if the value of the property taken shall exceed Fifty thousand pesos (P50,000), and if —
 
 (a) The malefactors shall enter the house or building in which the robbery was committed, by any of the following means:
 
