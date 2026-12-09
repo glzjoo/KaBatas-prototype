@@ -17,9 +17,7 @@ type Lang = "fil" | "en" | "hil";
 
 const GAP = {
   take: "no keyword for a bare “take”; “without asking” matches, but estafa stories also say “kinuha ang pera”",
-  borrow: "no keyword for “borrow” (hiram, hulam, borrow)",
   unpaid: "only the exact phrase “hindi binayaran” matches",
-  undelivered: "no keyword for a paid order that never arrived",
   substring: "plain substring match inside another word",
 };
 
@@ -44,20 +42,28 @@ const phrases: { lang: Lang; text: string; expected: OffenseId; gap?: string }[]
   { lang: "hil", text: "Ginpahadlok ako kag gintigayon ang akon bag", expected: "robbery" },
   { lang: "hil", text: "May nagkawat sang amon manok", expected: "theft" },
   { lang: "hil", text: "Gin-kuha sang kaingod ang akon bisikleta", expected: "theft", gap: GAP.take },
+  // A found item that was kept is theft, even though it was "not returned" (estafa needs the owner to hand it over).
+  { lang: "fil", text: "Napulot ng kaklase ko ang nawala kong cellphone pero hindi niya ibinalik", expected: "theft" },
+  { lang: "fil", text: "May nakapulot ng wallet ko at hindi na isinauli", expected: "theft" },
+  { lang: "en", text: "Someone picked up my wallet and never gave it back", expected: "theft" },
+  { lang: "hil", text: "Napulot sang akon kaklase ang nadula ko nga selpon kag wala niya ginbalik", expected: "theft" },
+  { lang: "fil", text: "Hinablot ang kwintas ko sa jeep", expected: "theft" },
 
   { lang: "fil", text: "Hindi binayaran ang utang niya sa akin", expected: "estafa" },
   { lang: "fil", text: "Na-scam ako sa online selling", expected: "estafa" },
   { lang: "fil", text: "Tumalbog ang tseke na ibinayad niya", expected: "estafa" },
-  { lang: "fil", text: "Hiniram niya ang pera ko at hindi na ibinalik", expected: "estafa", gap: GAP.borrow },
+  { lang: "fil", text: "Hiniram niya ang pera ko at hindi na ibinalik", expected: "estafa" },
+  { lang: "fil", text: "Ipinahiram ko ang cellphone ko sa kaibigan ko at hindi na niya ibinalik", expected: "estafa" },
   { lang: "fil", text: "Hindi pa niya ako binabayaran", expected: "estafa", gap: GAP.unpaid },
-  { lang: "fil", text: "Nagbayad ako para sa order pero walang dumating", expected: "estafa", gap: GAP.undelivered },
+  { lang: "fil", text: "Nagbayad ako para sa order pero walang dumating", expected: "estafa" },
   { lang: "en", text: "I was scammed online", expected: "estafa" },
   { lang: "en", text: "He won't pay his debt", expected: "estafa" },
   { lang: "en", text: "His check bounced", expected: "estafa" },
-  { lang: "en", text: "My friend borrowed money and never paid it back", expected: "estafa", gap: GAP.borrow },
+  { lang: "en", text: "My friend borrowed money and never paid it back", expected: "estafa" },
+  { lang: "en", text: "I lent my laptop to a friend and he sold it", expected: "estafa" },
   { lang: "hil", text: "Ginlimbongan ako sang akon amiga", expected: "estafa" },
   { lang: "hil", text: "Wala niya ginbayaran ang iya utang", expected: "estafa" },
-  { lang: "hil", text: "Ginhulam niya ang akon kwarta kag wala na ginbalik", expected: "estafa", gap: GAP.borrow },
+  { lang: "hil", text: "Ginhulam niya ang akon kwarta kag wala na ginbalik", expected: "estafa" },
 
 ];
 

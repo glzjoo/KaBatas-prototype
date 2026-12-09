@@ -189,6 +189,10 @@ History:
 - 9 Dec: referral uses Chloe's message and sourced contacts (B1); DSWD dropped (no checked official page).
 - 10 Dec: the death-penalty sentence removed from the serious-harm referral (A3, B1); RA 9346 stays in
   its sources. Decided by Gly.
+- 10 Dec (QA): the four referral contacts (B1) were in the result but never shown: the results page
+  hid every step with a link. Fixed: they now show with their links, whatever role is picked.
+- 10 Dec (QA): the classifier prompt now says a snatch where no one was hurt or threatened is theft,
+  matching how the app already treats B6. Change the prompt if the answer to B6 is robbery.
 - 9 Dec: theft → robbery redirect says "maaaring Robbery ito" and that KaBatas does not calculate
   the penalty yet. The flow itself is kept as is for this review; any change (e.g. a harm check in
   the theft flow, reclassifying in place) waits for the lawyer's answers, especially B6.

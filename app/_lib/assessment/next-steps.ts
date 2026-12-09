@@ -1,3 +1,4 @@
+import { assistance } from "./offenses";
 import type { NextStep, Result } from "./types";
 
 export type Role = "victim" | "accused" | "general";
@@ -8,9 +9,17 @@ export const roles: { id: Role; label: string }[] = [
   { id: "general", label: "Nagtatanong lang" },
 ];
 
+// The serious-harm referral exists to show its contacts, so every role sees the same steps.
+export const isReferral = (result: Result) => result.ruleId.startsWith("robbery.referral.");
+
+// PAO and IBP are always shown in the legal-help box under the steps, so the list leaves them out.
+const legalHelpHrefs = new Set<string>([assistance.pao.href, assistance.ibp.href]);
+
 // Other roles use only facts the engine decided, never case details the user didn't give.
 export function nextStepsFor(result: Result, role: Role): NextStep[] {
-  if (role === "victim") return result.nextSteps.filter((s) => !s.href);
+  if (isReferral(result)) return result.nextSteps;
+
+  if (role === "victim") return result.nextSteps.filter((s) => !s.href || !legalHelpHrefs.has(s.href));
 
   if (role === "general") {
     return [
