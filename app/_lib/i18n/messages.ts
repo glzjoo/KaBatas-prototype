@@ -136,7 +136,7 @@ const fil = {
     notCoveredTitle: "Wala pa ito sa aming saklaw",
     notCovered: {
       before:
-        "Hindi kami manghuhula ng parusa para sa mga kasong wala sa aming datos. Para sa ibang kaso, lumapit sa",
+        "Hindi kami manghuhula ng parusa para sa mga kasong hindi pa sakop ng KaBatas. Para sa ibang kaso, lumapit sa",
       middle: "o sa legal aid ng",
       after: ".",
     },
@@ -188,7 +188,7 @@ const fil = {
     status: {
       civil: "Sibil na usapin",
       exempt: "Walang kriminal na pananagutan",
-      "out-of-scope": "Wala pa sa aming datos",
+      "out-of-scope": "Hindi pa sakop ng KaBatas",
       "pending-data": "Hinihintay ang beripikadong datos",
       unsupported: "Hindi pa kinakalkula ang parusa",
     },
@@ -406,7 +406,7 @@ const en: Messages = {
     noneOfThese: "What happened isn't listed here",
     notCoveredTitle: "This isn't covered yet",
     notCovered: {
-      before: "We won't guess a penalty for cases that aren't in our data. For other cases, contact the",
+      before: "We won't guess a penalty for cases KaBatas doesn't cover yet. For other cases, contact the",
       middle: "or the legal aid office of the",
       after: ".",
     },
@@ -458,7 +458,7 @@ const en: Messages = {
     status: {
       civil: "A civil matter",
       exempt: "No criminal liability",
-      "out-of-scope": "Not in our data yet",
+      "out-of-scope": "Not covered by KaBatas yet",
       "pending-data": "Waiting for verified data",
       unsupported: "Penalty not yet computed",
     },
@@ -675,7 +675,7 @@ const hil: Messages = {
     notCoveredTitle: "Wala pa ini sa amon sakop",
     notCovered: {
       before:
-        "Indi kami magtsamba sang silot para sa mga kaso nga wala sa amon datos. Para sa iban nga kaso, magpalapit sa",
+        "Indi kami magtsamba sang silot para sa mga kaso nga wala pa nasakop sang KaBatas. Para sa iban nga kaso, magpalapit sa",
       middle: "ukon sa legal aid sang",
       after: ".",
     },
@@ -727,7 +727,7 @@ const hil: Messages = {
     status: {
       civil: "Sibil nga kaso",
       exempt: "Wala sing kriminal nga responsibilidad",
-      "out-of-scope": "Wala pa sa amon datos",
+      "out-of-scope": "Wala pa nasakop sang KaBatas",
       "pending-data": "Ginahulat ang beripikado nga datos",
       unsupported: "Wala pa ginakwenta ang silot",
     },

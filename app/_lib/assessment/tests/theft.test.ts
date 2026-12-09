@@ -243,6 +243,14 @@ describe("missing property values", () => {
 describe("facts that make it a different offense", () => {
   it("violence or intimidation → robbery", () => {
     expect(run({ manner: "violence" }).ruleId).toBe("theft.redirect.robbery.violence");
+    // Says robbery may apply, never that it is robbery (lawyer's feedback, 5 Dec).
+    for (const r of [run({ manner: "violence" }), run({ manner: "force", forcePlace: "entry" })]) {
+      expect(r.explain.fil).toMatch(/maaaring Robbery/);
+      expect(r.explain.en).toMatch(/may be robbery/);
+      expect(r.explain.hil).toMatch(/mahimo nga Robbery/);
+      expect(r.conditions.join(" ")).not.toMatch(/→ Robbery/);
+      expect(r.statusNote).not.toMatch(/datos/);
+    }
   });
 
   it("force to enter a building, or on a locked receptacle inside → robbery (Arts. 299, 302)", () => {
