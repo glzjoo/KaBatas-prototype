@@ -1,6 +1,8 @@
 # Theft rules: items for lawyer review
 
-Status: **not yet reviewed by counsel.** Prepared 23 Nov 2026 from primary texts read on Lawphil.
+Status: **approved by a lawyer at the 5 Dec 2026 meeting**, including items 8 and 9. The app's labels
+are unchanged for now, so these items still show in `uncertainty.review`.
+Prepared 23 Nov 2026 from primary texts read on Lawphil.
 Rules live in `app/_lib/assessment/engine.ts` (`assessTheft`) and the questions in
 `app/_lib/assessment/offenses.ts`. Tests: `app/_lib/assessment/tests/theft.test.ts`.
 

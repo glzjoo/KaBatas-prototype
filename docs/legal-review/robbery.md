@@ -1,6 +1,7 @@
 # Robbery rules: items for lawyer review
 
 **Status: not yet reviewed by counsel.**
+Added after the 5 Dec meeting; no lawyer has seen it yet. Sent for a first review on 10 Dec 2026; no reply yet.
 
 ## What we are asking
 
