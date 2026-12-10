@@ -8,7 +8,7 @@ import { toQuery } from "../_lib/assessment/params";
 import { readDraft, readScenario, subscribeAssessment, writeDraft, type Draft } from "../_lib/assessment/storage";
 import type { Offense, OffenseId, Via } from "../_lib/assessment/types";
 import { useLanguage, useT } from "../i18n";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, container, h2Class, page, primaryButton, secondaryButton, Spinner } from "../ui";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, container, h2Class, page, primaryButton, secondaryButton, Spinner, surfaceCard } from "../ui";
 
 type Mode = "loading" | "flow" | "pick" | "empty";
 
@@ -168,7 +168,7 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
 
       {step === 0 && scenario && (
         <div className="mt-6 flex justify-end">
-          <p className="max-w-[75%] rounded-lg bg-nav-inset px-4 py-3 text-base leading-relaxed text-nav-text">
+          <p className="max-w-[85%] rounded-lg bg-nav-inset px-4 py-3 text-base leading-relaxed [overflow-wrap:anywhere] text-nav-text sm:max-w-[75%]">
             {scenario}
           </p>
         </div>
@@ -302,9 +302,9 @@ function Frame({ children, aside, asideLabel }: { children: ReactNode; aside?: R
     <div className={page}>
       <div className={container}>
         {aside && <h1 className="sr-only">{t.guide.steps[1].title}</h1>}
-        <div className={`grid grid-cols-1 items-start gap-4 lg:gap-6 ${aside ? "lg:grid-cols-[1fr_420px]" : ""}`}>
+        <div className={`grid grid-cols-1 items-start gap-4 lg:gap-6 ${aside ? "lg:grid-cols-[minmax(0,1fr)_minmax(15rem,30%)]" : ""}`}>
           {aside && asideLabel && (
-            <details className="group rounded-xl border border-nav-line bg-nav-hover lg:hidden">
+            <details className={`${surfaceCard} group lg:hidden`}>
               <summary
                 className="flex cursor-pointer list-none items-center gap-3 px-5 py-3.5 text-sm [&::-webkit-details-marker]:hidden"
               >
@@ -314,9 +314,9 @@ function Frame({ children, aside, asideLabel }: { children: ReactNode; aside?: R
               <div className="border-t border-nav-line px-5 py-4">{aside}</div>
             </details>
           )}
-          <div className="min-w-0 rounded-xl border border-nav-line bg-nav-hover p-5 sm:p-6">{children}</div>
+          <div className={`${surfaceCard} min-w-0 p-4 sm:p-6`}>{children}</div>
           {aside && (
-            <aside aria-label={t.assessment.summary} className="hidden rounded-xl border border-nav-line bg-nav-hover p-6 lg:sticky lg:top-24 lg:block">
+            <aside aria-label={t.assessment.summary} className={`${surfaceCard} hidden min-w-0 p-5 lg:sticky lg:top-6 lg:block`}>
               <h2 className="mb-5 font-display text-2xl font-bold text-nav-text">{t.assessment.summary}</h2>
               {aside}
             </aside>
@@ -347,7 +347,7 @@ function Summary({
       {scenario && (
         <div>
           <p className="text-sm text-nav-muted">{t.assessment.youDescribed}</p>
-          <p className="mt-1 line-clamp-4 leading-relaxed text-nav-text">{scenario}</p>
+          <p className="mt-1 line-clamp-4 leading-relaxed [overflow-wrap:anywhere] text-nav-text">{scenario}</p>
         </div>
       )}
 
@@ -418,7 +418,7 @@ function OffensePicker({
       </p>
 
       {scenario && reason === "unsupported" && (
-        <p className="mt-6 rounded-xl bg-nav-inset px-4 py-3 text-base leading-relaxed text-nav-text">{scenario}</p>
+        <p className="mt-6 rounded-xl bg-nav-inset px-4 py-3 text-base leading-relaxed [overflow-wrap:anywhere] text-nav-text">{scenario}</p>
       )}
 
       <ul className="mt-6 space-y-2">

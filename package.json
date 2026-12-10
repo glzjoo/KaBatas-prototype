@@ -13,6 +13,7 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
     "framer-motion": "^12.43.0",
+    "lucide-react": "^1.89.0",
     "marked": "18.2.1",
     "next": "16.4.6",
     "react": "19.3.0",

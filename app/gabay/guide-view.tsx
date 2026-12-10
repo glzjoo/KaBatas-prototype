@@ -32,10 +32,10 @@ export function GuideView() {
 
   return (
     <div className={`${page} bg-canvas!`}>
-      <div className={`${container} space-y-10`}>
+      <div className={`${container} space-y-7 sm:space-y-8`}>
         <PageHeader kicker="KaBatas" title={g.title} lead={g.lead} />
 
-        <section id="paano" aria-labelledby="paano-title" className="scroll-mt-24 space-y-5 border-t border-surface-divider pt-10">
+        <section id="paano" aria-labelledby="paano-title" className="scroll-mt-5 space-y-4 border-t border-surface-divider pt-6">
           <div className="max-w-3xl">
             <h2 id="paano-title" className={h2Class}>
               {g.howToTitle}

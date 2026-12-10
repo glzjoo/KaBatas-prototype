@@ -8,8 +8,7 @@ import { isOffenseId } from "./_lib/assessment/offenses";
 import { clearAssessment, writeScenario } from "./_lib/assessment/storage";
 import type { OffenseId } from "./_lib/assessment/types";
 import { useT } from "./i18n";
-import { Alert, ArrowRight, container, Info, lawsHref, Phone, Spinner, Wallet } from "./ui";
-
+import { Alert, ArrowRight, container, Info, lawsHref, Phone, primaryButton, Spinner, surfaceCard, Wallet } from "./ui";
 
 const isOffense = (v: unknown): v is OffenseId | null => v === null || isOffenseId(v);
 
@@ -42,34 +41,35 @@ export default function Home() {
   const split = t.home.intro.indexOf(". ") + 1;
   return (
     <div className="flex flex-1 flex-col bg-nav-bg text-nav-text">
-      <section className="relative bg-[url(/courtroom.jpg)] bg-cover bg-center">
-        <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" />
-        <div className={`relative py-12 md:py-16 ${container}`}>
-          <div className="mx-auto max-w-6xl text-center">
-            <p className="flex items-center justify-center gap-4 text-sm font-medium uppercase tracking-wider text-nav-accent">
-              <span className="h-px w-12 bg-nav-accent sm:w-20" />
+      <section className="question-hero">
+        <div className={`pt-9 pb-5 sm:pt-12 sm:pb-7 lg:pt-15 ${container}`}>
+          <div className="mx-auto max-w-3xl text-center">
+            <p className="flex items-center justify-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] text-nav-accent">
+              <span aria-hidden className="h-px w-8 bg-nav-accent/55" />
               KaBatas
-              <span className="h-px w-12 bg-nav-accent sm:w-20" />
+              <span aria-hidden className="h-px w-8 bg-nav-accent/55" />
             </p>
-            <h1 className="mt-6 font-display text-[40px] font-bold leading-tight md:text-7xl">{t.home.title}</h1>
-            <p className="mt-3 text-lg md:text-xl">{t.home.intro.slice(0, split)}</p>
-            <p className="mt-2 text-base text-nav-muted md:text-lg">{t.home.intro.slice(split).trim()}</p>
+            <h1 className="mt-3 text-balance font-display text-[36px] font-extrabold leading-[1.08] sm:text-[48px] lg:text-[56px]">
+              {t.home.title}
+            </h1>
+            <p className="mt-2 text-base sm:text-lg">{t.home.intro.slice(0, split)}</p>
+            <p className="mt-1 text-sm leading-relaxed text-nav-muted sm:text-base">{t.home.intro.slice(split).trim()}</p>
 
-            <div className="mt-8 text-left">
+            <div className="mt-5 text-left sm:mt-7">
               <ScenarioForm />
             </div>
           </div>
         </div>
       </section>
 
-      <div className={`py-10 ${container}`}>
+      <div className={`pt-2 pb-6 sm:pb-8 ${container}`}>
         <ExampleCards />
 
-        <aside className="mt-8 flex gap-4 rounded-xl border border-gold-line bg-gold-surface p-5">
+        <aside className="mt-5 flex gap-3 rounded-xl border border-gold-line bg-gold-surface p-4 sm:mt-6">
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-nav-accent" />
           <div>
-            <p className="text-lg font-semibold text-nav-accent">{t.guide.reminder}</p>
-            <p className="mt-1 text-base leading-relaxed text-nav-muted">
+            <p className="text-sm font-semibold text-nav-accent">{t.guide.reminder}</p>
+            <p className="mt-1 text-sm leading-relaxed text-nav-muted">
               {t.guide.reminderLead} {t.guide.reminderBody}
             </p>
           </div>
@@ -139,11 +139,11 @@ function ScenarioForm() {
   return (
     <form ref={form} onSubmit={onSubmit} noValidate>
       <div
-        className={`rounded-[10px] border-2 bg-[#d9d4cb] transition-colors duration-200 ${
-          error ? "border-danger" : "border-transparent focus-within:border-nav-accent"
+        className={`rounded-xl border bg-field transition-colors duration-150 has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-gold ${
+          error ? "border-danger" : "border-field-line focus-within:border-nav-accent"
         }`}
       >
-        <label htmlFor="q" className="sr-only">
+        <label htmlFor="q" className="block px-4 pt-3.5 text-sm font-semibold text-field-ink">
           {t.home.describe}
         </label>
         <textarea
@@ -159,14 +159,14 @@ function ScenarioForm() {
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? errorId : hintId}
           placeholder={t.home.placeholder}
-          className="block max-h-60 min-h-20 w-full resize-none scroll-mt-24 overflow-y-auto bg-transparent px-5 pt-4 pb-2 text-base leading-relaxed text-nav-bg placeholder:text-[#666666] focus-visible:outline-none! sm:text-lg"
+          className="block max-h-60 min-h-16 w-full resize-none scroll-mt-6 overflow-y-auto bg-transparent px-4 pt-1.5 pb-2 text-base leading-relaxed text-field-ink placeholder:text-field-muted focus-visible:outline-0"
         />
-        <div className="flex items-center justify-between gap-3 border-t border-nav-bg/10 px-5 py-2.5">
-          <p className="min-w-0 text-sm leading-snug text-[#555555]">Revised Penal Code</p>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-4 py-2">
+          <p className="text-xs leading-snug text-field-muted">Revised Penal Code</p>
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-lg bg-nav-accent px-5 text-sm font-semibold text-nav-bg transition duration-150 hover:brightness-110 active:scale-[0.97] disabled:cursor-wait disabled:opacity-80 disabled:hover:brightness-100"
+            className={`${primaryButton} ml-auto disabled:cursor-wait disabled:opacity-80`}
           >
             {pending ? (
               <>
@@ -183,12 +183,12 @@ function ScenarioForm() {
 
       <div className="mt-3 min-h-5 text-center text-sm" aria-live="polite">
         {error ? (
-          <p id={errorId} className="font-medium text-nav-text">
+          <p id={errorId} className="font-medium text-danger">
             {error}
           </p>
         ) : (
           <p id={hintId} className="text-nav-muted">
-            {t.home.hint} <span className="hidden text-nav-muted/70 sm:inline">{t.home.keyHint}</span>
+            {t.home.hint} <span className="hidden sm:inline">{t.home.keyHint}</span>
           </p>
         )}
       </div>
@@ -222,15 +222,15 @@ function ExampleCards() {
 
   return (
     <section aria-labelledby="halimbawa-title">
-      <div className="mb-6 flex items-end justify-between gap-4">
-        <h2 id="halimbawa-title" className="font-display text-2xl font-bold md:text-[32px]">
+      <div className="mb-3 flex items-center justify-between gap-4">
+        <h2 id="halimbawa-title" className="font-display text-[22px] font-bold sm:text-2xl">
           {t.home.examples}
         </h2>
-        <Link href={lawsHref.page} className="flex shrink-0 items-center gap-2 text-sm font-medium text-nav-accent">
+        <Link href={lawsHref.page} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded text-sm font-semibold text-nav-accent hover:underline">
           {t.nav.laws} <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
-      <ul className="grid grid-cols-1 gap-6 md:grid-cols-3">
+      <ul className="grid gap-3 md:grid-cols-3">
         {examples.map(({ id, citation, Icon }) => {
           const { text, label } = t.home.exampleCards[id];
           return (
@@ -240,18 +240,18 @@ function ExampleCards() {
                 onClick={() => start(text)}
                 disabled={pending !== null}
                 aria-busy={pending === text}
-                className="flex h-full w-full flex-col rounded-xl border border-nav-line bg-nav-hover p-5 text-left transition-colors duration-150 hover:border-nav-accent disabled:cursor-wait"
+                className={`${surfaceCard} flex h-full w-full flex-col p-4 text-left transition-colors duration-150 not-disabled:hover:border-nav-accent not-disabled:hover:bg-nav-card-hover disabled:cursor-wait`}
               >
-                <span className="flex items-center gap-4">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gold-soft text-nav-accent">
-                    {pending === text ? <Spinner /> : <Icon className="h-5 w-5" />}
+                <span className="flex items-center gap-2.5">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-gold-soft text-nav-accent">
+                    {pending === text ? <Spinner /> : <Icon className="size-4" />}
                   </span>
-                  <span className="font-display text-xl font-bold text-nav-text">{label}</span>
+                  <span className="font-display text-lg font-bold text-nav-text">{label}</span>
                 </span>
-                <span className="mt-6 block text-base leading-snug text-nav-muted">{text}</span>
-                <span className="mt-auto flex items-center justify-between pt-6 text-sm font-medium text-nav-accent">
+                <span className="mt-2.5 block text-sm leading-relaxed text-nav-muted">{text}</span>
+                <span className="mt-auto flex items-center justify-between pt-3 text-xs font-semibold text-nav-accent">
                   {citation}
-                  <ArrowRight className="h-5 w-5" />
+                  <ArrowRight className="size-4" />
                 </span>
               </button>
             </li>

@@ -12,7 +12,7 @@ export function SettingsView() {
       <div className={container}>
         <PageHeader kicker="KaBatas" title={t.settings.title} lead={t.settings.intro} />
 
-        <section aria-labelledby="wika-title" className="mt-12 border-t border-nav-line pt-10">
+        <section aria-labelledby="wika-title" className="mt-7 max-w-3xl border-t border-nav-line pt-6 sm:mt-8">
           <fieldset aria-describedby="wika-body">
             <legend className="contents">
               <h2 id="wika-title" className={h2Class}>
@@ -23,7 +23,7 @@ export function SettingsView() {
               {t.settings.languageBody}
             </p>
 
-            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
               {langs.map((id) => {
                 const checked = lang === id;
                 return (

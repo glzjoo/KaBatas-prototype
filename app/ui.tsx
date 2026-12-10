@@ -18,20 +18,21 @@ export const lawsHref = {
 };
 
 /* Shared page styles: every page uses the same frame, header, headings and buttons. */
-export const page = "flex-1 bg-nav-bg py-10 text-nav-text md:py-14 [&_:focus-visible]:outline-nav-accent!";
-export const container = "mx-auto w-full max-w-[1600px] px-6 md:px-10 lg:px-16";
+export const page = "flex-1 bg-nav-bg py-8 text-nav-text md:py-10";
+/* Centered in the space beside the sidebar. */
+export const container = "px-page mx-auto w-full max-w-frame";
 export const eyebrow = "text-sm font-semibold uppercase tracking-wider text-nav-accent";
-export const titleClass = "text-balance font-display text-[32px] font-extrabold leading-[1.1] tracking-[-0.025em] md:text-5xl";
+export const titleClass = "text-balance font-display text-[32px] font-extrabold leading-[1.1] tracking-[-0.025em] md:text-[42px]";
 export const leadClass = "max-w-2xl text-base leading-relaxed text-nav-muted md:text-lg";
 export const subheadClass = "text-sm font-semibold uppercase tracking-wider text-nav-muted";
 export const h2Class = "font-display text-2xl font-bold leading-tight tracking-[-0.02em] text-nav-text md:text-[28px]";
 /* Card surfaces (Laws, Guide): canvas < card < inset. */
-export const surfaceCard = "rounded-2xl border border-surface-card-line bg-surface-card shadow-card";
+export const surfaceCard = "rounded-xl border border-surface-card-line bg-surface-card";
 export const surfaceInset = "rounded-xl border border-surface-inset-line bg-surface-inset";
 
 const button =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 text-sm transition duration-150 disabled:cursor-not-allowed disabled:opacity-50";
-export const primaryButton = `${button} bg-nav-accent font-semibold text-nav-bg not-disabled:hover:opacity-90`;
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-center text-sm leading-snug transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:px-5";
+export const primaryButton = `${button} bg-gold-solid font-semibold text-on-gold transition-[background-color,filter] not-disabled:hover:brightness-105 not-disabled:active:brightness-95`;
 export const secondaryButton = `${button} border border-nav-line bg-nav-raised font-semibold text-nav-text not-disabled:hover:border-nav-line-strong`;
 
 export function PageHeader({ kicker, title, lead }: { kicker?: string; title: string; lead?: string }) {

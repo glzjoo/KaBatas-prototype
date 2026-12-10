@@ -89,11 +89,11 @@ function Scales({ size, hidden }: { size: number; hidden?: boolean }) {
   );
 }
 
-export function NavLogo() {
+export function NavLogo({ wordmarkClass = "" }: { wordmarkClass?: string }) {
   return (
-    <span className="kb-navlogo flex items-center gap-3 font-display text-[28px] font-bold leading-tight text-nav-text">
-      <Scales size={30} />
-      <span className="pb-1">KaBatas</span>
+    <span className="flex items-center gap-2.5 font-display text-2xl font-bold leading-tight text-ink">
+      <Scales size={26} />
+      <span className={`pb-0.5 ${wordmarkClass}`}>KaBatas</span>
     </span>
   );
 }

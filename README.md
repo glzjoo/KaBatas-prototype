@@ -52,6 +52,7 @@ KaBatas turns this into a guided, controlled process instead of letting an AI mo
 - **Official text of the law.** Results link to the statute and, when it is stored, show the text itself.
 - **Three languages.** Filipino, English and Hiligaynon (the Hiligaynon text is a draft and needs a fluent speaker to
   check it).
+- **Light and dark themes.** Light by default; a switch in the sidebar saves your choice on this device.
 - **Laws page and guide.** `/batas` lists the covered offenses and their sources; `/gabay` explains how to read a result
   and where to get free legal help, including the IBP's legal aid program and PAO.
 - **A page for a lawyer.** `/review` is passphrase-protected. A lawyer reads the rules and the items still to confirm,
@@ -279,6 +280,7 @@ is generated from memory: a legal value enters the code only from statute text a
 | Next.js, React, React DOM | App framework | MIT |
 | Tailwind CSS, @tailwindcss/turbopack | Styling | MIT |
 | framer-motion | Animation | MIT |
+| lucide-react | Icons | ISC |
 | marked | Rendering the review notes | MIT |
 | @supabase/supabase-js | Database access | MIT |
 | TypeScript | Language | Apache-2.0 |

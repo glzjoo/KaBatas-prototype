@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { formatRange } from "../_lib/assessment/engine";
 import { isReferral, nextStepsFor, roles, type Role } from "../_lib/assessment/next-steps";
 import { assistance, glossary, localizeBracketText, offenses, splitPenaltyTerms } from "../_lib/assessment/offenses";
@@ -158,7 +158,7 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
   );
 }
 
-const card = "rounded-[14px] border border-nav-card-line bg-nav-card p-6 shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]";
+const card = "rounded-xl border border-nav-card-line bg-nav-card p-4 sm:p-6";
 const inset = "rounded-[10px] border border-nav-inset-line bg-nav-card-inset";
 
 function SubHeading({ children }: { children: ReactNode }) {
@@ -479,10 +479,26 @@ function Segmented<T extends string>({
 
 function Term({ definition, children }: { definition: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const [alignRight, setAlignRight] = useState(false);
   const wrapper = useRef<HTMLSpanElement>(null);
   const button = useRef<HTMLButtonElement>(null);
+  const note = useRef<HTMLSpanElement>(null);
   const id = useId();
+
+  useLayoutEffect(() => {
+    const anchor = wrapper.current;
+    const popover = note.current;
+    if (!open || !anchor || !popover) return;
+
+    const position = () => {
+      const { left } = anchor.getBoundingClientRect();
+      const gutter = 12;
+      const maxLeft = document.documentElement.clientWidth - popover.offsetWidth - gutter;
+      popover.style.left = `${Math.max(gutter, Math.min(left, maxLeft)) - left}px`;
+    };
+    position();
+    window.addEventListener("resize", position);
+    return () => window.removeEventListener("resize", position);
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -504,28 +520,23 @@ function Term({ definition, children }: { definition: string; children: ReactNod
   }, [open]);
 
   return (
-    <span ref={wrapper} className="relative">
+    <span ref={wrapper} className="relative inline-block">
       <button
         ref={button}
         type="button"
         aria-expanded={open}
-        aria-controls={id}
-        onClick={() => {
-          const rect = button.current?.getBoundingClientRect();
-          setAlignRight(!!rect && rect.left > window.innerWidth / 2);
-          setOpen((o) => !o);
-        }}
-        className="cursor-help text-left underline decoration-nav-muted decoration-dotted underline-offset-4 hover:decoration-nav-accent"
+        aria-controls={open ? id : undefined}
+        onClick={() => setOpen((o) => !o)}
+        className="cursor-help rounded-sm border-b border-dotted border-current text-left leading-tight text-nav-accent hover:border-solid"
       >
         {children}
       </button>
       {open && (
         <span
+          ref={note}
           id={id}
           role="note"
-          className={`absolute top-full z-30 mt-2 block w-72 max-w-[calc(100vw-2rem)] rounded-lg border border-nav-line bg-nav-hover p-3 text-left font-sans text-sm font-normal leading-relaxed text-nav-text shadow-lg ${
-            alignRight ? "right-0" : "left-0"
-          }`}
+          className="absolute top-full left-0 z-30 mt-2 block w-72 max-w-[calc(100vw-2.5rem)] rounded-lg border border-nav-line-strong bg-nav-raised p-3 text-left font-sans text-sm font-normal leading-relaxed text-nav-text shadow-sm"
         >
           {definition}
         </span>
@@ -541,7 +552,7 @@ function ScenarioQuote() {
   const scenario = useSyncExternalStore(subscribeNever, readScenario, () => null);
   if (!scenario) return null;
   return (
-    <blockquote className={`mt-3 ${inset} px-4 py-3 text-base leading-relaxed text-nav-text`}>
+    <blockquote className={`mt-3 ${inset} px-4 py-3 text-base leading-relaxed [overflow-wrap:anywhere] text-nav-text`}>
       <span className="sr-only">{t.assessment.youDescribed}: </span>“{scenario}”
     </blockquote>
   );
