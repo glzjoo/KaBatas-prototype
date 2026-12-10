@@ -65,7 +65,7 @@ describe("reviewSheet", () => {
     expect(section("estafa").reviewDoc).toBe("estafa.md");
   });
 
-  // The repo is private, so the lawyer reads these on the page, not on GitHub.
+  // The lawyer reads these on the page, next to the verdict form, not on GitHub.
   it.each(["theft", "estafa", "robbery"] as const)("renders the %s legal-review document as HTML", (id) => {
     const html = reviewDocHtml(section(id).reviewDoc!);
     expect(html).toBeTruthy();

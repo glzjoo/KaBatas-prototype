@@ -3,8 +3,8 @@ import { join } from "node:path";
 import { marked } from "marked";
 
 /*
- * The lawyer reads docs/legal-review/<file> on the review page itself: the repo is private, so a
- * GitHub link would show them a 404. The files ship with the /review route through
+ * The lawyer reads docs/legal-review/<file> on the review page itself, next to the verdict form, so
+ * they can read and answer in one place without a GitHub link. The files ship with the /review route through
  * outputFileTracingIncludes in next.config.ts. They are our own files, so their HTML is trusted.
  */
 export function reviewDocHtml(file: string): string | null {
