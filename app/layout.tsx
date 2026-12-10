@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Manrope } from "next/font/google";
 import { languageScript } from "./_lib/i18n/script";
+import { themeScript } from "./_lib/theme/script";
 import { BrandIntroProvider, introScript, Preloader } from "./components/BrandIntro";
 import { LanguageProvider } from "./i18n";
 import { AppShell } from "./shell";
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: languageScript }} />
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
       </head>

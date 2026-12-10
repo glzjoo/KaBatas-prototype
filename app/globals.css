@@ -1,22 +1,97 @@
 @import "tailwindcss";
 
 :root {
+  color-scheme: light;
+
+  /* Semantic tokens. Light is the default; [data-theme="dark"] below overrides them.
+     New components use these; the older nav-* and surface-* names map onto them. */
+  --page: #faf9f6;
+  --sidebar: #f0eee7;
+  --surface: #ffffff;
+  --line: #ddd9d0;
+  --line-strong: #8f897e; /* 3:1 on page: input and radio outlines */
+  --ink: #24231f;
+  --ink-muted: #625f58;
+  --gold: #8a6425; /* text and links: 5.1:1 on page */
+  --gold-strong: #6e4f1c; /* active nav text on the gold tint */
+  --gold-solid: #e6c478; /* filled buttons */
+  --on-gold: #24231f;
+  --gold-tint: rgb(230 196 120 / 0.3);
+  --hover: rgb(36 35 31 / 0.05);
   --danger: #a1322b;
 
-  --nav-bg: #090909;
-  --nav-line: #404040;
-  --nav-text: #f4f4f5;
-  --nav-muted: #a1a1aa;
-  --nav-accent: #e3bc67;
+  /* Home hero: the story box over the courtroom photo. */
+  --hero-overlay: rgb(250 249 246 / 0.9);
+  --field: #ffffff;
+  --field-line: var(--line);
+  --field-ink: var(--ink);
+  --field-muted: #6b675f;
+
+  --nav-bg: var(--page);
+  --nav-line: var(--line);
+  --nav-text: var(--ink);
+  --nav-muted: var(--ink-muted);
+  --nav-accent: var(--gold);
+  --nav-hover: var(--sidebar);
+  --nav-raised: var(--surface);
+  --nav-inset: #e8e5dc;
+  --nav-line-strong: var(--line-strong);
+  --gold-line: #e2cf9f;
+  --gold-surface: #fbf4e2;
+  --gold-soft: #f4e8c8;
+  --gold-selected: #faf2dc;
+  --nav-card: var(--surface);
+  --nav-card-line: var(--line);
+  --nav-card-inset: #f6f4ee;
+  --nav-inset-line: #e6e2d9;
+  --nav-card-hover: #f6f4ee;
+  --nav-hover-line: #c9c4b9;
+  --nav-divider: #e8e5dc;
+
+  --canvas: var(--page);
+  --surface-card: var(--surface);
+  --surface-card-line: var(--line);
+  --surface-divider: #e8e5dc;
+  --surface-inset: #f6f4ee;
+  --surface-inset-line: #e6e2d9;
+  --surface-bar: var(--sidebar);
+  --surface-bar-hover: #e8e5dc;
+  --surface-pill: var(--sidebar);
+  --surface-pill-text: #3f3d38;
+  --card-shadow: 0 1px 2px rgb(36 35 31 / 0.04), 0 8px 24px rgb(36 35 31 / 0.05);
+}
+
+/* Dark: the original KaBatas palette, unchanged. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --page: #090909;
+  --sidebar: #0f0f10;
+  --surface: #121213;
+  --line: #404040;
+  --line-strong: #777777;
+  --ink: #f4f4f5;
+  --ink-muted: #a1a1aa;
+  --gold: #e3bc67;
+  --gold-strong: #e3bc67;
+  --gold-solid: #e3bc67;
+  --on-gold: #090909;
+  --gold-tint: rgb(227 188 103 / 0.12);
+  --hover: #181818;
+
+  --hero-overlay: rgb(0 0 0 / 0.6);
+  --field: #d9d4cb;
+  --field-line: transparent;
+  --field-ink: #090909;
+  --field-muted: #555555;
+
   --nav-hover: #181818;
   --nav-raised: #202020;
   --nav-inset: #333333;
-  --nav-line-strong: #777777;
   --gold-line: #51432c;
   --gold-surface: #242017;
   --gold-soft: #30291e;
   --gold-selected: #27231c;
-  --nav-card: #121213;
   --nav-card-line: rgb(255 255 255 / 0.12);
   --nav-card-inset: #19191b;
   --nav-inset-line: rgb(255 255 255 / 0.09);
@@ -24,7 +99,6 @@
   --nav-hover-line: rgb(255 255 255 / 0.14);
   --nav-divider: rgb(255 255 255 / 0.08);
 
-  /* Laws page surfaces: filled charcoal steps with low-contrast dark grey borders. */
   --canvas: #0b0b0c;
   --surface-card: #151516;
   --surface-card-line: #262628;
@@ -38,11 +112,32 @@
   --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 10px 28px rgb(0 0 0 / 0.45);
 }
 
+/* dark: utilities follow the saved theme, not the OS. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 html[data-lang-pending] body {
   visibility: hidden;
 }
 
 @theme inline {
+  --color-page: var(--page);
+  --color-sidebar: var(--sidebar);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-gold: var(--gold);
+  --color-gold-strong: var(--gold-strong);
+  --color-gold-solid: var(--gold-solid);
+  --color-on-gold: var(--on-gold);
+  --color-gold-tint: var(--gold-tint);
+  --color-hover: var(--hover);
+  --color-hero-overlay: var(--hero-overlay);
+  --color-field: var(--field);
+  --color-field-line: var(--field-line);
+  --color-field-ink: var(--field-ink);
+  --color-field-muted: var(--field-muted);
   --color-danger: var(--danger);
   --color-nav-bg: var(--nav-bg);
   --color-nav-line: var(--nav-line);
@@ -90,6 +185,10 @@ html[data-lang-pending] body {
   --spacing-inset: 1rem;
 
   --container-content: 48rem;
+
+  --spacing-sidebar: 16rem;
+  --spacing-rail: 4.5rem;
+  --spacing-topbar: 3.5rem;
 }
 
 @utility px-page {
@@ -114,8 +213,8 @@ html {
 }
 
 body {
-  background: var(--nav-bg);
-  color: var(--nav-text);
+  background: var(--page);
+  color: var(--ink);
   font-family: var(--font-sans);
   font-size: 1rem;
   font-weight: 400;
@@ -136,7 +235,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--nav-accent);
+  outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
 

@@ -19,7 +19,8 @@ export const lawsHref = {
 
 /* Shared page styles: every page uses the same frame, header, headings and buttons. */
 export const page = "flex-1 bg-nav-bg py-10 text-nav-text md:py-14 [&_:focus-visible]:outline-nav-accent!";
-export const container = "mx-auto w-full max-w-[1600px] px-6 md:px-10 lg:px-16";
+/* Centered in the space beside the sidebar. */
+export const container = "mx-auto w-full max-w-6xl px-5 sm:px-8 xl:px-12";
 export const eyebrow = "text-sm font-semibold uppercase tracking-wider text-nav-accent";
 export const titleClass = "text-balance font-display text-[32px] font-extrabold leading-[1.1] tracking-[-0.025em] md:text-5xl";
 export const leadClass = "max-w-2xl text-base leading-relaxed text-nav-muted md:text-lg";
@@ -31,7 +32,7 @@ export const surfaceInset = "rounded-xl border border-surface-inset-line bg-surf
 
 const button =
   "inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 text-sm transition duration-150 disabled:cursor-not-allowed disabled:opacity-50";
-export const primaryButton = `${button} bg-nav-accent font-semibold text-nav-bg not-disabled:hover:opacity-90`;
+export const primaryButton = `${button} bg-gold-solid font-semibold text-on-gold not-disabled:hover:brightness-105`;
 export const secondaryButton = `${button} border border-nav-line bg-nav-raised font-semibold text-nav-text not-disabled:hover:border-nav-line-strong`;
 
 export function PageHeader({ kicker, title, lead }: { kicker?: string; title: string; lead?: string }) {
