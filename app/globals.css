@@ -18,7 +18,8 @@
   --hover: rgb(36 35 31 / 0.05);
   --danger: #a1322b;
 
-  --hero-overlay: rgb(248 247 243 / 0.93);
+  --hero-overlay: rgb(248 247 243 / 0.68);
+  --hero-text-overlay: rgb(248 247 243 / 0.70);
   --field: var(--surface);
   --field-line: var(--line-strong);
   --field-ink: var(--ink);
@@ -75,7 +76,8 @@
   --hover: #25231e;
   --danger: #f08e83;
 
-  --hero-overlay: rgb(16 16 15 / 0.83);
+  --hero-overlay: rgb(16 16 15 / 0.49);
+  --hero-text-overlay: rgb(16 16 15 / 0.58);
 
   --nav-hover: #1d1c19;
   --nav-inset: #2a2823;
@@ -206,9 +208,21 @@ html:has(.nav-drawer[open]) {
 }
 
 .question-hero {
-  background-image: linear-gradient(var(--hero-overlay), var(--page)), url('/courtroom.jpg');
+  /* Hold the tint across the photo, strengthen it behind the copy, then fade into the page. */
+  background-image:
+    linear-gradient(var(--hero-overlay) 58%, var(--page)),
+    radial-gradient(ellipse 82% 18rem at 50% 7.5rem, var(--hero-text-overlay) 60%, transparent),
+    url('/courtroom.jpg');
+  background-color: var(--page);
   background-position: center 42%;
+  background-repeat: no-repeat;
   background-size: cover;
+
+  @variant max-md {
+    /* Keep a wider crop of the courtroom when the mobile form makes the hero taller. */
+    background-position: center top;
+    background-size: 100% 20rem, 100% 20rem, auto 20rem;
+  }
 }
 
 .nav-drawer {
