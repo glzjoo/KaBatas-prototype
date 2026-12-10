@@ -80,6 +80,21 @@ What KaBatas will not do:
 Where a rule is an interpretation that a lawyer has not confirmed, the result lists it as awaiting review, and the same
 item is written down in `docs/legal-review/`.
 
+## Legal review status
+
+| Offense | Status |
+|---|---|
+| Theft | A lawyer reviewed and approved the rules at a meeting on 5 December 2026. The approval covers the changes made after it: the trust question for qualified theft, the found-property rule, and the amount labels with centavos. |
+| Estafa | Reviewed and approved by the same lawyer at the same meeting. |
+| Robbery | **Not reviewed.** It was added after the meeting and sent for a first review on 10 December. That is why it gives facts and a referral only, and computes no penalty. |
+
+- The meeting was with a practicing lawyer, who is not named here.
+- Two decisions on the arresto mayor durations, A and B in `docs/legal-review/penalty-durations.md`, are still waiting
+  for the lawyer.
+- For now the app keeps the cautious labels on every result: it marks each one as provisional and lists each
+  interpretation as awaiting review. The labels will change per offense once robbery has been reviewed.
+- When the lawyer answers, we record it in `docs/legal-review/` with its date and update this section.
+
 ## Architecture
 
 ![KaBatas system architecture: browser, server on Vercel, Gemini as the only external service, and Supabase](docs/architecture.png)

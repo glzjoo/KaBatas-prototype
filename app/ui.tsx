@@ -3,7 +3,7 @@ import { sources } from "./_lib/assessment/offenses";
 import type { OffenseId, Source } from "./_lib/assessment/types";
 
 export const site = {
-  lastUpdated: "2026-11-18",
+  lastUpdated: "2026-12-10",
   lawyerReviewed: false,
 };
 

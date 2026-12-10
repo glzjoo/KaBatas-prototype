@@ -1,6 +1,7 @@
 # Penalty durations: check against Arts. 27 and 76
 
-Status: **independent source verification complete; attorney review pending.**
+Status: **independent source verification complete.** The lawyer approved C with the theft and estafa
+rules. A and B were sent to the lawyer on 10 Dec 2026; no reply yet.
 Prepared 9 December 2026. Decisions A and B are verified against their sources (see below). The only change to the app is flag C (labels and
 centavo bounds); durations are unchanged.
 
@@ -52,8 +53,8 @@ All 10 match. Theft ₱500 or less matches by decision A (Art. 27, as amended by
 ## Flags and decisions
 
 Decision A was made by Hanna, decision B by Hanna and Chloe, and decision C by Hanna, all on
-9 December 2026. The attorney has not confirmed any of them yet. Independent source verification
-of A and B is complete; attorney review is pending for all three.
+9 December 2026. The attorney approved C with the theft and estafa rules. Independent source
+verification of A and B is complete; attorney review of A and B is pending.
 
 **A. Start of arresto mayor in its minimum period.** Art. 27 starts arresto mayor at "one month
 and one day". The Art. 76 table on Lawphil starts its minimum period at "1 to 2 months".
