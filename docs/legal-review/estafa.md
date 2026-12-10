@@ -1,6 +1,8 @@
 # Estafa rules: items for lawyer review
 
-Status: **not yet reviewed by counsel.** Prepared 23 Nov 2026. Rules live in
+Status: **approved by a lawyer at the 5 Dec 2026 meeting.** The app's labels are unchanged for now, so
+these items still show in `uncertainty.review`.
+Prepared 23 Nov 2026. Rules live in
 `app/_lib/assessment/engine.ts` (`assessEstafa`) and the questions and `estafaBrackets` in
 `app/_lib/assessment/offenses.ts`. Tests: `app/_lib/assessment/tests/estafa.test.ts`.
 
