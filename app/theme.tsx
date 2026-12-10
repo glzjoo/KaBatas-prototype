@@ -12,8 +12,9 @@ function readTheme(): Theme {
 
 function subscribe(onChange: () => void) {
   const onStorage = (e: StorageEvent) => {
-    if (e.key !== THEME_STORAGE_KEY) return;
+    if (e.storageArea !== localStorage || (e.key !== THEME_STORAGE_KEY && e.key !== null)) return;
     applyTheme(e.newValue === "dark" ? "dark" : "light");
+    onChange();
   };
   window.addEventListener(CHANGE, onChange);
   window.addEventListener("storage", onStorage);
@@ -27,7 +28,6 @@ function applyTheme(theme: Theme) {
   const root = document.documentElement;
   if (theme === "dark") root.dataset.theme = "dark";
   else delete root.dataset.theme;
-  window.dispatchEvent(new Event(CHANGE));
 }
 
 export function setTheme(theme: Theme) {
@@ -35,6 +35,7 @@ export function setTheme(theme: Theme) {
     localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {}
   applyTheme(theme);
+  window.dispatchEvent(new Event(CHANGE));
 }
 
 /** The current theme. Server render and hydration see "light"; anything that must match the

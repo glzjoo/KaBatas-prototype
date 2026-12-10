@@ -75,7 +75,7 @@ export function ReviewForm({ offenseId, k, enabled }: { offenseId: OffenseId; k:
           onChange={(e) => setReviewer(e.target.value)}
           maxLength={100}
           autoComplete="name"
-          className="mt-1.5 w-full rounded-lg border border-nav-line bg-nav-raised px-3 py-2.5 text-sm text-nav-text placeholder:text-nav-muted transition-colors focus:border-nav-accent focus:outline-none"
+          className="mt-1.5 w-full rounded-lg border border-field-line bg-field px-3 py-2.5 text-base text-field-ink placeholder:text-field-muted transition-colors focus:border-nav-accent"
         />
       </div>
       <div>
@@ -88,7 +88,7 @@ export function ReviewForm({ offenseId, k, enabled }: { offenseId: OffenseId; k:
           onChange={(e) => setNote(e.target.value)}
           maxLength={2000}
           rows={3}
-          className="mt-1.5 w-full rounded-lg border border-nav-line bg-nav-raised px-3 py-2.5 text-sm text-nav-text placeholder:text-nav-muted transition-colors focus:border-nav-accent focus:outline-none"
+          className="mt-1.5 w-full rounded-lg border border-field-line bg-field px-3 py-2.5 text-base text-field-ink placeholder:text-field-muted transition-colors focus:border-nav-accent"
         />
       </div>
       {state.kind === "error" && (

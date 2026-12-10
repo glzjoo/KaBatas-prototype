@@ -54,10 +54,10 @@ export function LawsView() {
 
   return (
     <div className={`${page} bg-canvas!`}>
-      <div className={`${container} space-y-10`}>
+      <div className={`${container} space-y-7 sm:space-y-8`}>
         <PageHeader kicker={t.laws.eyebrow} title={t.laws.title} lead={t.laws.intro} />
 
-        <section id="saklaw" aria-labelledby="saklaw-title" className="scroll-mt-24 space-y-5 border-t border-surface-divider pt-10">
+        <section id="saklaw" aria-labelledby="saklaw-title" className="scroll-mt-5 space-y-4 border-t border-surface-divider pt-6">
           <h2 id="saklaw-title" className={h2Class}>
             {t.laws.covered}
           </h2>

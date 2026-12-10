@@ -9,7 +9,7 @@ import { ChevronDown, External } from "../ui";
 type LawText = { sourceUrl: string; chunks: { paragraph: string | null; content: string }[] };
 type FullTextState = { status: "idle" | "loading" | "missing" | "unavailable" } | { status: "ready"; text: LawText };
 
-/* "default" is the results page; "card" sits on the Laws page's charcoal cards. */
+/* Match the surrounding Results or Laws surface. */
 const tones = {
   default: { box: "rounded-lg bg-nav-inset", hover: "hover:bg-nav-line", line: "border-nav-line" },
   card: { box: "rounded-xl border border-surface-inset-line bg-surface-bar", hover: "hover:bg-surface-bar-hover", line: "border-surface-inset-line" },
@@ -50,7 +50,7 @@ export function FullText({ lawRef, tone = "default" }: { lawRef: LawTextRef; ton
         aria-expanded={open}
         aria-controls={id}
         onClick={toggle}
-        className={`flex w-full items-center justify-between gap-4 px-inset py-3 text-left text-sm transition-colors ${tones[tone].hover}`}
+        className={`flex w-full items-center justify-between gap-4 rounded-lg px-inset py-3 text-left text-sm transition-colors focus-visible:outline-offset-[-2px] ${tones[tone].hover}`}
       >
         <span className="font-semibold text-nav-accent">
           {tone === "card" ? (
