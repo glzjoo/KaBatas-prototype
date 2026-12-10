@@ -68,6 +68,11 @@ function Section({ section, k, notesEnabled }: { section: SheetSection; k: strin
         <p className="rounded-xl border border-dashed border-nav-line-strong px-5 py-4 text-sm leading-relaxed text-nav-muted">
           No penalty data yet: the app shows no fine or penalty for this offense.
         </p>
+      ) : section.status === "not-computed" ? (
+        <p className="rounded-xl border border-dashed border-nav-line-strong px-5 py-4 text-sm leading-relaxed text-nav-muted">
+          Not computed, by decision (7 Dec): the app asks the facts, says “Maaaring Robbery”, shows the article and its text, and refers
+          the person to PAO or a lawyer. It holds no penalty, bracket table or peso threshold for robbery.
+        </p>
       ) : (
         <div className="overflow-x-auto rounded-xl border border-nav-line bg-nav-hover">
           <table className="w-full min-w-[52rem] text-left text-sm">
@@ -111,7 +116,18 @@ function Section({ section, k, notesEnabled }: { section: SheetSection; k: strin
         </ul>
       )}
 
-      {section.reviewDoc && <ReviewDoc path={section.reviewDoc} />}
+      {section.reviewDoc && (
+        // With no penalty table (robbery), the open questions are what the lawyer reviews: start open.
+        <ReviewDoc
+          path={section.reviewDoc}
+          open={section.status === "not-computed"}
+          title={
+            section.status === "not-computed"
+              ? `What to review for ${section.name.en.split(" (")[0]}: our interpretations and open questions`
+              : "Our interpretations and open questions for review"
+          }
+        />
+      )}
 
       <div className="rounded-xl border border-nav-line bg-nav-hover p-5 md:p-6">
         <p className="mb-4 font-display text-lg font-bold">Your verdict on {section.name.en}</p>
@@ -121,12 +137,12 @@ function Section({ section, k, notesEnabled }: { section: SheetSection; k: strin
   );
 }
 
-function ReviewDoc({ path }: { path: string }) {
+function ReviewDoc({ path, open, title }: { path: string; open: boolean; title: string }) {
   const html = reviewDocHtml(path);
   return (
-    <details className="group rounded-xl border border-nav-line bg-nav-hover">
+    <details open={open} className="group rounded-xl border border-nav-line bg-nav-hover">
       <summary className="cursor-pointer list-none px-5 py-4 font-semibold text-nav-accent hover:underline md:px-6">
-        Our interpretations and open questions for review
+        {title}
         <span className="ml-2 inline-block transition-transform group-open:rotate-90" aria-hidden>
           ›
         </span>

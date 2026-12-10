@@ -37,9 +37,9 @@ which re-enacts the whole article (see review item 9).
    | Bracket | Amount | Penalty (Sec. 85) | Range shown |
    |---|---|---|---|
    | 4th | ₱40,000 or less | arresto mayor, medium and maximum | 2 months 1 day to 6 months |
-   | 3rd | ₱40,001 – ₱1,200,000 | arresto mayor maximum to prisión correccional minimum | 4 months 1 day to 2 years 4 months |
-   | 2nd | ₱1,200,001 – ₱2,400,000 | prisión correccional, minimum and medium | 6 months 1 day to 4 years 2 months |
-   | 1st | ₱2,400,001 – ₱4,400,000 | prisión correccional maximum to prisión mayor minimum | 4 years 2 months 1 day to 8 years |
+   | 3rd | over ₱40,000 up to ₱1,200,000 | arresto mayor maximum to prisión correccional minimum | 4 months 1 day to 2 years 4 months |
+   | 2nd | over ₱1,200,000 up to ₱2,400,000 | prisión correccional, minimum and medium | 6 months 1 day to 4 years 2 months |
+   | 1st | over ₱2,400,000 up to ₱4,400,000 | prisión correccional maximum to prisión mayor minimum | 4 years 2 months 1 day to 8 years |
 
 2. **Above ₱4,400,000.** The app's wording ("one more year for every ₱2,000,000 over, up to
    20 years") matches Sec. 85, and a test checks it. The app does not compute it.

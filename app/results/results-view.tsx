@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { formatRange } from "../_lib/assessment/engine";
-import { nextStepsFor, roles, type Role } from "../_lib/assessment/next-steps";
+import { isReferral, nextStepsFor, roles, type Role } from "../_lib/assessment/next-steps";
 import { assistance, glossary, localizeBracketText, offenses, splitPenaltyTerms } from "../_lib/assessment/offenses";
 import { readScenario, writeResult } from "../_lib/assessment/storage";
 import type { Lang, NextStep, Result } from "../_lib/assessment/types";
@@ -100,7 +100,7 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
         {/* 4. What to do. */}
         <Section title={t.results.nextSteps}>
           <div className={card}>
-            <Segmented label={t.results.whoAreYou} showLabel options={roles} value={role} onChange={setRole} />
+            {!isReferral(r) && <Segmented label={t.results.whoAreYou} showLabel options={roles} value={role} onChange={setRole} />}
             <NumberedSteps key={role} steps={nextStepsFor(r, role)} />
             <LegalHelp />
           </div>
@@ -558,6 +558,16 @@ function NumberedSteps({ steps }: { steps: NextStep[] }) {
           <div className="min-w-0 pt-0.5">
             <p className="text-base font-semibold text-nav-text">{s.title}</p>
             <p className="mt-1 max-w-[65ch] text-sm leading-relaxed text-nav-muted">{s.detail}</p>
+            {s.href && (
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-nav-accent hover:underline"
+              >
+                {s.hrefLabel ?? s.href} <External className="h-3.5 w-3.5 shrink-0" />
+              </a>
+            )}
           </div>
         </li>
       ))}

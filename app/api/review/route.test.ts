@@ -34,7 +34,7 @@ describe("POST /api/review", () => {
   it("validates the body", async () => {
     vi.stubGlobal("fetch", vi.fn());
     expect((await post("not json")).status).toBe(400);
-    expect(await (await post({ ...valid, offenseId: "robbery" })).json()).toEqual({ error: "invalid_offense" });
+    expect(await (await post({ ...valid, offenseId: "arson" })).json()).toEqual({ error: "invalid_offense" });
     expect(await (await post({ ...valid, verdict: "maybe" })).json()).toEqual({ error: "invalid_verdict" });
     expect(await (await post({ ...valid, reviewer: "   " })).json()).toEqual({ error: "invalid_reviewer" });
     expect(await (await post({ ...valid, note: "x".repeat(2001) })).json()).toEqual({ error: "note_too_long" });
@@ -64,6 +64,13 @@ describe("POST /api/review", () => {
       note: "Par. 4 range",
     });
     expect(response.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it.each(["theft", "estafa", "robbery"])("accepts a verdict on %s", async (offenseId) => {
+    const fetchSpy = vi.fn<typeof fetch>(async () => new Response(null, { status: 201 }));
+    vi.stubGlobal("fetch", fetchSpy);
+    expect((await post({ ...valid, offenseId })).status).toBe(201);
+    expect(JSON.parse(fetchSpy.mock.calls[0][1]!.body as string).offense_id).toBe(offenseId);
   });
 
   it("stores an empty note as null", async () => {

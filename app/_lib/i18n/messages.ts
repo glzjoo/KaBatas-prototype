@@ -103,8 +103,9 @@ const fil = {
     keyHint: "Enter para magpadala, Shift + Enter para sa bagong linya.",
     examples: "Mga halimbawa",
     exampleCards: {
-      theft: { label: "Pagnanakaw", text: "Nanakawan ako ng telepono sa jeep." },
-      estafa: { label: "Estafa", text: "Niloko ako: ipinagkatiwala ko ang pera pambili, pero ginastos niya." },
+      theft: { label: "Pagnanakaw", text: "Habang nakasakay ako sa jeep, kinuha ng katabi ko ang telepono sa bulsa ko nang walang paalam." },
+      estafa: { label: "Estafa", text: "Binigyan ko ng pera ang kakilala ko para ibili ako ng gamit. Hindi niya ito binili, at hindi ibinalik ang pera." },
+      robbery: { label: "Robbery", text: "Nilapitan ako ng isang tao, itinutok ang patalim, at sinabing “Ibigay mo ang telepono mo.” Ibinigay ko ito at kinuha niya." },
     },
   },
   assessment: {
@@ -135,7 +136,7 @@ const fil = {
     notCoveredTitle: "Wala pa ito sa aming saklaw",
     notCovered: {
       before:
-        "Hindi kami manghuhula ng parusa para sa mga kasong wala sa aming datos. Para sa ibang kaso, lumapit sa",
+        "Hindi kami manghuhula ng parusa para sa mga kasong hindi pa sakop ng KaBatas. Para sa ibang kaso, lumapit sa",
       middle: "o sa legal aid ng",
       after: ".",
     },
@@ -187,7 +188,7 @@ const fil = {
     status: {
       civil: "Sibil na usapin",
       exempt: "Walang kriminal na pananagutan",
-      "out-of-scope": "Wala pa sa aming datos",
+      "out-of-scope": "Hindi pa sakop ng KaBatas",
       "pending-data": "Hinihintay ang beripikadong datos",
       unsupported: "Hindi pa kinakalkula ang parusa",
     },
@@ -249,7 +250,7 @@ const fil = {
     officialSources: "Mga opisyal na sanggunian",
     filterLabel: "Salain ayon sa kaso",
     filterAll: "Lahat",
-    short: { theft: "Pagnanakaw", estafa: "Estafa" },
+    short: { theft: "Pagnanakaw", estafa: "Estafa", robbery: "Robbery" },
   },
   notFound: {
     title: "Walang ganitong pahina",
@@ -373,8 +374,9 @@ const en: Messages = {
     keyHint: "Enter to send, Shift + Enter for a new line.",
     examples: "Examples",
     exampleCards: {
-      theft: { label: "Theft", text: "My phone was stolen on the jeepney." },
-      estafa: { label: "Estafa", text: "I was scammed: I gave money to buy something for me, but they spent it." },
+      theft: { label: "Theft", text: "On the jeepney, the person beside me took the phone from my pocket without asking." },
+      estafa: { label: "Estafa", text: "I gave an acquaintance money to buy something for me. They didn't buy it and didn't return the money." },
+      robbery: { label: "Robbery", text: "A person came up to me, pointed a knife, and said “Give me your phone.” I handed it over and they took it." },
     },
   },
   assessment: {
@@ -404,7 +406,7 @@ const en: Messages = {
     noneOfThese: "What happened isn't listed here",
     notCoveredTitle: "This isn't covered yet",
     notCovered: {
-      before: "We won't guess a penalty for cases that aren't in our data. For other cases, contact the",
+      before: "We won't guess a penalty for cases KaBatas doesn't cover yet. For other cases, contact the",
       middle: "or the legal aid office of the",
       after: ".",
     },
@@ -456,7 +458,7 @@ const en: Messages = {
     status: {
       civil: "A civil matter",
       exempt: "No criminal liability",
-      "out-of-scope": "Not in our data yet",
+      "out-of-scope": "Not covered by KaBatas yet",
       "pending-data": "Waiting for verified data",
       unsupported: "Penalty not yet computed",
     },
@@ -518,7 +520,7 @@ const en: Messages = {
     officialSources: "Official sources",
     filterLabel: "Filter by case",
     filterAll: "All",
-    short: { theft: "Theft", estafa: "Estafa" },
+    short: { theft: "Theft", estafa: "Estafa", robbery: "Robbery" },
   },
   notFound: {
     title: "Page not found",
@@ -640,8 +642,9 @@ const hil: Messages = {
     keyHint: "Enter para ipadala, Shift + Enter para sa bag-o nga linya.",
     examples: "Mga pananglitan",
     exampleCards: {
-      theft: { label: "Pagpangawat", text: "Ginkawat ang akon telepono sa dyip." },
-      estafa: { label: "Estafa", text: "Ginlimbongan ako: ginsalig ko ang kuwarta nga ipamakal, pero gin-gastos niya." },
+      theft: { label: "Pagpangawat", text: "Samtang nakasakay ako sa dyip, ginkuha sang tupad ko ang telepono sa akon bulsa nga wala nagpaalam." },
+      estafa: { label: "Estafa", text: "Gintaw-an ko sang kuwarta ang akon kakilala para ibakal ako sang butang. Wala niya ini ginbakal, kag wala ginbalik ang kuwarta." },
+      robbery: { label: "Robbery", text: "Ginlapitan ako sang isa ka tawo, gintutok ang pisaw, kag nagsiling, “Ihatag mo ang imo telepono.” Ginhatag ko ini kag gintigayon niya." },
     },
   },
   assessment: {
@@ -672,7 +675,7 @@ const hil: Messages = {
     notCoveredTitle: "Wala pa ini sa amon sakop",
     notCovered: {
       before:
-        "Indi kami magtsamba sang silot para sa mga kaso nga wala sa amon datos. Para sa iban nga kaso, magpalapit sa",
+        "Indi kami magtsamba sang silot para sa mga kaso nga wala pa nasakop sang KaBatas. Para sa iban nga kaso, magpalapit sa",
       middle: "ukon sa legal aid sang",
       after: ".",
     },
@@ -724,7 +727,7 @@ const hil: Messages = {
     status: {
       civil: "Sibil nga kaso",
       exempt: "Wala sing kriminal nga responsibilidad",
-      "out-of-scope": "Wala pa sa amon datos",
+      "out-of-scope": "Wala pa nasakop sang KaBatas",
       "pending-data": "Ginahulat ang beripikado nga datos",
       unsupported: "Wala pa ginakwenta ang silot",
     },
@@ -788,7 +791,7 @@ const hil: Messages = {
     officialSources: "Mga opisyal nga ginhalinan",
     filterLabel: "Salaon suno sa kaso",
     filterAll: "Tanan",
-    short: { theft: "Pagpanakaw", estafa: "Estafa" },
+    short: { theft: "Pagpanakaw", estafa: "Estafa", robbery: "Robbery" },
   },
   notFound: {
     title: "Wala sing amo sini nga panid",

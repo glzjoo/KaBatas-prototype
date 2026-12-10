@@ -30,16 +30,16 @@ const sourceUrls = (r: Result) => r.legalBasis.sources.map((s) => s.url);
 describe("Art. 309 brackets (RA 10951, Sec. 81)", () => {
   // Independent copy of RA 10951 (Lawphil); durations per Arts. 27 and 76. Never copied from theftBrackets.
   const expected = [
-    { value: "le500", clause: "Art. 309, par. 6", min: { m: 1, d: 1 }, max: { m: 4 } },
-    { value: "500-5k", clause: "Art. 309, par. 5", min: { m: 1, d: 1 }, max: { m: 6 } },
-    { value: "5k-20k", clause: "Art. 309, par. 4", min: { m: 2, d: 1 }, max: { y: 2, m: 4 } },
-    { value: "20k-600k", clause: "Art. 309, par. 3", min: { m: 6, d: 1 }, max: { y: 4, m: 2 } },
-    { value: "600k-1.2m", clause: "Art. 309, par. 2", min: { y: 2, m: 4, d: 1 }, max: { y: 6 } },
-    { value: "1.2m-2.2m", clause: "Art. 309, par. 1", min: { y: 6, d: 1 }, max: { y: 10 } },
+    { value: "le500", clause: "Art. 309, par. 6", over: 0, upTo: 500_00, min: { m: 1, d: 1 }, max: { m: 4 } },
+    { value: "500-5k", clause: "Art. 309, par. 5", over: 500_00, upTo: 5_000_00, min: { m: 1, d: 1 }, max: { m: 6 } },
+    { value: "5k-20k", clause: "Art. 309, par. 4", over: 5_000_00, upTo: 20_000_00, min: { m: 2, d: 1 }, max: { y: 2, m: 4 } },
+    { value: "20k-600k", clause: "Art. 309, par. 3", over: 20_000_00, upTo: 600_000_00, min: { m: 6, d: 1 }, max: { y: 4, m: 2 } },
+    { value: "600k-1.2m", clause: "Art. 309, par. 2", over: 600_000_00, upTo: 1_200_000_00, min: { y: 2, m: 4, d: 1 }, max: { y: 6 } },
+    { value: "1.2m-2.2m", clause: "Art. 309, par. 1", over: 1_200_000_00, upTo: 2_200_000_00, min: { y: 6, d: 1 }, max: { y: 10 } },
   ];
 
   it("matches the statute for every bracket", () => {
-    expect(theftBrackets.map(({ value, clause, min, max }) => ({ value, clause, min, max }))).toEqual(expected);
+    expect(theftBrackets.map(({ value, clause, over, upTo, min, max }) => ({ value, clause, over, upTo, min, max }))).toEqual(expected);
   });
 
   it("only brackets with a maximum of 1 year or less can go to the barangay", () => {
@@ -66,10 +66,13 @@ describe("simple theft", () => {
     expect(r.status).not.toBe("unsupported");
   });
 
-  it("treats a finder who keeps lost property as theft (Art. 308, 2nd par., no. 1)", () => {
+  it("treats unreturned found property as only possible theft, conditional on intent to gain", () => {
     const r = run({ manner: "found" });
     expect(r.status).toBe("penalty");
-    expect(r.conditions.join(" ")).toContain("Art. 308, ikalawang talata");
+    expect(r.conditions.join(" ")).toContain("maaaring pagnanakaw (Art. 308, ikalawang talata");
+    expect(r.conditions.join(" ")).not.toContain("Napulot at hindi isinauli → pagnanakaw");
+    expect(r.uncertainty.missing.map((m) => m.fact).join(" ")).toContain("pakinabangan");
+    expect(r.uncertainty.review.join(" ")).toContain("Napulot na gamit");
   });
 
   it("keeps force used outside a building as theft (People v. Jaranilla)", () => {
@@ -243,6 +246,14 @@ describe("missing property values", () => {
 describe("facts that make it a different offense", () => {
   it("violence or intimidation → robbery", () => {
     expect(run({ manner: "violence" }).ruleId).toBe("theft.redirect.robbery.violence");
+    // Says robbery may apply, never that it is robbery (lawyer's feedback, 5 Dec).
+    for (const r of [run({ manner: "violence" }), run({ manner: "force", forcePlace: "entry" })]) {
+      expect(r.explain.fil).toMatch(/maaaring Robbery/);
+      expect(r.explain.en).toMatch(/may be robbery/);
+      expect(r.explain.hil).toMatch(/mahimo nga Robbery/);
+      expect(r.conditions.join(" ")).not.toMatch(/→ Robbery/);
+      expect(r.statusNote).not.toMatch(/datos/);
+    }
   });
 
   it("force to enter a building, or on a locked receptacle inside → robbery (Arts. 299, 302)", () => {

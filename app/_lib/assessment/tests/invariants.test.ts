@@ -4,7 +4,9 @@ import { cases, estafaBrackets, offenseList, pruneAnswers, sources, theftBracket
 import { allStrings, expectNone, reachableAnswers } from "./test-utils";
 import type { Answers, Bracket, Lang, OffenseId } from "../types";
 
-const ALLOWED_SOURCE_HOSTS = ["lawphil.net", "issuances-library.senate.gov.ph"];
+// officialgazette.gov.ph and elibrary.judiciary.gov.ph: Chloe's robbery pack names them as the sources of
+// Art. 293 and of Art. 294 as amended by RA 7659.
+const ALLOWED_SOURCE_HOSTS = ["lawphil.net", "issuances-library.senate.gov.ph", "officialgazette.gov.ph", "elibrary.judiciary.gov.ph"];
 
 const bracketTables: Partial<Record<OffenseId, { table: Bracket[]; answer: string }>> = {
   theft: { table: theftBrackets, answer: "value" },
@@ -35,7 +37,7 @@ function check(fn: (c: Case) => (string | false | undefined)[]): string[] {
   return failures;
 }
 
-describe(`every reachable answer set (theft ${counts.theft}, estafa ${counts.estafa})`, () => {
+describe(`every reachable answer set (theft ${counts.theft}, estafa ${counts.estafa}, robbery ${counts.robbery})`, () => {
   it("the walk covers every offense, and every path is complete and already pruned", () => {
     for (const offense of offenseList) expect(counts[offense.id], offense.id).toBeGreaterThan(0);
     // Guards against checks passing on an empty set.
@@ -162,7 +164,10 @@ describe("unsure answers (CLAUDE.md)", () => {
   // Only the barangay entry may differ from same city = "no".
   it("a same-city “Hindi ko alam” is listed, but changes nothing else", () => {
     const unknownCity = results.filter((c) => c.answers.sameCity === "unknown");
-    for (const offense of offenseList) expect(unknownCity.some((c) => c.offense === offense.id), offense.id).toBe(true);
+    // Robbery never asks: it has no barangay step and no penalty range.
+    for (const offense of offenseList.filter((o) => o.id !== "robbery"))
+      expect(unknownCity.some((c) => c.offense === offense.id), offense.id).toBe(true);
+    expect(unknownCity.some((c) => c.offense === "robbery")).toBe(false);
     const failures = check((c) => {
       if (c.answers.sameCity !== "unknown") return [];
       const other = assess({ offense: c.offense, via: "manual", answers: { ...c.answers, sameCity: "no" } });
@@ -180,6 +185,99 @@ describe("unsure answers (CLAUDE.md)", () => {
       ];
     });
     expectNone(failures, "results that mishandle an unknown same city");
+  });
+});
+
+// Robbery is information and referral only (Chloe's pack, decided Dec 7): no penalty, no table, no
+// number from the statute, and no amount, for any answer set.
+describe("robbery computes nothing (every reachable answer set)", () => {
+  const robbery = results.filter((c) => c.offense === "robbery");
+  const PENALTY_WORDS = /reclusi|prisi[oó]n|arresto|perpetua|\btemporal\b|\bperiod\b|₱|\bpesos?\b|\d+\s*(taon|tuig|years?|buwan|months?)/i;
+  // Art. 294's text includes the death penalty, so the result says RA 9346 prohibits it: that one sentence is allowed.
+  const withoutDeathNote = (s: string) => s.replace(/(Paalala|Note):.*?RA 9346[^.]*\./g, "");
+
+  it("walks both the referral and the question paths", () => {
+    expect(robbery.length).toBeGreaterThan(100);
+    expect(robbery.some((c) => c.answers.harm === "yes")).toBe(true);
+    expect(robbery.some((c) => c.answers.manner === "force")).toBe(true);
+    expect(robbery.some((c) => c.answers.manner === "violence")).toBe(true);
+  });
+
+  it("is always unsupported, with no penalty and no table", () => {
+    expectNone(
+      robbery.flatMap((c) => [
+        c.result.status !== "unsupported" && `${where(c)}: status ${c.result.status}`,
+        c.result.penalty && `${where(c)}: has a penalty`,
+        c.result.table && `${where(c)}: has a table`,
+        c.result.uncertainty.unsupported.length === 0 && `${where(c)}: says nothing is unsupported`,
+        c.result.barangay && `${where(c)}: sends robbery to the barangay`,
+      ]).filter((f): f is string => !!f),
+      "robbery results that compute something",
+    );
+  });
+
+  it("shows no penalty name, duration or peso amount in any text", () => {
+    const failures = robbery.flatMap((c) => {
+      const shown = allStrings({ ...c.result, legalBasis: null, answersUsed: null }).map(withoutDeathNote);
+      return shown.filter((t) => PENALTY_WORDS.test(t)).map((t) => `${where(c)}: “${t.slice(0, 80)}”`);
+    });
+    expectNone(failures, "robbery texts with a penalty name, duration or amount");
+  });
+
+  it("cites Art. 293, plus Art. 294 or Arts. 299 and 302 when it says robbery may apply", () => {
+    expectNone(
+      robbery.flatMap((c) => {
+        const { article } = c.result.legalBasis;
+        const possible = c.result.headline === "Maaaring Robbery";
+        return [
+          !article.includes("Art. 293") && `${where(c)}: article “${article}” has no Art. 293`,
+          !c.result.provision.includes("Art. 293") && `${where(c)}: provision “${c.result.provision}” has no Art. 293`,
+          possible && c.answers.manner === "violence" && !article.includes("Art. 294") && `${where(c)}: no Art. 294`,
+          possible && c.answers.manner === "force" && !(article.includes("Art. 299") && article.includes("Art. 302")) && `${where(c)}: no Art. 299/302`,
+          c.answers.harm !== "no" && !article.includes("Art. 294") && `${where(c)}: referral without Art. 294`,
+        ];
+      }).filter((f): f is string => !!f),
+      "robbery results with the wrong article",
+    );
+  });
+
+  // The serious-harm referral leaves the death-penalty sentence out: the person may have just told us
+  // someone died (Gly, Dec 10). Every other result that cites Art. 294 says RA 9346 prohibits it.
+  it("says RA 9346 prohibits the death penalty wherever it explains Art. 294, except on the serious-harm referral", () => {
+    const cited = robbery.filter((c) => c.result.legalBasis.article.includes("Art. 294"));
+    const referral = cited.filter((c) => c.answers.harm !== "no");
+    const explained = cited.filter((c) => c.answers.harm === "no");
+    expect(referral.length).toBeGreaterThan(0);
+    expect(explained.length).toBeGreaterThan(0);
+    for (const lang of LANGS) {
+      expectNone(
+        explained.filter((c) => !c.result.explain[lang].includes("RA 9346")).map(where),
+        `Art. 294 results without the RA 9346 note (${lang})`,
+      );
+      expectNone(
+        referral.filter((c) => /RA 9346|kamatayan|kamatayon|death/i.test(c.result.explain[lang])).map(where),
+        `serious-harm referrals that mention the death penalty (${lang})`,
+      );
+    }
+    expect(cited.every((c) => c.result.legalBasis.sources.includes(sources.ra9346))).toBe(true);
+  });
+
+  it("every “Hindi sigurado” lands in missing, and a serious-harm “yes” or “not sure” asks nothing else", () => {
+    expectNone(
+      robbery.flatMap((c) => {
+        const unsure = unsureQuestions(c);
+        return [
+          unsure.length > 0 && c.result.uncertainty.missing.length < unsure.length && `${where(c)}: ${unsure.length} unsure, ${c.result.uncertainty.missing.length} missing`,
+          c.answers.harm !== "no" && Object.keys(c.answers).length > 1 && `${where(c)}: asked more after a serious-harm yes or not sure`,
+        ];
+      }).filter((f): f is string => !!f),
+      "robbery results that drop an unsure answer or keep asking",
+    );
+  });
+
+  it("holds no robbery bracket table anywhere", async () => {
+    const offensesModule = await import("../offenses");
+    expect(Object.keys(offensesModule).filter((k) => /robbery/i.test(k) && /bracket/i.test(k))).toEqual([]);
   });
 });
 

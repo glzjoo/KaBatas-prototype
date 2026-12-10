@@ -8,7 +8,7 @@ import { passphraseMatches } from "../../review/passphrase";
  * logged. Without Supabase settings it answers 503 "not_configured", so nothing is lost silently.
  */
 
-const OFFENSES = new Set(["theft", "estafa"]);
+const OFFENSES = new Set(["theft", "estafa", "robbery"]);
 const VERDICTS = new Set(["correct", "needs_change"]);
 const MAX_REVIEWER = 100;
 const MAX_NOTE = 2000;

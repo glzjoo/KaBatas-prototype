@@ -2,7 +2,8 @@
 
 **A plain-language guide to Philippine property offenses and their penalties, in Filipino, English and Hiligaynon.**
 
-- **Hackathon:** Code 99: CSS Hackathon 2027, Track 1 (AI & Automation)
+- **Hackathon:** Code 99: CSS Hackathon 2027
+- **Track:** Track 1, AI & Automation
 - **Live site:** https://kabatas.vercel.app (no login needed)
 - **Team:** C:Source
 
@@ -73,6 +74,8 @@ What KaBatas will not do:
   approval of the method first.
 - It does not give a verdict, name a crime as fact, or replace a lawyer. A result is a possible classification.
 - It covers only the offenses above. Anything else gets no result, and the app says so.
+- A snatching where no one was hurt or threatened is treated as theft for now. Whether it can be robbery is one of the
+  items waiting for a lawyer.
 
 Where a rule is an interpretation that a lawyer has not confirmed, the result lists it as awaiting review, and the same
 item is written down in `docs/legal-review/`.
@@ -108,7 +111,7 @@ item is written down in `docs/legal-review/`.
 ```
 app/
   _lib/assessment/   types.ts, offenses.ts (questions, bracket tables, sources), engine.ts (assess()),
-                     classify.ts (keywords, Gemini), storage.ts, params.ts, tests/
+                     classify.ts (keywords, Gemini), next-steps.ts, storage.ts, params.ts, tests/
   _lib/i18n/         interface text in fil, en, hil
   _lib/law-text.ts   which articles have stored official text
   page.tsx           landing page
@@ -116,11 +119,14 @@ app/
   results/           the result
   batas/             laws page
   gabay/             guide
+  settings/          language setting
   review/            lawyer's review page
   api/classify/      POST: classify the story (Gemini, keyword fallback)
   api/law/           GET: stored text of one article
   api/review/        POST: save a reviewer's verdict
+  components/        shared components (e.g. the full text of a law)
   shell.tsx, ui.tsx  shared frame and building blocks
+docs/architecture.png  the diagram above
 docs/legal-review/   one file per offense: what a lawyer must confirm
 legal-text/          statute text with its source, loaded into Supabase
 scripts/             load-legal-text.mts, the loader
@@ -181,9 +187,9 @@ npm run lint
 npm run build
 ```
 
-Current results, with robbery included: **232 tests pass** and 29 are skipped (the live Gemini tests, see below). Besides
-the unit tests, one test walks **every reachable answer set** for each offense: 88,128 for theft, 60 for estafa and
-3,265 for robbery, 91,453 in all. For each one it checks that the result has text in all three languages, that a
+Results on 10 December 2026, with robbery included: **301 tests pass** in 17 files, and 39 are skipped (the live
+Gemini tests, see below). Lint and build pass. Besides the unit tests, one test walks **every reachable answer set**
+for each offense: 88,128 for theft, 60 for estafa and 1,634 for robbery, 89,822 in all. For each one it checks that the result has text in all three languages, that a
 penalty appears only where the rules say so, that every penalty and table comes from the bracket tables, and that
 robbery never shows a penalty.
 
@@ -194,22 +200,29 @@ therefore always needs a matching change to that copy.
 The live Gemini tests call the real API and run only on request:
 
 ```bash
-GEMINI_LIVE=1 GEMINI_API_KEY=your-key npx vitest run classify.live
+GEMINI_LIVE=1 npx vitest run classify.live   # reads GEMINI_API_KEY from your environment
 ```
 
 ## How to try it
 
-Type each story into the box on the home page. The classifier here is the keyword matcher, so these work with no keys.
+Open https://kabatas.vercel.app, or http://localhost:3000 if you run it yourself. Type a story into the box on the home
+page, or tap one of the example cards. The stories below are made up. They reach the same offense with Gemini or with
+keywords only, so they also work with no keys.
 
-1. **A phone taken with no force (theft).** "My phone was stolen on the jeepney." Choose that it was yours, you did not
-   give permission, it was taken without force, a stranger took it, and the value was ₱5,000 to ₱20,000. Expect
-   **"Maaaring pagnanakaw"** with Art. 308 and Art. 309, and a penalty range taken from the Art. 309 table.
-2. **Money lent and not paid back (the loan questions).** "Pinautang ko ang kaibigan ko ng ₱10,000 at hindi binayaran."
-   Choose "loan" and whether you demanded payment. Expect **"Maaaring sibil na usapin lang"**: an unpaid loan alone is
-   a civil matter. The result explains that deceit when borrowing could change that.
-3. **A bag taken with a threat (robbery).** "A person came up to me, pointed a knife, and said 'Give me your phone.'
-   I handed it over and they took it." Answer that nobody was hurt, but there was a threat and a weapon shown, during the
-   taking. Expect **"Maaaring Robbery"** citing Art. 293 and Art. 294, **no penalty**, and a referral to PAO or a lawyer.
+1. **A phone taken with no force (theft).** *"On the jeepney, the person beside me took the phone from my pocket
+   without asking."* Answer: the phone is yours; you did not agree; "Taken secretly or while I was away"; "Money or
+   ordinary things"; you don't know the person; not during a disaster; then pick its value. Expect **"Maaaring pagnanakaw"**, citing
+   Art. 308 and the Art. 309 paragraph for that value, with the penalty range from the Art. 309 table and next steps
+   (blotter, proof of value, witnesses, PAO and IBP).
+2. **Money lent and not paid back (the loan questions).** *"I lent my friend money last month. They promised to pay it
+   back but haven't."* Choose "A loan", say whether you have asked them to pay, and whether you live in
+   the same city or municipality. Expect **"Maaaring sibil na
+   usapin lang"**: a loan with no deceit is usually a civil matter, not estafa, and no one is imprisoned for debt (1987
+   Constitution, Art. III, Sec. 20). There is **no penalty**; the next steps are a written demand and small claims.
+3. **A bag taken with a threat (robbery).** *"A man on the street pointed a knife at me and made me hand over my bag."*
+   Answer: no one died, was seriously hurt or was abused; the bag is yours; you did not agree; "Violence or threats against a person";
+   no one was hit; yes, you were threatened; yes, a weapon was shown; the threat came during the taking. Expect
+   **"Maaaring Robbery"**, citing Art. 293 and Art. 294, **no penalty**, and a referral to PAO or a lawyer.
 
 If you answer "Hindi sigurado" to anything, the result lists it as missing and says it is conditional.
 
@@ -228,7 +241,8 @@ Statutes and decisions the app cites, as linked on each result and on the laws p
 - Supreme Court decisions, for example *Valenzuela v. People*, *People v. Mejares*, *Viray v. People* and
   *Balicbalic v. People*
 
-Texts come from Lawphil and the Official Gazette. Each file in `legal-text/` records its source URL. Nothing in the app
+Texts come from Lawphil, the Official Gazette, the Senate's Legislative Digital Resources and the Supreme Court
+E-Library. Each file in `legal-text/` records its source URL. Nothing in the app
 is generated from memory: a legal value enters the code only from statute text a person pasted with its source.
 
 ## AI disclosure
@@ -244,14 +258,15 @@ is generated from memory: a legal value enters the code only from statute text a
 | What | Used for | Licence |
 |---|---|---|
 | Next.js, React, React DOM | App framework | MIT |
-| Tailwind CSS | Styling | MIT |
+| Tailwind CSS, @tailwindcss/turbopack | Styling | MIT |
 | framer-motion | Animation | MIT |
 | marked | Rendering the review notes | MIT |
 | @supabase/supabase-js | Database access | MIT |
 | TypeScript | Language | Apache-2.0 |
-| Vitest, ESLint | Tests and linting | MIT |
+| Vitest, ESLint, eslint-config-next | Tests and linting | MIT |
 | Inter and Manrope (Google Fonts) | Typefaces | SIL Open Font License 1.1 |
-| Lawphil, Official Gazette | Statute and case text | Public legal texts; each result links its source |
+| Google Gemini API | Classifying the story; embeddings for the offline loader | Used under Google's API terms |
+| Lawphil, Official Gazette, Senate Legislative Digital Resources, Supreme Court E-Library | Statute and case text | Public legal texts; each result links its source |
 | `public/courtroom.jpg` | Home page background | **Source and licence still to be confirmed** |
 
 ## Development story

@@ -11,7 +11,7 @@ Code 99: CSS Hackathon 2027, Track 1 (AI & Automation). Demo Day: Dec 12, 2026.
 ## Rules that are never broken
 
 - Penalty ranges come ONLY from the bracket tables in `app/_lib/assessment/offenses.ts`
-  (`theftBrackets`, `estafaBrackets`). No model, prompt or generated text ever produces a
+  (`theftBrackets`, `estafaBrackets`); robbery has none. No model, prompt or generated text ever produces a
   penalty name, duration, peso threshold, article or paragraph number.
 - Never invent, guess or recall a legal value from training data or a web search. New
   values come only from statute text a human pastes into the conversation, with its
@@ -62,9 +62,12 @@ Code 99: CSS Hackathon 2027, Track 1 (AI & Automation). Demo Day: Dec 12, 2026.
 
 ## Scope
 
-Offenses: theft, estafa, noise (Iloilo City ordinance, data pending). Do not add an offense
-without its statute text and a legal-review file. Do not compute the Art. 310 increase, the
-amounts above the top brackets, or Art. 309 pars. 7–8 until counsel approves the method.
+Offenses: theft, estafa, robbery. Robbery (Arts. 293–302, from Chloe's pack) is facts and referral
+only, decided Dec 7: it computes no penalty, holds no bracket table or peso threshold, and every
+robbery result is `unsupported`. Article and paragraph numbers for robbery come only from the pack.
+Do not add an offense without its statute text and a legal-review file. Do not compute the Art. 310
+increase, the amounts above the top brackets, Art. 309 pars. 7–8, or any robbery penalty until
+counsel approves the method.
 
 ## Team
 

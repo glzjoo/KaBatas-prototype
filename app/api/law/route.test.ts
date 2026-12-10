@@ -96,8 +96,21 @@ describe("lawTextRefs", () => {
     expect(lawTextRefs("Art. 332")).toEqual([{ source: "rpc", article: "332" }]);
   });
 
+  it("finds the robbery articles, each from one source", () => {
+    expect(lawTextRefs("Art. 293, Art. 299, Art. 302")).toEqual([
+      { source: "rpc_og", article: "293" },
+      { source: "ra10951_senate", article: "299" },
+      { source: "ra10951_senate", article: "302" },
+    ]);
+    // Art. 294 from RA 7659 (Supreme Court E-Library); Art. 301 from Act No. 3815.
+    expect(lawTextRefs("Art. 294, Art. 301")).toEqual([
+      { source: "ra7659", article: "294" },
+      { source: "rpc", article: "301" },
+    ]);
+  });
+
   it("finds nothing for articles without stored text", () => {
-    expect(lawTextRefs("Art. 299 / Art. 302")).toEqual([]);
+    expect(lawTextRefs("Art. 263")).toEqual([]);
     expect(lawTextRefs("Art. III, Sec. 20")).toEqual([]);
     expect(lawTextRefs("Sec. 3")).toEqual([]);
   });

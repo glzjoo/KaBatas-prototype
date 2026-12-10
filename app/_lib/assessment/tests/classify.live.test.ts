@@ -18,6 +18,22 @@ const stories: { text: string; expected: Label | Label[] }[] = [
   { text: "My friend borrowed money and never paid it back", expected: "estafa" },
   { text: "Ginhulam niya ang akon kwarta kag wala na ginbalik", expected: "estafa" },
   { text: "Nagbayad ako para sa order pero walang dumating", expected: "estafa" },
+
+  // Not returned, but the owner never handed it over: theft. Before the 10 Dec prompt change these
+  // went to estafa (the Hiligaynon and coworker stories every time, "nakapulot" 1 run in 6).
+  { text: "Napulot ng kaklase ko ang nawala kong cellphone pero hindi niya ibinalik.", expected: "theft" },
+  { text: "May nakapulot ng wallet ko at hindi na isinauli.", expected: "theft" },
+  { text: "Napulot sang akon kaklase ang nadula ko nga selpon kag wala niya ginbalik.", expected: "theft" },
+  { text: "May nakapulot sang akon pitaka pero wala niya ginbalik.", expected: "theft" },
+  // Either is acceptable: the story doesn't say whether the coworker was handed the laptop, and
+  // Gemini splits between the two. A fluent Hiligaynon speaker should check the second wording.
+  { text: "Kinuha ng katrabaho ko ang laptop sa opisina at hindi na ibinalik.", expected: ["theft", "estafa"] },
+  { text: "Ginkuha sang akon katrabaho ang laptop ko kag wala na ginbalik.", expected: ["theft", "estafa"] },
+  { text: "Someone found my lost phone and kept it instead of returning it.", expected: "theft" },
+  // ...and the owner did hand it over: estafa.
+  { text: "Ipinahiram ko ang cellphone ko sa kaibigan ko at hindi na niya ibinalik.", expected: "estafa" },
+  { text: "Ipinahawak ko sa katrabaho ko ang laptop ko at ibinenta niya.", expected: "estafa" },
+  { text: "I lent my laptop to a friend and he sold it.", expected: "estafa" },
   // Unstable: Gemini answered estafa on 25 Nov, then none on the next run. Still to decide (Gly)
   // whether to steer it with an example in the prompt; "none" sends the person to the picker.
   { text: "Na-hack ang iCloud account ko", expected: null },

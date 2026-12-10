@@ -51,13 +51,22 @@ describe("reviewSheet", () => {
     expect(section("estafa").sources).toEqual([sources.ra10951]);
   });
 
+  it("shows robbery with no rows: nothing is computed, so there is no penalty to review", () => {
+    const robbery = section("robbery");
+    expect(robbery.status).toBe("not-computed");
+    expect(robbery.rows).toEqual([]);
+    expect(robbery.ref).toBe("Art. 293");
+    expect(robbery.sources).toEqual([sources.rpc_og, sources.ra10951_senate, sources.ra7659, sources.ra9346]);
+    expect(robbery.reviewDoc).toBe("robbery.md");
+  });
+
   it("points each offense at its legal-review document", () => {
     expect(section("theft").reviewDoc).toBe("theft.md");
     expect(section("estafa").reviewDoc).toBe("estafa.md");
   });
 
-  // The repo is private, so the lawyer reads these on the page, not on GitHub.
-  it.each(["theft", "estafa"] as const)("renders the %s legal-review document as HTML", (id) => {
+  // The lawyer reads these on the page, next to the verdict form, not on GitHub.
+  it.each(["theft", "estafa", "robbery"] as const)("renders the %s legal-review document as HTML", (id) => {
     const html = reviewDocHtml(section(id).reviewDoc!);
     expect(html).toBeTruthy();
     expect(html).toContain("<table>");
