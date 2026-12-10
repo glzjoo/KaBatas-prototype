@@ -39,7 +39,7 @@ KaBatas turns this into a guided, controlled process instead of letting an AI mo
 
 ## Features
 
-- **Describe it in your own words.** Write what happened in Filipino or English. You do not need to know the name of
+- **Describe it in your own words.** Write what happened in Filipino, English or Hiligaynon. You do not need to know the name of
   the offense.
 - **Guided questions.** Each question asks one fact, such as whether you gave permission, how the property was taken,
   who took it, or how much it was worth. "Why are we asking this?" explains what each one is for.
@@ -232,7 +232,7 @@ Statutes and decisions the app cites, as linked on each result and on the laws p
 
 - Revised Penal Code (Act No. 3815): Arts. 293, 294, 299, 302, 308, 309, 310, 315 and 332
 - Republic Act No. 10951 (2017), which re-enacts Arts. 309 and 315 and amends Arts. 299 and 302
-- Republic Act No. 7659 (1993) and Presidential Decree No. 767 (1975), which amend Art. 294
+- Republic Act No. 7659 (1993), Sec. 9, which restates Art. 294 in full
 - Republic Act No. 9346 (2006), which prohibits the death penalty
 - Batas Pambansa Blg. 71 (1980), Art. 310
 - Republic Act No. 10883 (carnapping) and Presidential Decree No. 533 (cattle rustling)
@@ -252,8 +252,12 @@ is generated from memory: a legal value enters the code only from statute text a
   provision, an article number or a peso amount.** Those come from the rules and tables in the code.
 - **The offline loader uses Gemini embeddings on statute text only**, never on a user's story.
 - **Claude Code helped write code and tests.** The team reviewed, tested and can explain all of it.
+- **Poster.** AI tools gave technical guidance and concept references. The team built the scene, lighting, materials
+  and camera in Blender.
 
 ## Credits and licences
+
+### App
 
 | What | Used for | Licence |
 |---|---|---|
@@ -267,7 +271,30 @@ is generated from memory: a legal value enters the code only from statute text a
 | Inter and Manrope (Google Fonts) | Typefaces | SIL Open Font License 1.1 |
 | Google Gemini API | Classifying the story; embeddings for the offline loader | Used under Google's API terms |
 | Lawphil, Official Gazette, Senate Legislative Digital Resources, Supreme Court E-Library | Statute and case text | Public legal texts; each result links its source |
-| `public/courtroom.jpg` | Home page background | **Source and licence still to be confirmed** |
+| [Courtroom photo](https://stock.adobe.com/images/id/567817739) (`public/courtroom.jpg`) | Home page background | Adobe Stock free asset, image 567817739. Cropped and resized. Not covered by the MIT licence. |
+
+### Promotional poster
+
+The team built the poster in Blender: the scene layout, environment, lighting, material changes, camera and
+post-processing are our own. It uses these third-party models, textures and HDRI. Checked against each listing on
+10 December 2026.
+
+| Asset | Creator | Licence | Use and changes |
+|---|---|---|---|
+| [Desk lamp](https://skfb.ly/6R9yQ) | KaramellGlass | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Bulb emission and lighting |
+| [MacBook Pro PROLED XDR](https://sketchfab.com/3d-models/macbook-pro-proled-xdr-3e67c4dc4c124d94a33489f844584d08) | Ranguel | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Screen replaced with the KaBatas interface |
+| [Lady Justice](https://sketchfab.com/3d-models/lady-justice-67b91f4d07ee423b9c5c53a08d8aa454) | Kenny Maguire | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Statue and shadow projection |
+| [Mahogany Table](https://skfb.ly/6xPWF) | myndman | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Roughness and reflections adjusted |
+| [Oak tree](https://skfb.ly/ouY8w) | evolveduk | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Foliage shadow projection |
+| [Book](https://sketchfab.com/3d-models/book-28e028e981604aacb25766852aa279ed) | James.Moore | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Custom legal book spine textures |
+| [Book Stack](https://sketchfab.com/3d-models/book-stack-90944ea5739248f6b707d6c2b0955c3b) | Paubr | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Scene arrangement |
+| [Pen](https://sketchfab.com/3d-models/pen-16b1e400f50e4f56a605f8f02468881f) | cebraVFX | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Foreground prop |
+| [Dark Wood Book Shelf](https://sketchfab.com/3d-models/dark-wood-book-shelf-2acda3ed2f9046129897f0f1e36092bd) | G1NGERBOY | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Added shelf lighting |
+| [Jail](https://sketchfab.com/3d-models/jail-666081f67044480698baecd568c512f8) | UsefulStuff | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Repurposed as window bars |
+| [Night Sky HDRI 001](https://ambientcg.com/view?id=NightSkyHDRI001) | ambientCG | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Exterior sky |
+| [Hangar Concrete Floor](https://polyhaven.com/a/hangar_concrete_floor) | Dimitrios Savva, Poly Haven | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Wall and floor texture |
+
+CC0 assets need no credit; we list them anyway.
 
 ## Development story
 
@@ -297,4 +324,6 @@ stays uncomputed, with a note saying so.
 
 ## Licence
 
-To be added by the team before the repository is made public.
+KaBatas's own code and documentation are under the [MIT License](LICENSE). Statute and case texts come from the
+public sources under Legal sources. Libraries, fonts, the courtroom photo and the poster assets keep their own
+licences, listed under Credits and licences.

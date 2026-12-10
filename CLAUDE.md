@@ -76,4 +76,4 @@ Branch per person (`gly/<thing>`, `hanna/<thing>`). Never commit to `main` direc
 
 ## Git & Workflow Rules
 - NEVER execute `git commit` or `git push` unless explicitly instructed to do so in the current turn. Always leave changes uncommitted for user review.
-- NEVER include `Co-Authored-By` trailers, AI attribution, or Claude sign-offs in any git commits, commit messages, or repository files.
+- NEVER include `Co-Authored-By` trailers, AI attribution, or Claude sign-offs in git commits or commit messages. The README's AI disclosure section is the one place that names the AI tools used.
