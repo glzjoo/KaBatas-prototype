@@ -44,7 +44,7 @@ export function GuideView() {
           </div>
           <ol className="grid items-start gap-4 md:grid-cols-3">
             {steps.map((step, i) => (
-              <li key={step.title} className={`${surfaceCard} p-5 md:p-6`}>
+              <li key={step.title} className={`${surfaceCard} py-5 px-4 sm:px-6 lg:px-8 md:py-6`}>
                 <span className="flex h-9 w-9 items-center justify-center rounded-full border border-gold-line bg-gold-soft text-sm font-semibold text-nav-accent">
                   {i + 1}
                 </span>
@@ -80,7 +80,7 @@ export function GuideView() {
             <h2 id="tandaan-title" className={h2Class}>
               {g.rememberTitle}
             </h2>
-            <ul className={`${surfaceCard} space-y-3 p-5 md:p-6`}>
+            <ul className={`${surfaceCard} space-y-3 py-5 px-4 sm:px-6 lg:px-8 md:py-6`}>
               {g.limits.map((l) => (
                 <li key={l} className="flex gap-3 text-base leading-relaxed text-nav-text">
                   <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-nav-accent" />
@@ -94,7 +94,7 @@ export function GuideView() {
             <h2 id="tulong-title" className={h2Class}>
               {t.results.freeLegalHelp}
             </h2>
-            <div className={`${surfaceCard} space-y-3 p-5 md:p-6`}>
+            <div className={`${surfaceCard} space-y-3 py-5 px-4 sm:px-6 lg:px-8 md:py-6`}>
               {[assistance.pao, assistance.ibp].map((a) => (
                 <a
                   key={a.title}
@@ -122,7 +122,7 @@ export function GuideView() {
           <h2 id="datos-title" className={h2Class}>
             {t.laws.dataStatus}
           </h2>
-          <div className={`${surfaceCard} p-5 md:p-6`}>
+          <div className={`${surfaceCard} py-5 px-4 sm:px-6 lg:px-8 md:py-6`}>
             <p className="flex items-center gap-2 text-base font-semibold text-nav-text">
               <span aria-hidden className={`h-2 w-2 rounded-full ${site.lawyerReviewed ? "bg-nav-accent" : "bg-nav-muted"}`} />
               {site.lawyerReviewed ? g.lawyerReviewed : g.notLawyerReviewed}
@@ -130,13 +130,13 @@ export function GuideView() {
             <p className="mt-2 max-w-3xl text-base leading-relaxed text-nav-muted">
               {site.lawyerReviewed ? t.laws.reviewedBody : t.results.provisionalBody} {t.laws.rulesNote}
             </p>
-            <p className="mt-4 border-t border-surface-divider pt-3 text-sm text-nav-muted">
+            <p className="mt-4 max-w-none border-t border-surface-divider pt-3 text-sm text-nav-muted">
               {t.site.lastUpdated}: <span className="text-nav-text">{formatDate(site.lastUpdated, lang)}</span>
             </p>
           </div>
         </section>
 
-        <aside className={`${surfaceCard} flex flex-col gap-4 border-l-[3px] border-l-nav-accent p-5 md:flex-row md:items-center md:justify-between md:gap-8 md:p-6`}>
+        <aside className={`${surfaceCard} flex flex-col gap-4 border-l-[3px] border-l-nav-accent py-5 px-4 sm:px-6 lg:px-8 md:flex-row md:items-center md:justify-between md:gap-8 md:py-6`}>
           <p className="max-w-2xl text-base leading-relaxed text-nav-text">{g.noNeedToKnow}</p>
           <Link href="/" className={`${primaryButton} h-11 shrink-0 self-start border border-nav-accent px-5 text-canvas! md:self-auto`}>
             {t.results.startAssessment} <ArrowRight className="h-4 w-4" />

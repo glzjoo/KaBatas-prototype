@@ -45,7 +45,7 @@ export function ReviewForm({ offenseId, k, enabled }: { offenseId: OffenseId; k:
 
   if (state.kind === "saved") {
     return (
-      <div role="status" className="rounded-xl border border-nav-line border-l-2 border-l-nav-accent bg-nav-raised p-4 text-sm">
+      <div role="status" className="rounded-xl border border-nav-line border-l-2 border-l-nav-accent bg-nav-raised py-4 px-4 sm:px-6 lg:px-8 text-sm">
         <p className="font-medium text-nav-text">
           Recorded: {state.verdict === "correct" ? "Correct" : "Needs change"}. Thank you.
         </p>
@@ -61,7 +61,7 @@ export function ReviewForm({ offenseId, k, enabled }: { offenseId: OffenseId; k:
   return (
     <form className="space-y-3" onSubmit={(e) => submit("correct", e)} noValidate>
       {!enabled && (
-        <p className="rounded-lg border border-nav-line bg-nav-raised px-3 py-2 text-sm text-nav-muted">
+        <p className="max-w-none rounded-lg border border-nav-line bg-nav-raised px-3 py-2 text-sm text-nav-muted">
           Saving notes isn&apos;t set up yet; you can still read everything on this page.
         </p>
       )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { ClipboardList } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore, useTransition, type ReactNode } from "react";
@@ -64,19 +65,24 @@ export function AssessmentFlow({ initial, unsupported }: { initial: Draft | null
   if (mode === "loading") return <AssessmentSkeleton />;
 
   if (mode === "empty") {
+    // Centred in the space between the top of the page and the footer, beside the sidebar.
     return (
-      <Frame>
-        <div className="mx-auto max-w-md py-10 text-center">
-          <h1 className={h2Class}>{t.assessment.emptyTitle}</h1>
-          <p className="mt-3 text-base leading-relaxed text-nav-muted">{t.assessment.emptyBody}</p>
-          <Link
-            href="/"
-            className={`${primaryButton} mt-6`}
-          >
-            {t.home.describe} <ArrowRight />
-          </Link>
+      <div className="flex flex-1 items-center bg-nav-bg py-10 text-nav-text sm:py-16">
+        <div className={container}>
+          <section className={`${surfaceCard} mx-auto w-full max-w-3xl px-5 py-10 text-center sm:px-10 sm:py-12`}>
+            <span className="mx-auto flex size-11 items-center justify-center rounded-lg border border-gold-line bg-gold-surface text-nav-accent">
+              <ClipboardList className="size-5" aria-hidden />
+            </span>
+            <h1 className={`${h2Class} mt-5`}>{t.assessment.emptyTitle}</h1>
+            <p className="mx-auto mt-3 max-w-lg text-base leading-relaxed text-nav-muted md:text-lg">{t.assessment.emptyBody}</p>
+            {/* Ink focus ring, not gold, so focus shows against the gold button in both themes. */}
+            <Link href="/" className={`${primaryButton} mt-7 min-h-12 px-6! focus-visible:outline-nav-text`}>
+              {t.home.describe} <ArrowRight className="h-4 w-4" />
+            </Link>
+            <p className="mx-auto mt-2.5 max-w-lg text-sm leading-relaxed text-nav-muted">{t.assessment.emptyHint}</p>
+          </section>
         </div>
-      </Frame>
+      </div>
     );
   }
 
@@ -306,17 +312,17 @@ function Frame({ children, aside, asideLabel }: { children: ReactNode; aside?: R
           {aside && asideLabel && (
             <details className={`${surfaceCard} group lg:hidden`}>
               <summary
-                className="flex cursor-pointer list-none items-center gap-3 px-5 py-3.5 text-sm [&::-webkit-details-marker]:hidden"
+                className="flex cursor-pointer list-none items-center gap-3 px-4 sm:px-6 lg:px-8 py-3.5 text-sm [&::-webkit-details-marker]:hidden"
               >
                 <span className="flex min-w-0 flex-1 items-center justify-between gap-3">{asideLabel}</span>
                 <ChevronDown className="h-4 w-4 shrink-0 text-nav-muted transition-transform group-open:rotate-180" />
               </summary>
-              <div className="border-t border-nav-line px-5 py-4">{aside}</div>
+              <div className="border-t border-nav-line px-4 sm:px-6 lg:px-8 py-4">{aside}</div>
             </details>
           )}
-          <div className={`${surfaceCard} min-w-0 p-4 sm:p-6`}>{children}</div>
+          <div className={`${surfaceCard} min-w-0 py-4 px-4 sm:px-6 lg:px-8 sm:py-6`}>{children}</div>
           {aside && (
-            <aside aria-label={t.assessment.summary} className={`${surfaceCard} hidden min-w-0 p-5 lg:sticky lg:top-6 lg:block`}>
+            <aside aria-label={t.assessment.summary} className={`${surfaceCard} hidden min-w-0 py-5 px-4 sm:px-6 lg:px-8 lg:sticky lg:top-6 lg:block`}>
               <h2 className="mb-5 font-display text-2xl font-bold text-nav-text">{t.assessment.summary}</h2>
               {aside}
             </aside>
@@ -409,7 +415,7 @@ function OffensePicker({
   const { lang, t } = useLanguage();
 
   return (
-    <div className="mx-auto w-full max-w-content">
+    <div className="w-full">
       <h1 className={h2Class}>
         {reason === "unsupported" ? t.assessment.unsupportedTitle : t.assessment.pickTitle}
       </h1>
@@ -418,7 +424,7 @@ function OffensePicker({
       </p>
 
       {scenario && reason === "unsupported" && (
-        <p className="mt-6 rounded-xl bg-nav-inset px-4 py-3 text-base leading-relaxed [overflow-wrap:anywhere] text-nav-text">{scenario}</p>
+        <p className="mt-6 max-w-none rounded-xl bg-nav-inset px-4 py-3 text-base leading-relaxed [overflow-wrap:anywhere] text-nav-text">{scenario}</p>
       )}
 
       <ul className="mt-6 space-y-2">

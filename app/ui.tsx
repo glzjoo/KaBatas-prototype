@@ -18,9 +18,12 @@ export const lawsHref = {
 };
 
 /* Shared page styles: every page uses the same frame, header, headings and buttons. */
-export const page = "flex-1 bg-nav-bg py-8 text-nav-text md:py-10";
-/* Centered in the space beside the sidebar. */
-export const container = "px-page mx-auto w-full max-w-frame";
+/* Top breathing room for every page, Home included: 32 / 64 / 80 / 112px. */
+export const pageTop = "pt-8 sm:pt-16 lg:pt-20 xl:pt-28";
+export const page = `flex-1 bg-nav-bg ${pageTop} pb-8 text-nav-text md:pb-10`;
+/* Centered in the space beside the sidebar. Page side padding lives here, once, for every
+   page and the footer: 16 / 24 on phones, then 40 / 64 / 96 / 128px. */
+export const container = "mx-auto w-full max-w-frame px-4 sm:px-6 md:px-10 lg:px-16 xl:px-24 2xl:px-32";
 export const eyebrow = "text-sm font-semibold uppercase tracking-wider text-nav-accent";
 export const titleClass = "text-balance font-display text-[32px] font-extrabold leading-[1.1] tracking-[-0.025em] md:text-[42px]";
 export const leadClass = "max-w-2xl text-base leading-relaxed text-nav-muted md:text-lg";

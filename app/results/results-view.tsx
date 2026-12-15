@@ -44,7 +44,7 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
 
         <div className={card}>
           <PenaltySummary r={r} lang={lang} />
-          <p className="mt-5 border-t border-nav-divider pt-4 text-sm leading-relaxed text-nav-muted">
+          <p className="mt-5 max-w-none border-t border-nav-divider pt-4 text-sm leading-relaxed text-nav-muted">
             {hasRange ? (
               <>
                 <span className="font-semibold text-nav-text">{t.guide.reminderLead}</span> {t.guide.reminderBody}{" "}
@@ -108,11 +108,11 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
 
         {/* 5. Everything behind the result, folded away. */}
         <details open className={`${card} group p-0!`}>
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-5 [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 py-5 [&::-webkit-details-marker]:hidden">
             <span className="font-display text-lg font-bold text-nav-text">{t.results.howWeGotIt}</span>
             <ChevronDown className="h-5 w-5 shrink-0 text-nav-muted transition-transform group-open:rotate-180" />
           </summary>
-          <div className="space-y-8 border-t border-nav-divider px-6 py-6">
+          <div className="space-y-8 border-t border-nav-divider px-4 sm:px-6 lg:px-8 py-6">
             <div>
               <SubHeading>{t.results.youSaid}</SubHeading>
               <ScenarioQuote />
@@ -158,7 +158,7 @@ export function ResultsView({ result: r, query, editHref }: { result: Result; qu
   );
 }
 
-const card = "rounded-xl border border-nav-card-line bg-nav-card p-4 sm:p-6";
+const card = "rounded-xl border border-nav-card-line bg-nav-card py-4 px-4 sm:px-6 lg:px-8 sm:py-6";
 const inset = "rounded-[10px] border border-nav-inset-line bg-nav-card-inset";
 
 function SubHeading({ children }: { children: ReactNode }) {
@@ -275,7 +275,7 @@ function UncertaintyPanel({ u }: { u: Result["uncertainty"] }) {
   return (
     <div className="mt-3 divide-y divide-gold-line rounded-xl border border-gold-line bg-gold-surface">
       {u.missing.length > 0 && (
-        <div className="p-5">
+        <div className="py-5 px-4 sm:px-6 lg:px-8">
           <p className="font-display text-lg font-bold text-nav-accent">{t.results.conditional}</p>
           <p className="mt-1 text-sm text-nav-muted">{t.results.conditionalBody}</p>
           <ul className="mt-3 space-y-3">
@@ -289,7 +289,7 @@ function UncertaintyPanel({ u }: { u: Result["uncertainty"] }) {
         </div>
       )}
       {u.unsupported.length > 0 && (
-        <div className="p-5">
+        <div className="py-5 px-4 sm:px-6 lg:px-8">
           <p className="font-display text-lg font-bold text-nav-accent">{t.results.notComputed}</p>
           <ul className="mt-2 list-disc space-y-1 pl-4 text-sm leading-relaxed text-nav-muted marker:text-nav-muted">
             {u.unsupported.map((x) => (
@@ -301,7 +301,7 @@ function UncertaintyPanel({ u }: { u: Result["uncertainty"] }) {
         </div>
       )}
       {u.review.length > 0 && (
-        <div className="p-5">
+        <div className="py-5 px-4 sm:px-6 lg:px-8">
           <p className="flex items-center gap-2 font-display text-lg font-bold text-nav-accent">
             <Info className="h-4 w-4 shrink-0 text-nav-accent" />
             {t.results.needsLawyer}
@@ -617,7 +617,7 @@ export function ResultsNotice(props: { kind: "empty" } | { kind: "incomplete"; m
   return (
     <div className={page}>
       <div className={container}>
-        <div className="max-w-3xl">
+        <div>
           <p className={eyebrow}>{t.results.eyebrow}</p>
           <h1 className={`${titleClass} mt-3`}>{title}</h1>
           {empty && <p className={`${leadClass} mt-4`}>{t.results.noResultLead}</p>}
