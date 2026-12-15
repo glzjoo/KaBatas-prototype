@@ -6,9 +6,10 @@ import {
   CircleHelp,
   ClipboardList,
   Languages,
-  Menu,
   MessageSquareText,
   Moon,
+  PanelLeft,
+  PanelLeftClose,
   PanelLeftOpen,
   Scale,
   Settings,
@@ -365,16 +366,21 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-dvh flex-col md:pl-rail lg:pl-sidebar">
-      <header className="sticky top-0 z-40 flex h-topbar shrink-0 items-center gap-2 border-b border-line bg-sidebar px-2.5 md:hidden">
+      {/* Mobile header: panel toggle on the far left, logo on the far right. */}
+      <header className="sticky top-0 z-40 flex h-topbar shrink-0 items-center justify-between border-b border-line/60 bg-sidebar/70 px-4 backdrop-blur-lg backdrop-saturate-150 md:hidden">
         <button
           type="button"
           onClick={openMenu}
           aria-label={t.nav.openMenu}
           aria-expanded={open}
           aria-controls="nav-drawer"
-          className="flex size-11 items-center justify-center rounded-lg text-ink transition-colors duration-150 hover:bg-hover"
+          className="-ml-3 flex size-11 items-center justify-center rounded-lg text-ink"
         >
-          <Menu className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+          {open ? (
+            <PanelLeftClose className="size-[22px]" strokeWidth={1.75} aria-hidden />
+          ) : (
+            <PanelLeft className="size-[22px]" strokeWidth={1.75} aria-hidden />
+          )}
         </button>
         <Link href="/" aria-label={t.nav.home} className="rounded-md">
           <NavLogo />
@@ -391,7 +397,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <ViewTransition default={reducedMotion ? "none" : "page-fade"}>{children}</ViewTransition>
 
         <footer className={container}>
-          <p className="border-t border-line py-4 text-center text-xs leading-relaxed text-ink-muted">{t.site.footer}</p>
+          <p className="max-w-none border-t border-line py-4 text-center text-xs leading-relaxed text-ink-muted">{t.site.footer}</p>
         </footer>
       </main>
     </div>
