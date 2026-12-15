@@ -93,7 +93,7 @@ export function LawsView() {
                   key={o.id}
                   id={o.id}
                   aria-labelledby={`${o.id}-title`}
-                  className={`${card} grid scroll-mt-24 gap-8 p-5 md:p-8 lg:grid-cols-2 lg:gap-0`}
+                  className={`${card} grid scroll-mt-24 gap-8 py-5 px-4 sm:px-6 lg:px-8 md:py-8 lg:grid-cols-2 lg:gap-0`}
                 >
                   <div className="min-w-0 lg:pr-8">
                     <div className="flex items-center gap-4">
@@ -109,7 +109,7 @@ export function LawsView() {
                     </div>
                     <h4 className={`${subheadClass} mt-7`}>{t.results.whatLawSays}</h4>
                     <p className="mt-2 text-[17px] leading-relaxed text-nav-text">{o.definition[lang]}</p>
-                    <p className={`${inset} mt-5 px-4 py-3.5 text-base leading-relaxed text-nav-text`}>
+                    <p className={`${inset} mt-5 max-w-none px-4 py-3.5 text-base leading-relaxed text-nav-text`}>
                       <span className="font-semibold">{t.laws.example}</span> {t.home.exampleCards[o.id].text}
                     </p>
                   </div>
@@ -158,7 +158,7 @@ export function LawsView() {
           </ul>
         </section>
 
-        <aside className={`${card} flex flex-col gap-4 border-l-[3px] border-l-nav-accent p-5 md:flex-row md:items-center md:justify-between md:gap-8 md:p-6`}>
+        <aside className={`${card} flex flex-col gap-4 border-l-[3px] border-l-nav-accent py-5 px-4 sm:px-6 lg:px-8 md:flex-row md:items-center md:justify-between md:gap-8 md:py-6`}>
           <p className="max-w-2xl text-base leading-relaxed text-nav-text">{t.guide.noNeedToKnow}</p>
           <Link href="/" className={`${primaryButton} h-11 shrink-0 self-start border border-nav-accent px-5 text-canvas! md:self-auto`}>
             {t.home.describe} <ArrowRight className="h-4 w-4" />
