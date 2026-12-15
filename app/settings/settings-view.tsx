@@ -12,7 +12,7 @@ export function SettingsView() {
       <div className={container}>
         <PageHeader kicker="KaBatas" title={t.settings.title} lead={t.settings.intro} />
 
-        <section aria-labelledby="wika-title" className="mt-7 max-w-3xl border-t border-nav-line pt-6 sm:mt-8">
+        <section aria-labelledby="wika-title" className="mt-7 border-t border-nav-line pt-6 sm:mt-8">
           <fieldset aria-describedby="wika-body">
             <legend className="contents">
               <h2 id="wika-title" className={h2Class}>
@@ -29,7 +29,7 @@ export function SettingsView() {
                 return (
                   <label
                     key={id}
-                    className={`flex cursor-pointer flex-col gap-3 rounded-xl border p-5 transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-nav-accent ${
+                    className={`flex cursor-pointer flex-col gap-3 rounded-xl border py-5 px-4 sm:px-6 lg:px-8 transition-colors duration-150 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-nav-accent ${
                       checked ? "border-nav-accent bg-gold-selected" : "border-nav-line bg-nav-raised hover:border-nav-line-strong"
                     }`}
                   >
@@ -61,7 +61,7 @@ export function SettingsView() {
             </div>
           </fieldset>
 
-          <p className="mt-6 flex max-w-3xl gap-3 rounded-xl border border-gold-line bg-gold-surface p-4 text-sm leading-relaxed text-nav-muted">
+          <p className="mt-6 flex max-w-none gap-3 rounded-xl border border-gold-line bg-gold-surface py-4 px-4 sm:px-6 lg:px-8 text-sm leading-relaxed text-nav-muted">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-nav-accent" />
             {t.settings.stillFilipino}
           </p>
