@@ -99,9 +99,9 @@ const fil = {
   home: {
     title: "Ano ang parusa?",
     intro:
-      "Ilarawan ang nangyari sa simpleng salita. Ibibigay namin ang posibleng parusa, ang sipi sa batas, at ang susunod mong hakbang.",
+      "Ilarawan ang nangyari sa simpleng salita.",
     describe: "Ilarawan ang nangyari",
-    placeholder: "Ikuwento ang nangyari. Halimbawa: May kumuha ng cellphone ko sa jeep habang nakaupo ako, mga ₱15,000 ang halaga.",
+    placeholder: "Ikuwento ang nangyari…",
     emptyError: "Isulat muna ang nangyari bago magtanong.",
     submit: "Tanungin",
     submitting: "Sinusuri",
@@ -116,7 +116,8 @@ const fil = {
   },
   assessment: {
     emptyTitle: "Wala pang pagsusuri",
-    emptyBody: "Ilarawan muna ang nangyari para masimulan ang mga tanong.",
+    emptyBody: "Magsimula sa paglalarawan ng nangyari. Magtatanong kami ng ilang bagay para mas maintindihan ang iyong sitwasyon.",
+    emptyHint: "Sagutin ang ilang gabay na tanong. Hindi kailangang marunong sa batas.",
     questionOf: (n: number, total: number) => `Tanong ${n} sa ${total}`,
     progress: "Progreso ng pagsusuri",
     whyAsked: "Bakit ito tinatanong?",
@@ -376,9 +377,9 @@ const en: Messages = {
   home: {
     title: "What's the penalty?",
     intro:
-      "Describe what happened in plain words. We'll give you the possible penalty, the provision of law, and your next step.",
+      "Describe what happened in plain words.",
     describe: "Describe what happened",
-    placeholder: "Tell us what happened. For example: Someone took my phone on a jeepney while I was seated, worth about ₱15,000.",
+    placeholder: "Tell us what happened…",
     emptyError: "Write what happened before asking.",
     submit: "Ask",
     submitting: "Checking",
@@ -393,7 +394,8 @@ const en: Messages = {
   },
   assessment: {
     emptyTitle: "No assessment yet",
-    emptyBody: "Describe what happened first to start the questions.",
+    emptyBody: "Start by describing what happened. We'll ask a few questions to better understand your situation.",
+    emptyHint: "Answer a few guided questions. No legal knowledge required.",
     questionOf: (n, total) => `Question ${n} of ${total}`,
     progress: "Assessment progress",
     whyAsked: "Why are we asking this?",
@@ -650,9 +652,9 @@ const hil: Messages = {
   home: {
     title: "Ano ang silot?",
     intro:
-      "Ilaragway ang natabo sa simple nga mga tinaga. Ihatag namon ang posible nga silot, ang sitas sang layi, kag ang masunod mo nga tikang.",
+      "Ilaragway ang natabo sa simple nga mga tinaga.",
     describe: "Ilaragway ang natabo",
-    placeholder: "Isaysay ang natabo. Halimbawa: May nagkuha sang cellphone ko sa dyip samtang nagapungko ako, mga ₱15,000 ang bili.",
+    placeholder: "Isaysay ang natabo…",
     emptyError: "Isulat anay ang natabo antes mamangkot.",
     submit: "Pamangkot",
     submitting: "Ginasusi",
@@ -667,7 +669,8 @@ const hil: Messages = {
   },
   assessment: {
     emptyTitle: "Wala pa sing pagsusi",
-    emptyBody: "Ilaragway anay ang natabo agod masugdan ang mga pamangkot.",
+    emptyBody: "Magsugod sa paglaragway sang natabo. Mamangkot kami sang pila ka butang agod mas maintiendihan ang imo kahimtangan.",
+    emptyHint: "Sabta ang pila ka ginagiyahan nga pamangkot. Indi kinahanglan nga maalam sa layi.",
     questionOf: (n, total) => `Pamangkot ${n} sa ${total}`,
     progress: "Progreso sang pagsusi",
     whyAsked: "Ngaa ginapamangkot ini?",
